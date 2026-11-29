@@ -85,9 +85,9 @@ const state = { fun: +fun.toFixed(4), decisionValue: +decisionValue.toFixed(4),
                 idleSeconds: Math.round(best.maxIdle), idleFactor: +idleFactor.toFixed(3), bestHold: best.hold };
 const basePath = new URL('./fun-baseline.json', import.meta.url);
 const fs = await import('node:fs');
+let base = null;
+try { base = JSON.parse(fs.readFileSync(basePath, 'utf8')); } catch { /* first run */ }
 if (process.argv.includes('--check')) {
-  let base = null;
-  try { base = JSON.parse(fs.readFileSync(basePath, 'utf8')); } catch { /* first run */ }
   if (!base) {
     fs.writeFileSync(basePath, JSON.stringify(state, null, 2) + '\n');
     console.log('\nno baseline yet: recorded ' + JSON.stringify(state));
@@ -103,4 +103,12 @@ if (process.argv.includes('--check')) {
   console.log(`PASS  no worse than yesterday (fun ${base.fun} -> ${state.fun}; ` +
     `decision_value ${base.decisionValue} -> ${state.decisionValue}; ` +
     `interior: ${interior ? 'yes' : 'NO - the best policy is still a rule'})`);
+}
+// A ratchet nobody raises is not a ratchet: shipping a better build without
+// recording it left the baseline 0.09 stale for two days (0.5971 recorded,
+// 0.7033 shipped), so a later regression to 0.70 would have passed. Every
+// plain run raises the high-water mark; `--check` never writes.
+else if (base && state.fun > base.fun) {
+  fs.writeFileSync(basePath, JSON.stringify(state, null, 2) + '\n');
+  console.log(`baseline raised ${base.fun} -> ${state.fun}`);
 }

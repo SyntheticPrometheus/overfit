@@ -16,7 +16,9 @@ Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
    a person who prefers the choice-poor control voids the panel's citation
    (`design/audience/RESULT-2026-11-25.md`, task #487).
 5. Ship ONE change to `docs/grove/` (or `src/` for OVERFIT), re-run both checks,
-   keep it only if the targeted term moved and no claim regressed.
+   keep it only if the targeted term moved and no claim regressed. `fun.mjs`
+   raises `fun-baseline.json` on a plain run that beats it, so the ratchet cannot
+   go stale (it stood at 0.5971 while 0.7033 had shipped).
 6. Commit, push to `SyntheticPrometheus/overfit` (main), verify the live file hash
    with curl, then send the owner one text: what changed, the before/after
    number, the URL.

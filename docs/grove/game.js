@@ -22,12 +22,23 @@ export const LADDER_CAP = 1e9;
 // purchase raised the rung while the player was holding for it. 18 s keeps the
 // later cycles a real push while the first rung is the fixed milestone below.
 export const RUNG_SECONDS = 18;
+// The rung also tracks the *permanent* multiplier: a seed rung raises the rate,
+// so a rung tied only to `rate(now)` lets every seed rung shorten later rounds
+// (the seed ladder compounds, the round does not). The exponent is fractional
+// because tracking it exactly (1.0) multiplies the end-of-round wait by the same
+// factor the seeds multiplied income by and the idle term swallows the game
+// (measured 2026-11-29: idle 55 -> 80 s, FUN 0.703 -> 0.215). 0.4 is the
+// measured compromise: later rounds climb (median last third 2.9x the first)
+// while FUN rises, not falls.
+export const RUNG_SEED_TRACK = 0.4;
 export function prestigeAt(s) {
   const byHand = PRESTIGE_AT * Math.min(Math.pow(LADDER, s.harvests), LADDER_CAP);
   // The rate floor starts *after* the first Harvest. Before it, the rung is the
   // fixed 10K milestone: a player's own first-minute purchases must not move the
   // goalpost while they are still learning what a Harvest is (D5, 2026-11-24).
-  const floor = s.harvests >= 1 ? RUNG_SECONDS * rate(s) : 0;
+  const floor = s.harvests >= 1
+    ? RUNG_SECONDS * rate(s) * Math.pow(seedRateMul(s), RUNG_SEED_TRACK)
+    : 0;
   return Math.max(byHand, floor);
 }
 
@@ -35,6 +46,11 @@ export function prestigeAt(s) {
 // `unlock` names a mechanic, `repeat` makes it a buyable (count scaling).
 export const NODES = [
   { id: 'seed',    name: 'Seed',       cost: 0,      parents: [],        x: 50, y: 90, desc: 'One tree, one number that goes up.', fx: {} },
+
+  // The opening's dead air was one purchase then a wait: nothing sat between
+  // Roots (6) and Trunk (24). Moss is that purchase -- a cheap repeatable that
+  // is worth buying eight times, so the first minute is choices (D3, 2026-11-29).
+  { id: 'moss',    name: 'Moss',       cost: 9, growth: 1.6, max: 8, repeat: true, parents: ['seed'], x: 12, y: 82, desc: '+0.5 sap/s each, max 8', fx: { flat: 0.5 } },
 
   { id: 'roots1',  name: 'Roots',      cost: 6,      parents: ['seed'],  x: 33, y: 77, desc: '×1.6 sap/s', fx: { mul: 1.6 } },
   { id: 'trunk1',  name: 'Trunk',      cost: 24,     parents: ['seed'],  x: 67, y: 77, desc: '×2 sap/s', fx: { mul: 2 } },

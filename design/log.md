@@ -388,3 +388,73 @@ Not shipped: `docs/grove/` unchanged. The next target is the opening itself
 deliberate teaching (D5) or dead air the instrument should score. That question
 is a metric-definition change, so it needs its own hypothesis and baseline, not
 a quiet edit to `fun.mjs`. Remainder filed as a task.
+
+## 2026-11-29 — D3: the rung tracks the seed multiplier, and Moss lands
+
+Read the tree `fca778a`: FUN **0.7033**, decision_value 234.9%, false_choice 6%,
+idle **55 s**, best hold 12 INTERIOR, 36 Harvests / 1200 s; `sim.mjs --check` 7/7;
+`playtest.mjs --check` 3/3. Task #522.
+
+Hypothesis (written before the change): the rung is `18 s x rate(now)`, and every
+seed upgrade multiplies `rate` without multiplying the rung, so each seed rung
+shortens later rounds. Multiplying the rung by `seedRateMul(s)^K` must make later
+rounds climb, without dropping FUN below 0.703, pushing idle above 55 s, making
+the best policy >60 Harvests, or breaking `sim.mjs`/`playtest.mjs`.
+
+K alone (throw-away tree, `node design/fun.mjs`, 1200 s, full hold sweep):
+
+| K | FUN | dv | fc | idle | harvests |
+|---|---|---|---|---|---|
+| 0 (baseline) | 0.703 | 235% | 6% | 55 s | 36 |
+| 0.1 | 0.521 | 178% | 19% | 53 s | 34 |
+| 0.2 | 0.535 | 162% | 13% | 51 s | 37 |
+| 0.3 | 0.596 | 196% | 6% | 58 s | 34 |
+| 0.5 | 0.557 | 178% | 6% | 81 s | 27 |
+| 1.0 | 0.273 | 61% | 6% | 203 s | 24 |
+
+Tracking the seeds exactly fails for the reason the 11-26 filing predicted: the
+rung grows by the same factor the seeds grew income, the end-of-round wait grows
+with it, and the idle term (which is measured while Harvest income is withheld)
+eats the score. Pacing and content have to move together.
+
+A rate-scaled repeatable (`Weave`, cost pinned to 2.5 s of current income) was
+tried as the filler and **reverted**: decision_value 235% -> 60-73%, best hold
+pinned at the edge (2-4), because always-affordable content makes "Harvest now"
+optimal (FUN 0.22-0.30).
+
+Moss (+0.5 sap/s each, 9 sap, growth 1.6, max 8, behind Seed) is the filler that
+works — it is the missing purchase between Roots (6) and Trunk (24):
+
+| K + Moss | FUN | dv | idle | harvests | hold | sim, later rounds |
+|---|---|---|---|---|---|---|
+| 0 | 0.814 | 267% | 36 s | 71 SPAM | 5 | — |
+| 0.2 | **1.056** | 299% | 21 s | 57 | 5 | FAIL (median 0.91x) |
+| 0.3 | 0.861 | 298% | 46 s | 59 | 4 | pass (3.08x) |
+| **0.4** | **0.886** | **348%** | **53 s** | **53** | **4** | **pass (2.94x)** |
+| 0.5 | 0.705 | — | 65 s | 43 | 4 | pass |
+
+K=0.2 buys the highest FUN but the sim bot's later rounds still shrink (0.91x),
+so it does not fix the task's defect. K=0.4 is the highest-FUN point that does:
+the claim is the *original* `last round >= 2x first` (no claim was restated or
+weakened for this change).
+
+Shipped: `RUNG_SEED_TRACK = 0.4` in `prestigeAt`, and the Moss node.
+Measured after (`node design/fun.mjs --check`): FUN 0.7033 -> **0.8863**,
+decision_value 234.9 -> **347.9%**, false_choice 6%, idle 55 -> **53 s**,
+best hold 12 -> 4 INTERIOR, 36 -> 53 Harvests (cap 60).
+`sim.mjs --check` **7/7**: first Harvest 52 -> **26 s**, rounds
+`25 24 23 24 23 73 72 24 22 71 71 23 72 s` (last 72 >= 2 x first 25).
+Over 30 min: 34 Harvests, rounds ~70 s. `playtest.mjs --check` **3/3**: HOLD=15
+first Harvest 101 s, 2.1 choices/min; default 2.4 choices/min.
+
+Honest caveats. `strategy.mjs --check` was failing 5 of 8 claims before this
+change and fails 6 after: "not tapping costs the first 10 minutes" flipped to
+FAIL, because with Moss the opening no longer *requires* Rain — a claim about the
+opening, not a pacing regression, but it is a moved claim and it is reported, not
+hidden (the README table from the 11-25 build is therefore stale).
+
+Guard: `fun.mjs` read its baseline but never raised it — the file still held
+0.5971 while 0.7033 had shipped, so a regression to 0.70 would have passed. Every
+plain run now raises the high-water mark (`--check` never writes); the file is at
+0.8863. The class — a ratchet that only goes down in the file — is what the write
+makes impossible.

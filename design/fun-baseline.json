@@ -1,9 +1,9 @@
 {
-  "fun": 0.5971,
-  "decisionValue": 1.963,
+  "fun": 0.8863,
+  "decisionValue": 3.479,
   "falseChoice": 0.06,
   "interior": true,
-  "idleSeconds": 64,
-  "idleFactor": 0.584,
-  "bestHold": 12
+  "idleSeconds": 53,
+  "idleFactor": 0.629,
+  "bestHold": 4
 }

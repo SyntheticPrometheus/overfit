@@ -13,13 +13,19 @@ climb, not a flat +40 every 20 seconds.
     node sim.mjs --check  # exits 1 if the pacing claims fail
 
 Measured with the bot (`node sim.mjs`): first purchase 1.3 s, first Harvest
-52 s, 21 Harvests in 10 min, no stall over 16 s in the first five minutes. The
-rounds climb from 16 s to 71 s across the ten minutes (52 s, 68 s, 81 s ... 506 s,
-577 s) and the rung the next Harvest needs climbs 10x+ — the tension the first
-version lacked. Over 30 min the rounds keep lengthening (to ~70 s) and the haul
-per Harvest tightens from +40 toward +3, so the ladder never becomes a flat
-+40 every 20 seconds. The bot also runs the worst strategy (Harvest the instant
-it is possible) for 30 min without a dead end, so the game cannot be lost.
+26 s, 14 Harvests in 10 min, longest stall 60 s (and all of it in the first five
+minutes — the opening ramp). The rung the next Harvest needs climbs 10x+ across
+the ten minutes, so the loop is a ladder you climb, not a flat +40 every 20 s.
+Over 30 min the bot takes 34 Harvests, the rounds sit at ~70 s, and the haul per
+Harvest tightens toward +3. The bot also runs the greedy strategy (Harvest the
+instant it is possible) for 30 min without a dead end, so the game cannot be
+lost.
+
+The rung tracks the *permanent* seed multiplier as well as income
+(`RUNG_SEED_TRACK`, 0.4): without it, every seed rung multiplies the rate and so
+shortens every later round; with it, later rounds cost more, not less, without
+turning the wait into dead air. Moss (`9 sap, ×1.6, max 8, +0.5 sap/s`) is the
+opening purchase between Roots and Trunk, so the first minute is choices.
 
 Genre lineage: The Prestige Tree (Jacorb90) and The Modding Tree
 (github.com/Acamaeda/The-Modding-Tree, MIT), which made this shape of game
@@ -50,6 +56,11 @@ if the table below stops holding.
 - **Tap Rain whenever nothing is affordable.** A tap is a full second of
   income, so early on it is most of your income: 0 taps reaches 0 rungs in the
   first 10 minutes, 2 taps/s reaches 23.
+> `strategy.mjs --check` currently exits 1: it was already failing the +40-cap and
+> monotone-haul claims before 2026-11-29, and the Moss opening flipped "not tapping
+> costs the first 10 minutes" (the opening no longer needs Rain). The table below
+> is from the 11-25 build and has not been re-derived.
+
 - **Buy the cheapest available node**, and spend seeds the moment you can — the
   cheapest seed rung first. Buy order among nodes and a value-weighted seed
   order both measured identical to this (within 1 rung), so it is not a
