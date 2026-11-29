@@ -458,3 +458,40 @@ Guard: `fun.mjs` read its baseline but never raised it — the file still held
 plain run now raises the high-water mark (`--check` never writes); the file is at
 0.8863. The class — a ratchet that only goes down in the file — is what the write
 makes impossible.
+
+## 2026-11-30 — the 53 s wait at the top of the ladder is the tension (7 variants, 0 shipped)
+
+Target: `idle` (53 s in `fun.mjs`, 60.5 s in `sim.mjs` before 5 min). The dead
+air is one purchase: after `spir` the next node is `sky` at 7 T while the tree
+earns 80 B/s — 64 s of nothing, measured at t=319 s of the 1200 s window
+(`_gap.mjs`, throw-away). Cause is structural, not a mispriced node: each tail
+rung costs 1000× the last and grants 200-1000× rate, so the *ratio* drifts 5×
+per rung and the wait grows with it.
+
+Hypothesis: fill or shorten that wait and idle falls, so FUN rises.
+
+| variant (throw-away tree, `node design/fun.mjs`, 1200 s) | FUN | dv | fc | idle | harvests | verdict |
+|---|---|---|---|---|---|---|
+| 0 (shipped, 2026-11-29) | **0.886** | **348%** | **6%** | **53 s** | 53, hold 4 INTERIOR | baseline |
+| sky 2e12 (cost matched to its ×200) | 0.593 | 152% | 13% | 33 s | 39, hold 2 EDGE | rejected |
+| sky 6e12 | 0.835 | 283% | 13% | 37 s | 60, hold 2 EDGE | rejected |
+| spir ×50 -> ×120 (rate, same cost) | 0.841 | 277% | 13% | 34 s | 59, hold 2 EDGE | rejected |
+| sky 8e12 + star 5e15 | 0.870 | 331% | 6% | 52 s | 51, hold 4 | rejected |
+| repeatable Bough 3e12 ×1.4 max 4 | 1.377 | 552% | 13% | 17 s | **103 SPAM** | rejected by the guard |
+| repeatable Lantern 2.5e12 (+10% seeds) max 6 | 1.211 | 437% | 13% | 19 s | **106 SPAM** | rejected by the guard |
+| single Bough 5e11 ×3 | 0.705 | 208% | 13% | 36 s | 48, hold 2 EDGE | rejected |
+| single Bough 1.5e12 ×4 | 0.651 | 183% | 13% | 36 s | 44, hold 2 EDGE | rejected |
+
+Every variant that removes the wait drops `decision_value` by half and flips the
+best policy to the edge (hold 2 = harvest the moment it pays). The wait is what
+makes holding a choice: the 53 s is the price of a 348 % decision value, and the
+two fillers that *do* win on FUN (1.377/1.211) do it by making Harvest spam the
+best policy, which the instrument already refuses. So the row stays: **a shorter
+wait is a worse game by this instrument**, and the fix this class needs is a rung
+whose price is rate-scaled but *not* always affordable (a two-stage or delayed
+price), not a cheaper tail. Filed as a task rather than guessed at.
+
+Measured after the reverts (`git status` clean, `e63c46d`): fun 0.886 PASS
+(dv 348 %, idle 53 s, hold 4 INTERIOR), sim **7/7**, playtest **3/3**
+(HOLD=15 first Harvest 101 s, 2.1 choices/min). Nothing shipped to `docs/grove/`:
+a weakened instrument is worse than a quiet day (`design/DAILY.md` step 6).
