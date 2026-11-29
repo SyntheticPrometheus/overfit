@@ -495,3 +495,41 @@ Measured after the reverts (`git status` clean, `e63c46d`): fun 0.886 PASS
 (dv 348 %, idle 53 s, hold 4 INTERIOR), sim **7/7**, playtest **3/3**
 (HOLD=15 first Harvest 101 s, 2.1 choices/min). Nothing shipped to `docs/grove/`:
 a weakened instrument is worse than a quiet day (`design/DAILY.md` step 6).
+
+## 2026-11-29 (2) — task #523: the depth rung is superseded, not stacked (9 variants, 0 shipped)
+
+Task #523 asks for a depth-scaled rung (`x1.6^harvests`, the row that passed
+`sim.mjs` 7/7 with 850 s idle) *plus* the gap content in ONE commit. That row was
+measured on `8118f1e`, before #522 shipped the seed-track floor (`e63c46d`). On
+today's tree, re-measured with `design/fun.mjs` and `docs/grove/sim.mjs --check`:
+
+| variant (1200 s) | FUN | dv | fc | idle | best | sim |
+|---|---|---|---|---|---|---|
+| shipped `e63c46d` (seed-track 0.4 + Moss) | **0.886** | **348%** | 6% | **53 s** | hold 4, 53 harvests | 7/7 |
+| depth ×1.6^h alone (live-rate base) | 0.021 | 33% | 6% | 1066 s | hold 26, 2 | 7/7 |
+| depth ×1.6^h + seed-track 0.4 | 0.015 | 29% | 19% | 1168 s | hold 40, 1 | **6/7** |
+| depth ×1.6^h + Bough (20 s of income, ×1.05, max 10k) | 0.027 | 60% | 19% | 1168 s | hold 40, 1 | 7/7 |
+| depth ×1.6^h + Bough (20 s, ×1.15) | 0.043 | 111% | 19% | 1168 s | hold 40, 1 | **6/7** |
+| content only: `sky` 8e12 + `star` 5e15 | 0.870 | 331% | 6% | 52 s | hold 4, 51 | 7/7 |
+| content only: Bough (20 s, ×1.05) | 0.687 | 667% | 19% | 127 s | hold 4, 74 | 7/7 |
+| content only: Bough fixed 5e11 ×3 max 20 @`spir` | 0.118 | 48% | 6% | 192 s | hold 15, 12 | **6/7** |
+
+The combination the task names does not exist as a win on this tree, and the
+mechanism is the one the earlier entries already found: `idle` is measured while
+Harvest income is withheld, so a rung that grows 1.6× per Harvest buys "rounds
+climb" by opening 1000 s of dead air, and content cannot absorb it — the player
+spends each purchase to zero, so Bough count climbs (140 by t=300 s) while the
+stretch with nothing to buy stays 1168 s. Content alone does not work either:
+the always-affordable filler makes the edge the best policy (`hold 2-4`, fc 19%),
+the fixed filler trips *later rounds are not trivial*, and the best content-only
+row (`sky` 8e12 + `star` 5e15) is still below the shipped 0.886 (dv 331% vs 348%).
+
+The goal the depth rung was for — later rounds cost more — is already met by the
+seed-track floor #522 shipped: median last third 2.9× the first, `sim.mjs` 7/7,
+and it is the highest-FUN point that meets the claim. **Shipped nothing to
+`docs/grove/`**; the tree stays at `e63c46d`. Task #523 closed as superseded.
+
+Guard: a task quotes the numbers of the tree it was filed against, so
+`design/DAILY.md` step 2 now says re-run that number on today's tree before
+implementing it — a fix shipped since the filing supersedes the task instead of
+being stacked under it. (This entry is the first run of that rule.)

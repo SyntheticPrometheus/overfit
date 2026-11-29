@@ -4,7 +4,11 @@ Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
 
 1. `cd ~/Projects/overfit && node design/fun.mjs --check && node docs/grove/sim.mjs --check && HOLD=15 node design/playtest.mjs --check`
 2. Pick the worst term; write the hypothesis + the number it must move here in
-   `design/log.md` (append a dated entry; one entry per day, newest last).
+   `design/log.md` (append a dated entry; one entry per day, newest last). A task
+   that quotes a number was measured on the tree of its filing: re-run that
+   number on today's tree first (`node design/fun.mjs --check`,
+   `node docs/grove/sim.mjs --check`). If a later fix already moved it, the task
+   is superseded by that fix, not stacked on top of it (task #523, 2026-11-29).
 3. Research the failure class (cheap sources first: the repo's own measurements,
    then one web/api lookup; engines are bot-walled on this host).
 4. Delegate a tester panel (three different strategies) + two debators. Require
