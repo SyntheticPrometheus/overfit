@@ -533,3 +533,82 @@ Guard: a task quotes the numbers of the tree it was filed against, so
 `design/DAILY.md` step 2 now says re-run that number on today's tree before
 implementing it — a fix shipped since the filing supersedes the task instead of
 being stacked under it. (This entry is the first run of that rule.)
+
+## 2026-11-30 (2) — task #535: the pacing claim measured one lucky round; restated, and the variants it blocked re-run (20 of 22 measured, 1 candidate, 0 shipped)
+
+Target: the claim, not the game. The 2026-11-26 third pass found the baseline
+passes "later rounds are not trivial (last round >= 2x first)" only because the
+*last* sampled round was 63 s while the run's medians were 23 s vs 22 s. That is
+one sample at each end deciding a sentence about the whole run.
+
+**Restated** in `docs/grove/sim.mjs`: the estimator is the median of each third
+of the run (`pacing(rounds)`), the bar is *later rounds may not shrink by more
+than a tenth* — `medianLast >= 0.9 x medianFirst` — and no median round may fall
+under 8 s (the Harvest-spam collapse the claim exists to stop). The bar is set
+from the measured build, not from a wish: the filing tree was 0.96x (22 s vs
+23 s), today's `e63c46d` is **23.8 s vs 71.0 s = 2.99x**. A `--selftest` pins
+four behaviours so a revert to endpoints, or a dropped floor, fails here:
+the 2026-11-26 run must read 0.96x not 2.52x; a 1 s-spam run and a 30 s -> 10 s
+collapse must be trivial; today's grower must not be.
+
+**Re-run on today's tree** (`docs/grove/game.js` patched in a throw-away copy,
+`design/fun.mjs` and `docs/grove/sim.mjs --check --json` for every row; the 22
+counted runs of 2026-11-26 = 13 Moss shapes + 1 rung + 8 Graft):
+
+| shape (today's tree) | FUN | dv | fc | idle | best | round medians | sim |
+|---|---|---|---|---|---|---|---|
+| shipped (control, moss +0.5 max8) | **0.886** | **348%** | 6% | 53 s | hold 4 INTERIOR, 53 | 24 vs 71 (2.99x) | 7/7 |
+| moss ×1.08 max5 g1.6 | 0.868 | 280% | 6% | 40 s | 6 INTERIOR, 38 | 29 vs 28 (0.96x) | 7/7 |
+| moss +0.6 max8 | 0.851 | 322% | 6% | 53 s | 4 INTERIOR, 52 | 24 vs 71 (2.99x) | 7/7 |
+| moss +1.0 max8 | 0.840 | 277% | 13% | 34 s | 2 EDGE, 63 SPAM | 22 vs 70 (3.15x) | 7/7 |
+| moss +1 max6 | 0.829 | 278% | 13% | 36 s | 2 EDGE, 62 SPAM | 22 vs 70 (3.24x) | 7/7 |
+| moss ×1.1 max6 g1.5 | 0.817 | 280% | 13% | 39 s | 6 INTERIOR, 38 | 30 vs 49 (1.64x) | 7/7 |
+| moss ×1.1 max4 g1.6 | 0.810 | 280% | 13% | 40 s | 6 INTERIOR, 38 | 28 vs 28 (0.97x) | 7/7 |
+| moss ×1.03 max12 g1.4 | 0.680 | 209% | 13% | 41 s | 6 INTERIOR, 36 | 33 vs 30 (0.91x) | 7/7 |
+| moss +0.3 max8 | 0.639 | 260% | 6% | 79 s | 5 INTERIOR, 43 | 26 vs 48 (1.86x) | 7/7 |
+| moss ×1.02 max12 g1.3 | 0.620 | 211% | 6% | 65 s | 8 INTERIOR, 28 | 34 vs 30 (**0.88x**) | 6/7 |
+| moss ×1.02 max8 g1.35 | 0.599 | 200% | 6% | 65 s | 8 INTERIOR, 30 | 33 vs 30 (0.92x) | 7/7 |
+| moss ×1.05 max5 g1.6 | 0.599 | 222% | 13% | 64 s | 8 INTERIOR, 29 | 30 vs 29 (0.94x) | 7/7 |
+| bark ring 1e9 late (no opening effect) | 0.883 | 348% | 6% | 53 s | 4 INTERIOR, 53 | 24 vs 71 (3.00x) | 7/7 |
+| rung ×1.25^h, no content | 0.019 | 14% | 25% | 364 s | 6 INTERIOR, 8 | 25 vs 112 (4.41x) | 7/7 |
+
+Twelve of these Moss/rung shapes were recorded FAIL on the single-sample claim
+on 2026-11-26; on today's tree **only the ×1.02 max12 g1.3 shape still fails**
+(0.88x, 2% under the bar), so 12 of the 13 pass every claim. The instrument
+was the blocker, and the tree was not.
+
+Six further rows are expressible only with the rate-scaled price the tree has
+since dropped (`costOf` keeps the comment, not the code: "measured, reverted").
+Re-run as *reconstructions* with the parameters the log never recorded (cost
+`rateScaled` seconds of income, ×1.25 sap/s, growth 1.4, max 10):
+
+| Graft(S s of income, ×1.25) [recon] | FUN | dv | idle | best | medians | sim |
+|---|---|---|---|---|---|---|
+| S=8, G=1.00 | 0.797 | 331% | 65 s | 4 INTERIOR, 51 | 24 vs 48 (2.02x) | 7/7 |
+| S=8, G=1.05 (depth rung stacked) | 0.227 | 83% | 106 s | 2 EDGE, 28 | 24 vs 79 (3.25x) | 7/7 |
+| S=8, G=1.10 | 0.115 | 48% | 196 s | 4 INTERIOR, 17 | 25 vs 95 (3.80x) | 7/7 |
+| S=30 | 0.530 | 240% | 105 s | 4 INTERIOR, 40 | 24 vs 48 (2.01x) | 7/7 |
+| S=45 | 0.810 | 287% | 42 s | 2 EDGE, 58 | 24 vs 48 (2.01x) | 7/7 |
+| **S=60** | **1.001** | **448%** | **53 s** | **4 INTERIOR, 54** | **24 vs 71 (2.99x)** | **7/7** |
+
+The depth-rung stacking is again a loss (0.227, 0.115), consistent with
+2026-11-29 (2). But Graft at 60 s of income, ×1.25, scores **1.001 against the
+shipped 0.886** with the best policy INTERIOR and no spam — the first content
+row in three days to beat the build. It is a *candidate, not a result*: growth
+1.4 and max 10 are my reconstruction, not the 11-26 parameters, and a node whose
+price is 60 s of income is exactly the shape `costOf` records as "unreachable
+mid-harvest -- measured, reverted". The bar it has to clear is a real run with
+chosen parameters, not this guess.
+
+The remaining 2 rows ("Graft as +1 seed per 8 s / 20 s of income") are **not
+re-runnable**: node-driven seed gain never existed in `game.js` (only `fruit`'s
+x1.5), so those rows were hand-wired and their code is not in the tree.
+
+**Shipped only the instrument.** `fun.mjs --check` 0.886 PASS, `sim.mjs --check`
+7/7, `--selftest` 4/4, `HOLD=15 playtest.mjs --check` 3/3. Nothing in
+`docs/grove/game.js` changed; the tree stays at `e63c46d`.
+
+Guard: the claim is now a function with a `--selftest` that fails if it goes
+back to endpoints or loses its absolute floor — the class (a statistic that is
+one sample) cannot return unnoticed. The Graft-60 candidate is filed as a task
+rather than shipped from a reconstructed number.

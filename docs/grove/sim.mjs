@@ -64,11 +64,35 @@ console.log(`longest idle:   ${r.maxIdle.toFixed(1)}s total, ${r.maxIdleEarly.to
 console.log(`seed rungs:     ${SEED_UPGRADES.map(u => `${u.id}×${rung(r.s, u.id)}`).join(' ') || 'none'}`);
 if (process.argv.includes('--trace')) for (const m of r.marks) console.log(`  ${m.t.toFixed(1)}s ${m.what}`);
 
-// Tension claims: the ladder must climb and later rounds must cost more.
+// Tension claims: the ladder must climb and later rounds must not become
+// trivial. Rounds are the gaps between Harvests.
 const firstRung = r.harvests[0]?.rung ?? 0;
 const lastRung = r.harvests.at(-1)?.rung ?? 0;
-const firstRound = r.harvests[1] ? r.harvests[1].t - r.harvests[0].t : 0;
-const lastRound = r.harvests.length > 1 ? r.harvests.at(-1).t - r.harvests.at(-2).t : 0;
+const rounds = r.harvests.slice(1).map((h, i) => h.t - r.harvests[i].t);
+
+// The stabilizing estimator is the median of each third of the run, not the
+// last gap against the first. The single-sample version was a coin landing
+// right: on the 2026-11-26 build the rounds' medians were 23 s vs 22 s while
+// the claim passed only because the *last* gap happened to be 63 s (design/
+// log.md, 2026-11-26 third pass). Bar: later rounds may not shrink by more
+// than a tenth (the filing build measured 0.96x, today's 2.9x), and no median
+// round may fall under 8 s, which is the collapse the claim exists to stop.
+// `--selftest` pins the estimator's behaviour on three synthetic runs, so a
+// revert to endpoints or a dropped floor fails here instead of passing a bot.
+export function pacing(rounds) {
+  const med = a => {
+    const b = [...a].sort((x, y) => x - y), m = b.length;
+    return m % 2 ? b[(m - 1) / 2] : (b[m / 2 - 1] + b[m / 2]) / 2;
+  };
+  const third = Math.max(1, Math.floor(rounds.length / 3));
+  const medianFirst = rounds.length ? med(rounds.slice(0, third)) : 0;
+  const medianLast = rounds.length ? med(rounds.slice(-third)) : 0;
+  const roundRatio = medianFirst > 0 ? medianLast / medianFirst : 0;
+  return { medianFirst, medianLast, roundRatio, third,
+           notTrivial: medianFirst > 0 && roundRatio >= 0.9 && medianLast >= 8 };
+}
+const { medianFirst, medianLast, roundRatio, third } = pacing(rounds);
+console.log(`round medians: first third ${medianFirst.toFixed(1)}s, last third ${medianLast.toFixed(1)}s (${roundRatio.toFixed(2)}x, ${third} rounds each)`);
 const claims = [
   ['first purchase under 10s', r.firstBuy !== null && r.firstBuy < 10],
   ['Harvest unlocked and taken under 5min', r.firstHarvest !== null && r.firstHarvest < 300],
@@ -79,8 +103,30 @@ const claims = [
   // stale once income outruns it and every Harvest becomes one keypress. The
   // rung must stay tied to what the tree earns now, however far the numbers ran.
   ['the rung is still a real push (>= 10s of income)', prestigeAt(r.s) >= 10 * rate(r.s)],
-  ['later rounds are not trivial (last round >= 2x first)', lastRound >= firstRound * 2],
+  ['later rounds are not trivial (median last third >= 0.9x first third, and >= 8s)',
+    medianFirst > 0 && roundRatio >= 0.9 && medianLast >= 8],
 ];
 let bad = 0;
 for (const [name, ok] of claims) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad++; }
+if (process.argv.includes('--selftest')) {
+  // 2026-11-26: one lucky last round made the endpoints claim pass while the
+  // medians were 23 s vs 22 s. Endpoints here give 2.52x; medians give 0.96x.
+  const lucky = [25, 23, 22, 23, 21, 26, 21, 20, 21, 22, 20, 21, 29, 18, 22, 30, 70, 13, 13, 19, 63];
+  const spam = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+  const shrink = [30, 31, 30, 30, 30, 10, 10, 10, 10, 10, 10];
+  const p = pacing(lucky);
+  const cases = [
+    ['medians, not endpoints (2026-11-26 shape: 0.96x, not 2.52x)',
+      Math.abs(p.roundRatio - 22 / 23) < 0.01],
+    ['a one-second Harvest spam run is trivial', pacing(spam).notTrivial === false],
+    ['rounds collapsing 30s -> 10s are trivial', pacing(shrink).notTrivial === false],
+    ['today-scale grower is not trivial', pacing([24, 24, 23, 24, 23, 73, 72, 24, 22, 71, 71, 23, 72]).notTrivial === true],
+  ];
+  let bad2 = 0;
+  for (const [name, ok] of cases) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad2++; }
+  process.exit(bad2 ? 1 : 0);
+}
+if (process.argv.includes('--json')) {
+  console.log(JSON.stringify({ medianFirst, medianLast, roundRatio, rounds, pass: bad === 0 }));
+}
 if (CHECK && bad) process.exit(1);
