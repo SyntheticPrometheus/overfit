@@ -753,3 +753,32 @@ build passes). `docs/grove/` is unchanged; `fun.mjs --check` PASS at 0.886,
 
 Tasks #568 and #599 both close here: the family they asked to measure is
 measured, and its one surviving row is falsified by the absolute hauls.
+
+## 2026-11-30 (5) — three idle/rung families measured on a throw-away tree; none ships without a weakened claim, so `docs/grove/` is unchanged
+
+Target: `idle` 53 s, the weakest term in FUN 0.886 (idle factor 0.63), and #641's
+free depth choice. All rows are `node design/fun.mjs` on `/tmp/g1` (a copy of
+`docs/grove/`), 1200 s; the shipped tree stayed at `c12b50d` and still passes
+`fun.mjs --check` 0.886, `sim.mjs --check` 7/7, `strategy.mjs --check` 9/9.
+
+| family | change | FUN | dv | idle | best / median | harvests | verdict |
+|---|---|---|---|---|---|---|---|
+| shipped | — | 0.886 | 348% | 53 s | 215 / 48 | 53 | baseline |
+| rung track | `RUNG_SEED_TRACK` 0.5 / 0.6 / 0.7 / 0.85 / 1.0 | 0.705 / 0.698 / 0.594 / 0.321 / 0.218 | 265 / 263 / 218 / 103 / 73% | 65 / 55 / 63 / 83 / 108 s | — | — | worse on every term; 0.4 is the peak |
+| rung seconds | `RUNG_SECONDS` 12 / 15 / 24 / 30 | 0.700 / 0.849 / 0.639 / 0.674 | — | 55 / 46 / 68 / 56 s | — | — | 18 s is the peak |
+| ring price | growth 2.22 | **0.922** | 365% | **51 s** | **223 / 48** | 55 | fails strategy: +5 ties +2 at 10 h (29/29) and dearest-node buys 30 vs 29 |
+| rung scope | floor tracks only the rate rungs (store/eld/world), not germ/rot/bark/tap/dry/deep | **0.930** | 245% | **23 s** | **373 / 108** | 62 (spam) | fails the dv floor; at `RUNG_SECONDS` 20: FUN **0.955**, idle **24 s**, 349/96, 58 harvests, sim 7/7, but strategy +2/+40 at 10 h is 33/24 = 1.38x < 1.4 |
+| cap | `LADDER_CAP` 1e12…1e300 | 0.886 | 348% | 53 s | 215 / 48 | 53 | inert: the rate floor binds from Harvest 1, the exponential half never does |
+
+The one informative row is the last-but-one: the rung was being inflated by seed
+rungs that do not raise income (Germinate, Rot, Bark, Rainmaker, Dry, Deep), so
+the shop went dead for 23 s less and every policy hauled more — best 215 -> 349,
+median 48 -> 96, idle 53 -> 24, FUN 0.955. It cannot ship under today's gates for
+two reasons, and both are *claims*, not bugs in the change: `decision_value` is a
+ratio, so it falls (348% -> 264%) exactly because the median rose with the best,
+and the 10 h shallow-vs-deep margin slips from >= 1.4x to 1.38x. A build where
+neither the best nor the median got worse should not fail a "not worse than
+yesterday" gate; that is the next decision, filed as a task rather than papered
+over by editing the baseline.
+
+Shipped: nothing to `docs/grove/`; this entry (the day says why, with numbers).
