@@ -700,3 +700,56 @@ a balance change shipping with a stale table — cannot repeat.
 
 Filed: the late-game depth collapse is a balance question for `fun.mjs`/`sim.mjs`,
 not a doc fix; the note in README names it rather than hiding it.
+
+## 2026-11-30 (4) — task #568: the rate-scaled tail rung family is measured and rejected; the instrument gets its missing floor (15 variants, 0 shipped)
+
+Target: the rung the 2026-11-30 (1) entry filed as the tail fix — a price that
+is rate-scaled but *not* always affordable (two-stage or delayed price), since
+cheaper tail rungs had scored FUN 0.593-0.870 and flipped the best policy to the
+edge. Task #599's Graft candidate (rate-scaled 60 s of income, x1.25 each) is
+the plain member of the same family and was measured in the same sweep.
+
+Throw-away tree (`/tmp/g568`, `docs/grove/game.js` patched; the shipped tree is
+untouched at `56912ab`), one `node design/fun.mjs` per row, 1200 s, plus
+`sim.mjs --check`; `scale` = price floor of N seconds of current income, and
+two-stage variants gate the rate-scaled node behind a fixed first rung.
+
+| tail variant | best hold | best/median seeds | dv | idle | FUN | verdict |
+|---|---|---|---|---|---|---|
+| shipped `56912ab` | 4 INT | 215 / 48 | 348% | 53 s | 0.886 | baseline |
+| Graft rate60 x1.25 g1.4 max10 @sky (#599) | 4 INT | **219 / 40** | 448% | 53 s | **1.001** | rejected: trap |
+| Graft rate75 x1.25 max10 @sky | 4 INT | 219 / 40 | 448% | 53 s | 1.005 | same trap |
+| two-stage: Graft 2e13 x3, Scion rate60 x1.25 max10 | 4 INT | 199 / 40 | 407% | 50 s | 0.976 | below build on absolute hauls |
+| two-stage: Graft 3e12 x5, Scion rate60 x1.25 max8 | 4 INT | - / - | 385% | 54 s | 0.928 | below build |
+| delayed: first rung 30 s, later rungs fixed x1.3 | 4 INT | - / - | 298% | 72 s | 0.720 | idle worsens |
+| delayed: first rung fixed, later rungs rate60 | 4 INT | - / - | 385% | 51 s | 0.943 | below build |
+| Graft rate60 x1.3 max5 | 4 INT | 215 / 48 | 348% | 54 s | 0.882 | inert |
+| Graft rate60 x1.5 max3 / rate45 x1.4 max3 | 4 INT | 187 / 48, 179 / 48 | 290%, 273% | 95, 83 s | 0.62, 0.56 | worse on every term |
+| Graft rate40 x1.25 max4 | 2 EDGE | 187 / 48 | 290% | 42 s | 0.756 | edge (the 11-28 failure again) |
+| Graft rate60 x1.25 @spir (rate45) | 2 EDGE | - / - | 533% | 26 s | 1.25 | 100 Harvests = SPAM, guard |
+| Graft rate60 x1.25 @bloom | 2 EDGE | - / - | 548% | 36 s | 1.17 | 98 Harvests = SPAM, guard |
+
+Why the one row that beats the build is not a win: `decision_value` is
+`best/median - 1`, so the Graft scored 1.001 by *lowering the median* — 48 to 40
+seeds — while the best policy moved 215 to 219. At the 1 h window the same row
+hauls **475 seeds against the control's 659**; it only looks better in the short
+window because both sides drop and the middle drops more. Deep-hold policies buy
+all ten Grafts (600 s of income) and finish worse: a trap, not a decision. Every
+rung whose *best* policy actually changed made it worse (215 -> 187/179/191) and
+opened more idle, and every cheaper placement re-tripped the edge/spam guards.
+
+So the tail wait stays the price of the interior decision: it is not buyable
+with a tail node, cheap or rate-scaled, two-stage or delayed. The remaining
+lever is the depth floor itself (#641: `LADDER_CAP` binds at Harvest 13 and the
+shallow Harvest wins) — this entry removes the alternative.
+
+**Shipped only the instrument's missing floor.** `fun.mjs` now records
+`bestSeeds` and `medianSeeds` and `--check` fails if the best policy's haul
+falls, or the median falls below 90% of baseline — the class "a ratio that rises
+because the middle got worse" cannot ship again (verified: the Graft row prints
+`FAIL median haul 40 seeds < 90% of baseline 48`, exit 1, while the shipped
+build passes). `docs/grove/` is unchanged; `fun.mjs --check` PASS at 0.886,
+`sim.mjs --check` 7/7.
+
+Tasks #568 and #599 both close here: the family they asked to measure is
+measured, and its one surviving row is falsified by the absolute hauls.

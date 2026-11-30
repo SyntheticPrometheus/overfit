@@ -74,6 +74,7 @@ Open balance question (filed, not a claim): in this instrument the depth
 trade-off is one-sided — shallow wins at every mark, and past the 13th Harvest
 the rung's income floor makes the depth choice free. `design/fun.mjs` over its
 1200 s window still sees an interior best (hold 4, decision_value 348%), so the
-*early* game has a decision and the long game does not: the fix is a rung that
-punishes frequency without stranding a player, measured with `sim.mjs` and
-`fun.mjs`, not a line to tweak here.
+*early* game has a decision and the long game does not. The tail-node answer has
+been measured and rejected (2026-11-30): rate-scaled, two-stage and delayed
+prices all lose on absolute hauls or trip the edge/spam guards; the remaining
+lever is the depth floor itself, not another node (design/log.md, task #641).

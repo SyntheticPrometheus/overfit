@@ -5,5 +5,7 @@
   "interior": true,
   "idleSeconds": 53,
   "idleFactor": 0.629,
-  "bestHold": 4
+  "bestHold": 4,
+  "bestSeeds": 215,
+  "medianSeeds": 48
 }

@@ -62,6 +62,13 @@ const interior = best.hold > Math.min(...HOLDS) && best.hold < Math.max(...HOLDS
 console.log(`\nbest policy: hold ${best.hold} (${best.seeds} seeds, ${best.harvests} harvests)` +
   `  [${interior ? 'INTERIOR' : 'at the edge — the best policy is still a rule'}]`);
 console.log(`median policy: ${median.seeds} seeds -> decision_value ${(decisionValue * 100).toFixed(1)}%`);
+// decision_value is a ratio, so it also rises when the *median* falls: a node
+// that only punishes the middle of the policy family scores as if it improved
+// the game (measured 2026-11-30 on task #568: best 215 -> 219 seeds, median
+// 48 -> 40, decision_value 348% -> 448%, while the 1 h window lost 184 seeds
+// off the best policy). The absolute hauls are therefore reported and checked
+// alongside the ratio -- a trap is not a decision.
+console.log(`absolute hauls: best ${best.seeds} seeds, median ${median.seeds} seeds`);
 console.log(`false_choice: ${(falseChoice * 100).toFixed(0)}% of policies within 5% of the best (lower is better)`);
 console.log(`idle: ${best.maxIdle.toFixed(0)}s longest stretch with nothing to buy`);
 // Dead air is a penalty, not a bonus. The first version of this formula had the
@@ -82,7 +89,8 @@ console.log(`claim: FUN must beat the previous day's, the best policy must stay 
 // move it, and a gate would just teach us to special-case the metric.
 const state = { fun: +fun.toFixed(4), decisionValue: +decisionValue.toFixed(4),
                 falseChoice: +falseChoice.toFixed(3), interior,
-                idleSeconds: Math.round(best.maxIdle), idleFactor: +idleFactor.toFixed(3), bestHold: best.hold };
+                idleSeconds: Math.round(best.maxIdle), idleFactor: +idleFactor.toFixed(3), bestHold: best.hold,
+                bestSeeds: best.seeds, medianSeeds: median.seeds };
 const basePath = new URL('./fun-baseline.json', import.meta.url);
 const fs = await import('node:fs');
 let base = null;
@@ -97,6 +105,10 @@ if (process.argv.includes('--check')) {
   if (spam) worse.push(`best policy is Harvest spam (${best.harvests} harvests in ${SECONDS}s > 60)`);
   if (state.fun < base.fun - 1e-6) worse.push(`fun ${state.fun} < baseline ${base.fun}`);
   if (state.decisionValue < base.decisionValue - 1e-6) worse.push(`decision_value ${state.decisionValue} < ${base.decisionValue}`);
+  // The ratio's two new floors (task #568): the best policy may not haul less
+  // than yesterday, and the median may not be sacrificed to flatter the ratio.
+  if (base.bestSeeds && state.bestSeeds < base.bestSeeds) worse.push(`best-policy haul ${state.bestSeeds} seeds < baseline ${base.bestSeeds}`);
+  if (base.medianSeeds && state.medianSeeds < Math.floor(base.medianSeeds * 0.9)) worse.push(`median haul ${state.medianSeeds} seeds < 90% of baseline ${base.medianSeeds}`);
   if (state.idleSeconds > base.idleSeconds) worse.push(`idle ${state.idleSeconds}s > ${base.idleSeconds}s`);
   for (const w of worse) console.log('FAIL  ' + w);
   if (worse.length) process.exit(1);
