@@ -1,7 +1,16 @@
 // Strategy search: which play policy climbs the ladder fastest?
 // The seed shop is permanent power, so progress is measured in seed rungs
 // bought, at 10 min / 1 h / 10 h of play. `node strategy.mjs` prints the table;
-// `node strategy.mjs --check` exits 1 if the claims in README.md stop holding.
+// `node strategy.mjs --check` exits 1 if the claims below stop holding, or if
+// the table in README.md drifts from what this build measures.
+//
+// Re-derived 2026-11-30 (task #567) after the rung stopped being a pure ladder:
+// a Harvest now needs the deeper of `10000 * 2.5^harvests` and 18 s of current
+// income, and the exponential half is capped at 1e9 sap — reached at the 13th
+// Harvest. Past that, every Harvest is the same ~18 s push whatever your haul
+// was, so depth stopped being a tax and the shallow Harvest won. The claims
+// below are what this build actually does, not what the 11-25 build did.
+import { readFileSync } from 'node:fs';
 import { newGame, NODES, costOf, available, tick, buy, canHarvest, harvest,
          seedGain, buySeedUpgrade, tap, SEED_UPGRADES, rung,
          seedUpgradeCost } from './game.js';
@@ -9,11 +18,16 @@ import { newGame, NODES, costOf, available, tick, buy, canHarvest, harvest,
 const DT = 0.25;
 const MARKS = [600, 3600, 36000];
 const CHECK = process.argv.includes('--check');
+// The bot can tap at most once per 0.25 s step, so 4 taps/s is the instrument
+// ceiling: an 8/s policy is the same run as 4/s, not a stronger one.
+const MAX_TAPS = 1 / DT;
 
 // `harvestAt` is the seed haul that makes a Harvest worth taking. Every Harvest
-// multiplies the next rung by LADDER (2.5), so a cheap Harvest is a permanent
-// tax on every later one — this is the decision the whole game turns on.
-function play({ harvestAt, tapsPerSec = 4, horizon = 36000, buyNodes = true }) {
+// multiplies the *fixed* rung by LADDER (2.5), but the rung also has an income
+// floor (RUNG_SECONDS of what the tree earns now), and that floor is what binds
+// almost the whole game — so the depth decision is cheap and immediacy wins.
+function play({ harvestAt, tapsPerSec = 4, horizon = 36000,
+                nodeOrder = 'cheap', seedOrder = 'cheap' }) {
   const s = newGame();
   const out = {};
   let nextTap = 0, harvests = 0;
@@ -24,14 +38,18 @@ function play({ harvestAt, tapsPerSec = 4, horizon = 36000, buyNodes = true }) {
         .filter(u => (!u.max || rung(s, u.id) < u.max) && seedUpgradeCost(s, u) <= s.seeds)
         .sort((a, b) => seedUpgradeCost(s, a) - seedUpgradeCost(s, b));
       if (!av.length) break;
-      buySeedUpgrade(s, av[0].id);
+      buySeedUpgrade(s, (seedOrder === 'germ'
+        ? av.sort((a, b) => (a.id === 'germ' ? -1 : 0) - (b.id === 'germ' ? -1 : 0))
+        : av)[0].id);
     }
     if (harvestAt && canHarvest(s) && seedGain(s) >= harvestAt) { harvest(s); harvests++; }
-    if (buyNodes) {
-      const opts = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap);
-      if (opts.length) { opts.sort((a, b) => costOf(s, a) - costOf(s, b)); buy(s, opts[0].id); }
-      else if (tapsPerSec && t >= nextTap) { tap(s); nextTap = t + 1 / tapsPerSec; }
-    } else if (tapsPerSec && t >= nextTap) { tap(s); nextTap = t + 1 / tapsPerSec; }
+    const opts = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap);
+    if (opts.length) {
+      opts.sort(nodeOrder === 'cheap'
+        ? (a, b) => costOf(s, a) - costOf(s, b)
+        : (a, b) => costOf(s, b) - costOf(s, a));
+      buy(s, opts[0].id);
+    } else if (tapsPerSec && t >= nextTap) { tap(s); nextTap = t + Math.max(1 / tapsPerSec, DT); }
     const i = MARKS.indexOf(Math.round(t + DT));
     if (i >= 0) out[MARKS[i]] = {
       rungs: SEED_UPGRADES.reduce((a, u) => a + rung(s, u.id), 0), harvests,
@@ -40,26 +58,79 @@ function play({ harvestAt, tapsPerSec = 4, horizon = 36000, buyNodes = true }) {
   return out;
 }
 
+const rungs = r => MARKS.map(m => r[m].rungs);
 const show = (label, r) =>
   console.log(`${label.padEnd(26)} 10m ${String(r[600].rungs).padStart(3)}r  1h ${String(r[3600].rungs).padStart(3)}r  10h ${String(r[36000].rungs).padStart(3)}r  harvests ${r[36000].harvests}`);
 
-console.log('Harvest depth (4 Rain taps/s):');
+// The thresholds the README table reports, in the order it reports them.
+const DEPTHS = [2, 5, 8, 15, 25, 40];
+const CAP_LABEL = { 2: '+2 seeds (as soon as it is possible)', 40: '+40 (the cap)' };
 const depth = {};
-for (const k of [2, 3, 5, 8, 15, 25, 40]) { depth[k] = play({ harvestAt: k }); show(`Harvest at +${k}`, depth[k]); }
 
-console.log('\nRain taps (Harvest at +40):');
+console.log('Harvest depth (4 Rain taps/s):');
+for (const k of DEPTHS) { depth[k] = play({ harvestAt: k }); show(`Harvest at +${k}`, depth[k]); }
+
+console.log('\nRain taps (Harvest at +2, the best depth):');
 const taps = {};
-for (const tp of [0, 1, 2, 4]) { taps[tp] = play({ harvestAt: 40, tapsPerSec: tp }); show(`${tp} tap/s`, taps[tp]); }
+for (const tp of [0, 1, 2, 4]) { taps[tp] = play({ harvestAt: 2, tapsPerSec: tp }); show(`${tp} tap/s`, taps[tp]); }
 
+console.log('\nBuy order (Harvest at +2, 4 taps/s):');
+const orders = {
+  'cheapest node, cheapest seed': play({ harvestAt: 2 }),
+  'dearest node': play({ harvestAt: 2, nodeOrder: 'dear' }),
+  'Germinate-first seeds': play({ harvestAt: 2, seedOrder: 'germ' }),
+};
+for (const [label, r] of Object.entries(orders)) show(label, r);
+
+// Each claim is a falsifiable sentence about this build. The +1.4 / x2 factors
+// are margins: a build that merely wobbles must not flip one of these.
+const deepChain = [2, 5, 8, 15, 25, 40].map(k => depth[k][36000].rungs);
+const sameOrders = Object.values(orders).every(r => rungs(r).join() === rungs(orders['cheapest node, cheapest seed']).join());
 const claims = [
-  ['waiting for the +40 cap beats Harvest at +2 at 1h', depth[40][3600].rungs >= depth[2][3600].rungs * 1.4],
-  ['waiting for the +40 cap beats Harvest at +2 at 10h', depth[40][36000].rungs > depth[2][36000].rungs * 1.4],
-  ['deep Harvest is monotone in the haul (40 >= 25 >= 8 >= 2)', depth[40][36000].rungs >= depth[25][36000].rungs
-    && depth[25][36000].rungs >= depth[8][36000].rungs && depth[8][36000].rungs >= depth[2][36000].rungs],
-  ['Rain taps are the early game (4/s reaches more rungs at 10m than 1/s)', taps[4][600].rungs > taps[1][600].rungs],
-  ['not tapping costs the first 10 minutes (0 rungs at 10m)', taps[0][600].rungs === 0],
-  ['the ladder saturates: 1h and 10h differ by <= 2 rungs', depth[40][36000].rungs - depth[40][3600].rungs <= 2],
+  ['harvesting at +2 beats waiting for the +40 cap at 10 min',
+    depth[2][600].rungs >= depth[40][600].rungs],
+  ['harvesting at +2 beats waiting for the +40 cap at 1 h',
+    depth[2][3600].rungs >= depth[40][3600].rungs * 1.4],
+  ['harvesting at +2 beats waiting for the +40 cap at 10 h',
+    depth[2][36000].rungs >= depth[40][36000].rungs * 1.4],
+  ['deep Harvest is dominated: 10 h rungs fall as the threshold rises',
+    deepChain.every((v, i) => i === 0 || v < deepChain[i - 1])],
+  ['taps compound the climb: 4/s reaches 2x the rungs of 0/s at 10 min',
+    taps[4][600].rungs >= taps[0][600].rungs * 2],
+  ['taps compound the climb: 4/s reaches 2x the rungs of 0/s at 10 h',
+    taps[4][36000].rungs >= taps[0][36000].rungs * 2],
+  ['the ladder no longer saturates: 10 h is more than twice 1 h',
+    depth[2][36000].rungs > depth[2][3600].rungs * 2],
+  ['buy order does not move the rung count (cheapest vs dearest node, cheapest vs Germinate-first seed)',
+    sameOrders],
 ];
 let bad = 0;
 for (const [name, ok] of claims) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad++; }
+
+// The README table is not prose to be trusted: it is this build's output. A
+// stale table is exactly how the last one survived three balance changes, so
+// --check reads the markdown and fails on any number that has moved.
+function readmeDrift() {
+  const text = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  const rows = text.split('\n')
+    .map(line => line.trim())
+    .filter(line => line.startsWith('|'))
+    .map(line => line.split('|').slice(1, -1).map(c => c.trim()))
+    .filter(cells => /^\+\d+/.test(cells[0] || ''));
+  if (rows.length !== DEPTHS.length) {
+    return `README play table has ${rows.length} depth rows, this build reports ${DEPTHS.length}`;
+  }
+  for (let i = 0; i < rows.length; i++) {
+    const k = Number(rows[i][0].match(/\d+/)[0]);
+    if (DEPTHS[i] !== k) return `README row ${i + 1} is "+${k}", this build's row is "+${DEPTHS[i]}"`;
+    const want = rungs(depth[k]);
+    const got = rows[i].slice(1).map(Number);
+    if (got.length !== want.length) return `README row +${k} has ${got.length} columns, expected ${want.length}`;
+    if (got.join() !== want.join()) return `README row +${k} says ${got.join('/')}, this build measures ${want.join('/')}`;
+  }
+  return null;
+}
+const drift = readmeDrift();
+console.log(`${drift ? 'FAIL' : 'PASS'}  README play table matches this build${drift ? ` (${drift})` : ''}`);
+if (drift) bad++;
 if (CHECK && bad) process.exit(1);

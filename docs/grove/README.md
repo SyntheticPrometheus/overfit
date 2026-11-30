@@ -17,8 +17,8 @@ Measured with the bot (`node sim.mjs`): first purchase 1.3 s, first Harvest
 minutes — the opening ramp). The rung the next Harvest needs climbs 10x+ across
 the ten minutes, so the loop is a ladder you climb, not a flat +40 every 20 s.
 Over 30 min the bot takes 34 Harvests, the rounds sit at ~70 s, and the haul per
-Harvest tightens toward +3. The bot also runs the greedy strategy (Harvest the
-instant it is possible) for 30 min without a dead end, so the game cannot be
+Harvest settles around +5 to +8. The bot also runs the greedy strategy (Harvest
+the instant it is possible) for 30 min without a dead end, so the game cannot be
 lost.
 
 The rung tracks the *permanent* seed multiplier as well as income
@@ -35,35 +35,45 @@ rather than guessed.
 
 ## How to play it well (measured, not guessed)
 
-`node strategy.mjs` sweeps the two decisions the game turns on — how deep to
-push before a Harvest, and how often you tap Rain — and prints rungs bought
-from the seed shop at 10 min / 1 h / 10 h. `node strategy.mjs --check` exits 1
-if the table below stops holding.
+`node strategy.mjs` sweeps the decisions the game turns on — how deep to push
+before a Harvest, how often you tap Rain, and what you buy first — and prints
+rungs bought from the seed shop at 10 min / 1 h / 10 h. `node strategy.mjs
+--check` exits 1 if the claims below stop holding **or if the table under it
+drifts from this build** (it reads README.md, so a balance change cannot leave
+a stale table behind).
 
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
-| +2 seeds | 5 rungs | 16 | 16 |
-| +5 | 7 | 17 | 17 |
-| +8 | 10 | 19 | 19 |
-| +15 | 21 | 21 | 21 |
-| +25 | 23 | 23 | 23 |
-| +40 (the cap) | 23 | 24 | 24 |
+| +2 seeds (as soon as it is possible) | 6 | 12 | 29 |
+| +5 | 6 | 12 | 28 |
+| +8 | 4 | 11 | 26 |
+| +15 | 3 | 7 | 23 |
+| +25 | 3 | 6 | 20 |
+| +40 (the cap) | 4 | 6 | 18 |
 
-- **Never Harvest for less than the cap.** Every Harvest multiplies the next
-  rung by 2.5, so a +2 Harvest is a permanent tax on every later one: 68 cheap
-  Harvests end at 16 rungs, 66 deep ones at 24. Waiting is free; the rung you
-  skip is not.
-- **Tap Rain whenever nothing is affordable.** A tap is a full second of
-  income, so early on it is most of your income: 0 taps reaches 0 rungs in the
-  first 10 minutes, 2 taps/s reaches 23.
-> `strategy.mjs --check` currently exits 1: it was already failing the +40-cap and
-> monotone-haul claims before 2026-11-29, and the Moss opening flipped "not tapping
-> costs the first 10 minutes" (the opening no longer needs Rain). The table below
-> is from the 11-25 build and has not been re-derived.
+- **Harvest the instant it pays.** This is the reverse of the 11-25 build's
+  advice, and it is what the rung now does: the rung is the deeper of a fixed
+  ladder and 18 s of your own income, and the fixed half is capped at 1e9 sap —
+  reached at the 13th Harvest. Past that every Harvest is the same ~18 s push,
+  so a cheap Harvest costs you nothing, and 1607 shallow harvests end at 29
+  rungs where 27 deep ones end at 18. Waiting is no longer free; it is a tax.
+- **Tap Rain whenever nothing is affordable.** Taps are the whole climb, not
+  just the opening: 0 taps reaches 3 rungs at 10 min and 11 at 10 h, 4 taps/s
+  reaches 6 and 29. Moss fills the first minute on its own, so the opening no
+  longer *needs* Rain — it just gets much further with it. The bot taps at most
+  once per 0.25 s step, so 4/s is the instrument's ceiling, not the game's.
+- **Buy order is not a decision.** Cheapest node, dearest affordable node, and
+  Germinate-first seeds all land on the same 6 / 12 / 29 — so buy the cheapest
+  available node and spend seeds the moment you can (cheapest rung first) and
+  stop thinking about it.
+- **The ladder does not saturate any more.** 12 rungs at 1 h and 29 at 10 h:
+  the climb keeps going, because every Harvest is a fixed push against a rung
+  that tracks your income rather than a rung that runs out of numbers.
 
-- **Buy the cheapest available node**, and spend seeds the moment you can — the
-  cheapest seed rung first. Buy order among nodes and a value-weighted seed
-  order both measured identical to this (within 1 rung), so it is not a
-  decision worth agonising over.
-- **The ladder saturates.** 24 rungs at 1 h and 24 at 10 h: the interesting
-  play is the first hour, and the last hour is repetition at the cap.
+Open balance question (filed, not a claim): in this instrument the depth
+trade-off is one-sided — shallow wins at every mark, and past the 13th Harvest
+the rung's income floor makes the depth choice free. `design/fun.mjs` over its
+1200 s window still sees an interior best (hold 4, decision_value 348%), so the
+*early* game has a decision and the long game does not: the fix is a rung that
+punishes frequency without stranding a player, measured with `sim.mjs` and
+`fun.mjs`, not a line to tweak here.

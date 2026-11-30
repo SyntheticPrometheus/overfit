@@ -665,3 +665,38 @@ gone too. What remains is the tail wait, filed as #568 and its real candidate
 Graft (#599). The rate-60 row above is *not* that candidate: placed behind
 Bloom it is bought from the opening and spams; Graft's placement behind the
 tail is the thing #599 still has to measure.
+
+## 2026-11-30 — strategy.mjs re-derived: the shallow Harvest won (task #567)
+
+Read: `strategy.mjs --check` failing 6 of 8 claims, and the README play table
+dated 11-25. Root cause of five of them: the rung is `max(10000 x 2.5^harvests,
+18 s x rate x seedMul^0.4)` and the exponential half is capped at `LADDER_CAP`
+1e9, which the 13th Harvest reaches. Past that the rung is only the income floor,
+so harvest *frequency* is unpunished and the depth trade-off — the one the whole
+game was built around — is free. The sixth claim ("not tapping costs the first
+10 minutes") died with the Moss opening, as reported here on 11-29.
+
+Change: no game constants touched. `strategy.mjs` re-derived against this build,
+claims restated as what the build does, and the table now checks itself: the
+script parses the markdown table out of README.md and `--check` exits 1 if any
+number has drifted (verified by editing a cell: exit 1, restore: exit 0).
+
+Measured (`node strategy.mjs`, rungs at 10 min / 1 h / 10 h):
+
+| harvest at | 10 min | 1 h | 10 h | harvests in 10 h |
+|---|---|---|---|---|
+| +2 (min) | 6 | 12 | **29** | 1607 |
+| +8 | 4 | 11 | 26 | 438 |
+| +25 | 3 | 6 | 20 | 64 |
+| +40 (cap) | 4 | 6 | **18** | 27 |
+
+Taps: 0/s 3/6/11, 1/s 5/8/22, 2/s 5/10/25, 4/s 6/12/29 (the bot's ceiling is one
+tap per 0.25 s step, so 8/s is the 4/s run). Buy order: cheapest node, dearest
+node and Germinate-first seeds all land 6/12/29. `sim.mjs --check` still 7/7;
+`fun.mjs` unchanged at FUN 0.886, hold 4 interior, 348% decision_value.
+
+Guard: the README table is now machine-checked against the build, so the class —
+a balance change shipping with a stale table — cannot repeat.
+
+Filed: the late-game depth collapse is a balance question for `fun.mjs`/`sim.mjs`,
+not a doc fix; the note in README names it rather than hiding it.
