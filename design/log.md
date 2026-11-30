@@ -612,3 +612,56 @@ Guard: the claim is now a function with a `--selftest` that fails if it goes
 back to endpoints or loses its absolute floor — the class (a statistic that is
 one sample) cannot return unnoticed. The Graft-60 candidate is filed as a task
 rather than shipped from a reconstructed number.
+
+## 2026-11-30 (3) — task #550: the gap rung is still falsified after D3; the 53 s moved to the tail
+
+Target: the task filed by 2026-11-28 (2) — a repeatable rung priced at ~5 s of
+income in the Shoot/Resin -> Canopy gap, kept only if idle < 25 s with FUN >=
+0.7033 and dv >= 235%. This is a re-measurement, not a new hypothesis: the
+11-28 (3) sweep falsified five fixed-price variants on the pre-Moss tree, and
+D3 then changed the opening (first Harvest 55 -> 26 s) and the rung.
+
+Read the shipped tree `81e5f91` (`node design/fun.mjs --check`): FUN **0.8863**,
+decision_value **347.9%**, false_choice 6%, idle **53 s**, best hold 4 INTERIOR,
+53 Harvests / 1200 s; `sim.mjs --check` 7/7.
+
+Where the 53 s sits (instrumented copy of the hold-4 policy, same 1200 s): one
+spell of 52.5 s starting at t=319 s, with rate 2.39e67 sap/s, shoot x10 (max),
+resin x8 (max), canopy owned, and the cheapest available purchase `ring` at
+1.14e69 = **~48 s of income**. Every node in the Shoot/Resin -> Canopy gap is
+already saturated twenty seconds into the run. The 53 s is the Ring tail, not
+the gap; a node behind Bloom cannot touch it.
+
+Measured with the full 16-hold sweep in a throw-away copy (`design/fun.mjs`,
+1200 s per row; `docs/grove/game.js` untouched):
+
+| variant (parents bloom) | best | harvests | dv | fc | idle | FUN |
+|---|---|---|---|---|---|---|
+| control (shipped) | 4 INTERIOR | 53 | 347.9% | 6% | 53 s | **0.886** |
+| fixed 22k g1.55 max12 x1.2 | 2 EDGE | 37 | 139.6% | 13% | 31 s | 0.570 |
+| fixed 40k g1.55 max12 x1.2 | 2 EDGE | 37 | 139.6% | 13% | 31 s | 0.569 |
+| fixed 22k g1.55 max20 x1.15 | 2 EDGE | 35 | 105.7% | 13% | 31 s | 0.471 |
+| rate 5 s g1.35 max30 x1.1 | 2 EDGE | 97 | 514.6% | 19% | 19 s | 1.221 SPAM |
+| rate 5 s g1.55 max20 x1.15 | 2 EDGE | 102 | 545.8% | 13% | 20 s | 1.335 SPAM |
+| rate 10 s g1.4 max20 x1.15 | 2 EDGE | 99 | 527.1% | 13% | 20 s | 1.320 SPAM |
+| rate 60 s g1.4 max10 x1.25 | 2 EDGE | 94 | 495.8% | 13% | 16 s | 1.332 SPAM |
+| rate 5 s g1.3 max40 x1.08 | 2 EDGE | 102 | 545.8% | 19% | 17 s | 1.278 SPAM |
+
+The fixed-price rung is the 11-28 shape and lands where that sweep said: idle
+31 s, not < 25, while dv falls to 140% (bar 235%) and FUN to 0.570 (bar 0.703).
+A rate-scaled rung does reach idle 16-20 s with FUN and dv above the bar, but
+its best policy moves to the edge (hold 2) and 94-102 Harvests in 20 min trip
+the instrument's own >60 spam gate, so `fun.mjs --check` fails. `sim.mjs
+--check` is 7/7 for the fixed 22k and rate-60 rows; the sim passing does not
+rescue a fun FAIL.
+
+None kept. `docs/grove/game.js` is unchanged at `81e5f91`; the fixed variants
+fail every keep condition, and every rate-scaled variant is spam.
+
+The gap rung was the wrong place to buy idle in both trees. The 11-28 (3)
+successor (#553) targeted the opening ramp, but D3's Moss already moved first
+Harvest to 26 s and the idle trace shows no opening spell, so that premise is
+gone too. What remains is the tail wait, filed as #568 and its real candidate
+Graft (#599). The rate-60 row above is *not* that candidate: placed behind
+Bloom it is bought from the opening and spams; Graft's placement behind the
+tail is the thing #599 still has to measure.
