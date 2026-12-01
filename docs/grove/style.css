@@ -3,11 +3,19 @@
   --sap: #8ef07a; --sap2: #4fbf6a; --gold: #f0d67a; --ink: #d7e6d0;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-  font: 15px/1.35 ui-monospace, "DejaVu Sans Mono", Menlo, monospace; overflow: hidden; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 560px; margin: 0 auto; }
+html, body { margin: 0; height: 100vh; background: var(--bg); color: var(--ink);
+  font: 15px/1.35 ui-monospace, "DejaVu Sans Mono", Menlo, monospace; overflow: hidden;
+  overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* dvh: the browser's URL bar retracts on scroll, and 100vh leaves the board under it */
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 560px; margin: 0 auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+/* a tap is a tap: no 300 ms double-tap-zoom delay, no text selection drag on the board */
+button, .node { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.node { -webkit-touch-callout: none; }
 
-header { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px 6px; border-bottom: 1px solid #1b241b; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  padding: 10px 12px 6px; border-bottom: 1px solid #1b241b; }
 .stat { display: flex; align-items: baseline; gap: 4px; }
 .stat span { font-size: 22px; font-weight: 700; color: var(--sap); text-shadow: 0 0 12px #4fbf6a55; }
 .stat small { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
@@ -20,15 +28,17 @@ header { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px 6px
 @keyframes pulse { 50% { box-shadow: 0 0 16px #f0d67a55; } }
 
 main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-#links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* the board stops above the Rain button, so no node can hide under it */
+#links { position: absolute; inset: 0 0 84px 0; width: 100%; height: auto; pointer-events: none; }
 #links line { stroke: #24301f; stroke-width: .45; vector-effect: non-scaling-stroke; }
 #links line.live { stroke: #3f6b3a; }
 
-#tree { position: absolute; inset: 0; }
+#tree { position: absolute; inset: 0 0 84px 0; }
 .node { position: absolute; transform: translate(-50%, -50%); background: #101a11;
-  border: 1px solid #2b3b2b; color: #6f7f6a; border-radius: 50%; width: 54px; height: 54px;
+  border: 1px solid #2b3b2b; color: #6f7f6a; border-radius: 50%;
   display: grid; place-items: center; text-align: center; font: inherit; font-size: 9px; line-height: 1.05;
-  padding: 2px; cursor: default; transition: transform .12s, box-shadow .2s, border-color .2s; }
+  padding: 2px; cursor: default; transition: transform .12s, box-shadow .2s, border-color .2s;
+  width: clamp(46px, 13vw, 56px); height: clamp(46px, 13vw, 56px); }
 .node.locked { opacity: .35; }
 .node.ready { color: var(--ink); border-color: #4f7a44; cursor: pointer; box-shadow: 0 0 10px #4fbf6a22; }
 .node.ready:hover { transform: translate(-50%, -50%) scale(1.08); }
@@ -39,13 +49,13 @@ main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .node.bought { animation: pop .35s ease-out; }
 @keyframes pop { 0% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -50%) scale(1.35); } }
 
-#rain { position: absolute; right: 12px; bottom: 12px; width: 64px; height: 64px; border-radius: 50%;
+#rain { position: absolute; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: 64px; height: 64px; border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #1d3a2a, #0d1a12); border: 1px solid #35604a;
   color: #9fd8c0; font: inherit; font-size: 11px; cursor: pointer; }
 #rain:active { transform: scale(.94); }
 
 #seedshop { border-top: 1px solid #1b241b; padding: 8px 12px; max-height: 30%;
-  overflow-y: auto; background: #0c120d; }
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #0c120d; }
 #seedshop h2 { margin: 0 0 6px; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; }
 #seedshop h2 em { color: var(--dim); font-style: normal; text-transform: none; letter-spacing: 0; }
 .up { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid #131c14; font-size: 12px; }
@@ -53,8 +63,45 @@ main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .up span { flex: 1; color: #a9bda4; }
 .up button { background: #1a2a1a; color: var(--sap); border: 1px solid #3f6b3a; border-radius: 6px;
   font: inherit; font-size: 11px; padding: 3px 8px; cursor: pointer; }
+.up button { min-width: 52px; min-height: 32px; }
 .up button:disabled { color: #55604f; border-color: #263024; background: none; cursor: default; }
 .up.done { opacity: .55; }
 .up.done span { text-decoration: line-through; }
 
-footer { padding: 6px 12px 10px; font-size: 11px; color: var(--dim); text-align: center; }
+footer { display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); font-size: 11px; color: var(--dim); }
+#hint { flex: 1; min-width: 0; text-align: center; line-height: 1.3; }
+#restart { flex: none; background: none; border: 1px solid #263024; border-radius: 6px;
+  color: #7d8b76; font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 0 8px; min-height: 30px; cursor: pointer; }
+#restart:hover, #restart:focus-visible { color: #f0a08a; border-color: #a0503f; }
+
+/* a hand is not a mouse: 44 px targets, and no hover-only affordance */
+@media (pointer: coarse) {
+  .node { font-size: 10px; }
+  #harvest { padding: 10px 12px; font-size: 13px; }
+  #rain { width: 72px; height: 72px; font-size: 12px; }
+  .up { padding: 8px 0; }
+  #restart { min-height: 40px; }
+}
+/* short landscape phones: keep the tree usable above the shop */
+@media (max-height: 520px) {
+  #seedshop { max-height: 38%; }
+  .stat span { font-size: 18px; }
+  #rain { width: 52px; height: 52px; font-size: 10px; }
+  #links, #tree { bottom: 64px; }
+  .node { width: 40px; height: 40px; font-size: 8px; }
+}
+
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+  padding: 20px; background: #050805cc; }
+.overlay[hidden] { display: none; }
+.card { width: 100%; max-width: 340px; background: #0f1710; border: 1px solid #3f6b3a;
+  border-radius: 12px; padding: 18px; box-shadow: 0 14px 44px #000c; }
+.card h2 { margin: 0 0 8px; font-size: 15px; color: var(--gold); }
+.card p { margin: 0 0 16px; font-size: 12px; line-height: 1.5; color: #a9bda4; }
+.card .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.card button { flex: 1 1 130px; min-height: 44px; font: inherit; font-size: 12px; cursor: pointer;
+  border: 1px solid #3f6b3a; border-radius: 8px; background: #16241a; color: var(--sap); }
+.card button.danger { border-color: #a0503f; background: #2a1613; color: #f0a08a; }
+.card button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

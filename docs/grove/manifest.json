@@ -1,0 +1,14 @@
+{
+  "name": "GROVE — an incremental tree",
+  "short_name": "GROVE",
+  "description": "A tree you grow one node at a time, a Harvest that trades it for seeds you keep.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f0b",
+  "theme_color": "#0a0f0b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

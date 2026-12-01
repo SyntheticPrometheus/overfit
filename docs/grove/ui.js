@@ -85,6 +85,47 @@ function doHarvest() {
   save(); draw(true);
 }
 
+// ---- restart (the one action Harvest does not do) ------------------------
+// A Harvest keeps your seeds; a restart keeps nothing. So it is the only control
+// behind a confirmation, and the dialog is in-page (window.confirm is suppressed
+// by some mobile browsers and cannot be styled or focused from the keyboard).
+const overlay = $('confirm');
+let restoreFocus = null;
+
+function askRestart() {
+  if (!overlay.hidden) return;
+  restoreFocus = document.activeElement;
+  overlay.hidden = false;
+  $('ccancel').focus();
+}
+
+function closeRestart() {
+  if (overlay.hidden) return;
+  overlay.hidden = true;
+  if (restoreFocus && restoreFocus.focus) restoreFocus.focus();
+}
+
+function doRestart() {
+  try { localStorage.removeItem(SAVE); } catch {}
+  for (const k of Object.keys(s)) delete s[k];
+  Object.assign(s, newGame());
+  last = performance.now();
+  saveAt = 0;
+  closeRestart();
+  save();
+  hint('a bare seed — tap it to begin again');
+  draw();
+}
+
+$('restart').addEventListener('click', askRestart);
+$('ccancel').addEventListener('click', closeRestart);
+$('cyes').addEventListener('click', doRestart);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeRestart(); });
+document.addEventListener('keydown', e => {
+  if (overlay.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeRestart(); }
+});
+
 // ---- draw ----------------------------------------------------------------
 function draw() {
   $('sap').textContent = fmt(s.sap);

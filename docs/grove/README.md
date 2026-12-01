@@ -7,7 +7,10 @@ repeatable rungs whose cost grows faster than their effect — so the ladder is 
 climb, not a flat +40 every 20 seconds.
 
 - `game.js` — all logic and all pacing constants, no DOM. `sim.mjs` plays it as a bot.
-- `ui.js` — the page: the tree, the rain button, the seed shop, saving.
+- `ui.js` — the page: the tree, the rain button, the seed shop, saving, and restart.
+- `index.html` / `style.css` / `manifest.json` / `icon.svg` — the mobile page: a
+  `dvh` layout that survives a retracting URL bar, safe-area insets, 44 px touch
+  targets, no double-tap zoom, and a portrait home-screen manifest.
 
     node sim.mjs          # pacing table
     node sim.mjs --check  # exits 1 if the pacing claims fail
@@ -26,6 +29,20 @@ The rung tracks the *permanent* seed multiplier as well as income
 shortens every later round; with it, later rounds cost more, not less, without
 turning the wait into dead air. Moss (`9 sap, ×1.6, max 8, +0.5 sap/s`) is the
 opening purchase between Roots and Trunk, so the first minute is choices.
+
+Two controls are not the tree. **Rain** is one second of income per tap.
+**Restart** (bottom right) is the only action behind a confirmation, because it
+is the only one that keeps nothing: it erases the tree, the seeds and every seed
+upgrade, and writes the fresh save over the old one. Harvest keeps your seeds — a
+restart does not. Cancel, Escape and tapping the backdrop all leave the save
+alone; the dialog is in-page (not `window.confirm`, which mobile browsers
+suppress and which cannot be styled or focused from the keyboard).
+
+Verified in headless Firefox at 320x568, 390x844, 640x360 and 768x1024: the
+dialog opens with focus on *Keep playing*, both buttons are 44 px, cancel /
+Escape / backdrop keep a seeded 42-seed save, and *Erase and restart* leaves
+`sap=0 seeds=0 harvests=0 unlocks=0 counts={seed:1}` in the page and in
+`localStorage` (2026-11-30, harness driving the shipped `ui.js`).
 
 Genre lineage: The Prestige Tree (Jacorb90) and The Modding Tree
 (github.com/Acamaeda/The-Modding-Tree, MIT), which made this shape of game

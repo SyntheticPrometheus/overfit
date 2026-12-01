@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>GROVE — an incremental tree</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,7 +33,22 @@
     <div id="seedlist"></div>
   </section>
 
-  <footer id="hint">tap a node to grow it</footer>
+  <footer>
+    <span id="hint">tap a node to grow it</span>
+    <button id="restart" title="Erase this tree and start over">restart</button>
+  </footer>
+
+  <div id="confirm" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ctitle">
+    <div class="card">
+      <h2 id="ctitle">Start over?</h2>
+      <p>This erases the tree, your seeds and every seed upgrade, and gives you one bare seed.
+         Harvesting keeps your seeds; only restart wipes them. There is no undo.</p>
+      <div class="row">
+        <button id="ccancel" autofocus>Keep playing</button>
+        <button id="cyes" class="danger">Erase and restart</button>
+      </div>
+    </div>
+  </div>
 </div>
 <script type="module" src="ui.js"></script>
 </body>
