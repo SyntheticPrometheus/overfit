@@ -1,4 +1,9 @@
-# 07:00 — the daily GROVE improvement
+# 07:00 — the daily game improvement
+
+Two legs. GROVE first (it is the one with the mature instrument); OVERFIT after
+it, or instead of it if the day is short — one measured change to one game
+beats two guesses across both.
+
 
 Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
 
@@ -29,3 +34,13 @@ Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
 
 If the change is not ready, ship nothing and say so with the measurement — a
 weakened claim is worse than a quiet day.
+
+## OVERFIT (the second leg)
+
+Same rules, different instrument: `cd ~/Projects/overfit &&
+cargo run --release --bin sim -- policies --check` (about a minute, 12 policies
+x 8 rounds on the real engine). The worst term — `decision_value`,
+`false_choice`, `dead`, or the wins floor — is the target. Ship to `src/` or
+`docs/`, rebuild the wasm when the engine changed, re-run `sim policies --check`
+and `cargo test --release`, then push. A baseline move is recorded only by a
+plain (non-check) run on a shipped tree.

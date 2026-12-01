@@ -14,6 +14,7 @@ fn main() {
         Some("sens") => sens(),
         Some("cmp") => cmp(),
         Some("plan") => plan(),
+        Some("policies") => policies(a.get(2).map(|s| s.as_str()) == Some("--check")),
         Some("trace") => trace(2, 8, 1, 2, 0.02),
         _ => bot(),
     }
@@ -192,6 +193,205 @@ pub fn plan() {
         let r = i as u32 + 1;
         let l = measure(r, *w, *d, *opt, 0.03, 16, DEADLINE);
         println!("{r:5}  {w:2}x{d} o{opt}  reach {l:.5}  floor {:.5}", floor_for(r));
+    }
+}
+
+// ------------------------------------------------------------ the fun loop
+//
+// GROVE's loop scores *decisions* (design/fun.mjs). This is the same question
+// for OVERFIT, measured on the real engine instead of a model of it: a policy
+// is a buying order plus a learning rate, and a policy's value is what it
+// earns in a fixed number of rounds. If every plausible player ends up at the
+// same place, the choices are decoration; if the best policy is at the edge of
+// its family, the game is a rule. Same three terms as fun.mjs:
+//
+//   decision_value = best / median - 1
+//   false_choice   = share of policies within 5% of the best
+//   dead           = median longest stretch (seconds) with nothing to buy
+//   FUN            = ln(1+decision_value) x (1-false_choice) x log10(dead+10)/2
+//
+// `sim policies --check` gates against design/overfit-baseline.json and fails if
+// FUN falls, the best haul falls, or the median falls below 90% of baseline.
+
+struct Pol {
+    name: &'static str,
+    lr: f64,
+    order: &'static [usize],
+    mode: u8, // 0 = priority order, 1 = cheapest, 2 = dearest, 3 = buy nothing
+}
+
+const BALANCED: &[usize] = &[U_OPT, U_RAM, U_VRAM, U_DEPTH, U_DATA, U_CORES, U_WARM];
+const WIDTH: &[usize] = &[U_VRAM, U_OPT, U_RAM, U_DATA, U_DEPTH, U_CORES, U_WARM];
+const DEPTH: &[usize] = &[U_DEPTH, U_VRAM, U_OPT, U_RAM, U_DATA, U_CORES, U_WARM];
+const BATCH: &[usize] = &[U_RAM, U_OPT, U_VRAM, U_DATA, U_DEPTH, U_CORES, U_WARM];
+const WARM: &[usize] = &[U_WARM, U_OPT, U_RAM, U_VRAM, U_DEPTH, U_DATA, U_CORES];
+const NOBUY: &[usize] = &[];
+
+fn pols() -> Vec<Pol> {
+    let mut v = vec![
+        Pol { name: "balanced", lr: 0.03, order: BALANCED, mode: 0 },
+        Pol { name: "width", lr: 0.03, order: WIDTH, mode: 0 },
+        Pol { name: "depth", lr: 0.03, order: DEPTH, mode: 0 },
+        Pol { name: "batch", lr: 0.03, order: BATCH, mode: 0 },
+        Pol { name: "warm", lr: 0.03, order: WARM, mode: 0 },
+        Pol { name: "cheap", lr: 0.03, order: BALANCED, mode: 1 },
+        Pol { name: "dear", lr: 0.03, order: BALANCED, mode: 2 },
+        Pol { name: "idle", lr: 0.03, order: NOBUY, mode: 3 },
+    ];
+    for lr in [0.01f64, 0.02, 0.05, 0.08] {
+        let name: &'static str = match lr {
+            0.01 => "lr .01",
+            0.02 => "lr .02",
+            0.05 => "lr .05",
+            _ => "lr .08",
+        };
+        v.push(Pol { name, lr, order: BALANCED, mode: 0 });
+    }
+    v
+}
+
+struct Out {
+    wins: u32,
+    removed: f64, // loss actually removed -- what the game pays for, not the per-step wage
+    earned: f64,
+    dead: f64, // longest stretch with nothing affordable, in seconds
+}
+
+fn play(p: &Pol, rounds: u32) -> Out {
+    let mut g = Game::new();
+    g.set_lr(p.lr);
+    let mut dead_steps = 0u32;
+    let mut max_dead = 0u32;
+    let mut removed = 0.0;
+    for _ in 0..rounds {
+        let start_loss = g.loss;
+        while g.phase == PHASE_RACE {
+            let mut bought = false;
+            match p.mode {
+                3 => {}
+                1 => {
+                    let mut best: Option<(f64, usize)> = None;
+                    for id in 0..U_MAX {
+                        if !g.maxed(id) && g.compute >= g.cost(id) {
+                            if best.map_or(true, |(c, _)| g.cost(id) < c) {
+                                best = Some((g.cost(id), id));
+                            }
+                        }
+                    }
+                    if let Some((_, id)) = best {
+                        bought = g.buy(id);
+                    }
+                }
+                2 => {
+                    let mut best: Option<(f64, usize)> = None;
+                    for id in 0..U_MAX {
+                        if !g.maxed(id) && g.compute >= g.cost(id) {
+                            if best.map_or(true, |(c, _)| g.cost(id) > c) {
+                                best = Some((g.cost(id), id));
+                            }
+                        }
+                    }
+                    if let Some((_, id)) = best {
+                        bought = g.buy(id);
+                    }
+                }
+                _ => {
+                    for id in p.order {
+                        if g.buy(*id) {
+                            bought = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if bought {
+                dead_steps = 0;
+            } else {
+                dead_steps += 1;
+                max_dead = max_dead.max(dead_steps);
+            }
+            g.step_once();
+        }
+        removed += (start_loss - g.loss).max(0.0);
+        g.next_round();
+    }
+    Out { wins: g.wins, removed, earned: g.earned_total, dead: max_dead as f64 / STEPS_PER_SEC }
+}
+
+fn median(mut v: Vec<f64>) -> f64 {
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = v.len();
+    if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 }
+}
+
+fn baseline(key: &str) -> Option<f64> {
+    let s = std::fs::read_to_string("design/overfit-baseline.json").ok()?;
+    let at = s.find(&format!("\"{key}\""))?;
+    let rest = &s[at + key.len() + 2..];
+    let start = rest.find(|c: char| c == '-' || c.is_ascii_digit())?;
+    let tail = &rest[start..];
+    let end = tail.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-' || c == 'e' || c == '+')).unwrap_or(tail.len());
+    tail[..end].parse().ok()
+}
+
+pub fn policies(check: bool) {
+    let rounds = std::env::var("ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(8u32);
+    let ps = pols();
+    let handles: Vec<_> = ps
+        .iter()
+        .map(|p| {
+            let name = p.name;
+            let lr = p.lr;
+            let order = p.order;
+            let mode = p.mode;
+            std::thread::spawn(move || {
+                let pol = Pol { name, lr, order, mode };
+                (name, play(&pol, rounds))
+            })
+        })
+        .collect();
+    let mut outs: Vec<(&'static str, Out)> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    // Score = the loss the player actually removed, which is what the game pays
+    // for. Wins are reported and gated separately: they saturate, so scoring them
+    // first would make every policy tie. The per-step wage (BASE_GAIN) is left out
+    // on purpose -- it is nearly constant and would dilute the term being tested.
+    let score = |o: &Out| o.removed;
+    outs.sort_by(|a, b| score(&b.1).partial_cmp(&score(&a.1)).unwrap());
+    println!("rounds {rounds}   policy       wins   removed   earned   dead");
+    for (name, o) in &outs {
+        println!("  {name:<10} {:4} {:9.3} {:8.1} {:6.1}s", o.wins, o.removed, o.earned, o.dead);
+    }
+    let best = score(&outs[0].1);
+    let med = median(outs.iter().map(|(_, o)| score(o)).collect());
+    let near = outs.iter().filter(|(_, o)| score(o) >= 0.95 * best).count();
+    let false_choice = near as f64 / outs.len() as f64;
+    let dead = median(outs.iter().map(|(_, o)| o.dead).collect());
+    let dv = best / med - 1.0;
+    let fun = (1.0 + dv).ln() * (1.0 - false_choice) * (dead + 10.0).log10() / 2.0;
+    let best_wins = outs[0].1.wins as f64;
+    let med_wins = median(outs.iter().map(|(_, o)| o.wins as f64).collect());
+    println!("best {} {:.1}  median {:.1}  wins best {} median {}", outs[0].0, best, med, best_wins, med_wins);
+    println!("decision_value {dv:.4}  false_choice {false_choice:.4}  dead {dead:.1}s  FUN {fun:.7}");
+    if !check {
+        return;
+    }
+    match (baseline("fun"), baseline("best_wins"), baseline("median_wins")) {
+        (Some(bf), Some(bw), Some(bm)) => {
+            let mut fails = Vec::new();
+            if fun < bf - 5e-4 { fails.push(format!("FUN {fun:.7} < baseline {bf:.7}")); }
+            if best_wins < bw { fails.push(format!("best wins {best_wins:.0} < baseline {bw:.0}")); }
+            if med_wins < 0.9 * bm { fails.push(format!("median wins {med_wins:.0} < 90% of baseline {bm:.0}")); }
+            if fails.is_empty() {
+                println!("PASS FUN {fun:.7} >= {bf:.7}");
+            } else {
+                for f in fails { println!("FAIL {f}"); }
+                std::process::exit(1);
+            }
+        }
+        _ => {
+            println!("no baseline: record design/overfit-baseline.json with \"fun\": {fun:.7}, \"best_wins\": {best_wins:.0}, \"median_wins\": {med_wins:.0}");
+            std::process::exit(2);
+        }
     }
 }
 

@@ -782,3 +782,52 @@ yesterday" gate; that is the next decision, filed as a task rather than papered
 over by editing the baseline.
 
 Shipped: nothing to `docs/grove/`; this entry (the day says why, with numbers).
+
+## 2026-12-01 — the loop GROVE has, measured on OVERFIT's own engine (12 policies, 0 shipped)
+
+The owner: "a similar loop for overfit would be interesting." GROVE's loop
+(`design/fun.mjs`) exists because its game is JS a node process can drive;
+OVERFIT's game is the Rust engine, so the instrument runs there:
+`sim policies [--check]` plays 12 policies x 8 rounds in parallel on the real
+engine, ~55 s wall on this box, and scores a policy by **loss removed**, the
+thing the game pays for.
+
+| policy | wins | loss removed | earned | dead |
+|---|---|---|---|---|
+| lr .01 | 7 | 0.422 | 209.7 | 17.9 s |
+| lr .05 | 7 | 0.391 | 218.6 | 19.7 s |
+| warm | 7 | 0.390 | 212.1 | 18.7 s |
+| balanced | 7 | 0.389 | 213.2 | 18.7 s |
+| lr .02 | 7 | 0.387 | 210.8 | 17.8 s |
+| dear | 7 | 0.382 | 217.9 | 17.5 s |
+| cheap | 7 | 0.311 | 213.7 | 17.5 s |
+| width | 6 | 0.332 | 213.1 | 17.5 s |
+| batch | 6 | 0.324 | 212.2 | 17.1 s |
+| lr .08 | 6 | 0.322 | 241.3 | 20.8 s |
+| depth | 6 | 0.316 | 213.7 | 17.2 s |
+| idle (buy nothing) | 2 | 0.195 | 203.9 | 140.0 s |
+
+`decision_value` 18.2%, `false_choice` 8.3%, dead 17.8 s, FUN 0.1108,
+`design/overfit-baseline.json`. Deterministic: two separate processes printed
+the same FUN 0.1107796. The gate was observed failing: a baseline edited to
+FUN 0.99 exits 1 with `FAIL FUN 0.1107796 < baseline 0.9900000`.
+
+Two findings, and both are about the game, not the instrument:
+
+* **The shop is worth 18% of the loss removed, and almost nothing in rounds
+  won.** Seven of twelve policies win 7 of 8 rounds, including `cheap` (which
+  never picks a target) and `balanced`; buying nothing still takes 2 rounds and
+  removes half the loss of the best policy. The FLOOR table sits 1.3x above what
+  the plan reaches, so the margin swallows the buying decision.
+* **17.8 s of every policy's longest stretch has nothing affordable** — a
+  third of a ~50 s round. `idle`'s 140 s is the control (it never earns), but
+  the live policies sit at the same wall.
+
+The first row also warns against reading the metric naively: `lr .08` earns
+the most (241.3) while winning *fewer* rounds (6) — it diverges and re-earns.
+Score is loss removed, not payout, exactly so that this does not score as best.
+
+Next target is therefore the floor margin, not a new node: a claim of 1.3x the
+plausible plan makes every purchase order equivalent. Filed as a task; nothing
+shipped to `src/` or `docs/` today (the instrument is `src/sim.rs`, not shipped
+to the web, and no wasm rebuild was needed).

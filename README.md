@@ -40,6 +40,7 @@ Play: https://syntheticprometheus.github.io/overfit/
     cargo run --release --bin sim -- floors                # is the floor table fair?
     cargo run --release --bin sim -- bot                   # can a player get through it?
     cargo run --release --bin sim -- first                 # is round 1 a decision?
+    cargo run --release --bin sim -- policies --check       # do the shop choices matter?
     cargo test --release                                   # finite-difference gradcheck
 
 The `FLOOR` table in `src/engine.rs` is calibrated, not tuned by taste: `sim plan`

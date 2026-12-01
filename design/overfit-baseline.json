@@ -1,0 +1,8 @@
+{
+  "rounds": 8,
+  "fun": 0.1107796,
+  "best_wins": 7,
+  "median_wins": 7,
+  "recorded": "2026-12-01",
+  "why": "first measurement of the OVERFIT loop: 12 policies, score = loss removed over 8 rounds"
+}
