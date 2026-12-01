@@ -16,13 +16,17 @@ function play(seconds, trace = false) {
   const marks = [];            // {t, what}
   let firstBuy = null, firstHarvest = null, harvests = [];
   let idle = 0, maxIdle = 0, maxIdleEarly = 0, lastBuy = 0;
+  // The pre-2026-12-01 ruler sampled affordability and never noticed that the
+  // same tick ended in a purchase; both readings are kept so the change in the
+  // definition is visible on an unchanged run (design/log.md, 2026-12-01).
+  let idleSample = 0, maxIdleSample = 0, idleBuys = 0;
   for (let t = 0; t < seconds; t += DT) {
     tick(s, DT);
     // tap once a second if nothing affordable
     const canBuy = NODES.some(n => available(s, n) && costOf(s, n) <= s.sap);
-    if (!canBuy) { tap(s); idle += DT; } else { idle = 0; }
-    maxIdle = Math.max(maxIdle, idle);
-    if (t < 300) maxIdleEarly = Math.max(maxIdleEarly, idle);
+    if (!canBuy) { tap(s); idle += DT; idleSample += DT; } else { idle = 0; idleSample = 0; }
+    maxIdleSample = Math.max(maxIdleSample, idleSample);
+    let bought = 0;
 
     for (const u of SEED_UPGRADES) if (s.seeds >= seedUpgradeCost(s, u)) buySeedUpgrade(s, u.id);
 
@@ -35,11 +39,18 @@ function play(seconds, trace = false) {
         return costOf(s, b) - costOf(s, a);      // buy the most expensive we can
       });
       if (buy(s, opts[0].id)) {
+        bought++;
         if (firstBuy === null) firstBuy = t;
         lastBuy = t;
         marks.push({ t, what: opts[0].id });
       }
     }
+    // A tick that ends with a purchase is buying cadence, not dead air: the
+    // bot drains sap to the next price and taps once, so sampling affordability
+    // mid-tick counted 52.8 s of "nothing to buy" during 120 purchases.
+    if (bought) { if (idle > 0) idleBuys++; idle = 0; }
+    maxIdle = Math.max(maxIdle, idle);
+    if (t < 300) maxIdleEarly = Math.max(maxIdleEarly, idle);
     if (canHarvest(s)) {
       const g = seedGain(s);
       // Harvest when it at least doubles what you hold, or when the run stalls.
@@ -52,7 +63,7 @@ function play(seconds, trace = false) {
       }
     }
   }
-  return { s, firstBuy, firstHarvest, harvests, maxIdle, maxIdleEarly, rate: rate(s), marks };
+  return { s, firstBuy, firstHarvest, harvests, maxIdle, maxIdleEarly, maxIdleSample, idleBuys, rate: rate(s), marks };
 }
 
 const r = play(SECONDS);
@@ -61,6 +72,8 @@ console.log(`first purchase: ${r.firstBuy === null ? 'never' : r.firstBuy.toFixe
 console.log(`first harvest:  ${r.firstHarvest === null ? 'never' : r.firstHarvest.toFixed(1) + 's'}`);
 console.log(`harvests:       ${r.harvests.map(h => `${h.t.toFixed(0)}s(+${h.g})`).join(' ') || 'none'}`);
 console.log(`longest idle:   ${r.maxIdle.toFixed(1)}s total, ${r.maxIdleEarly.toFixed(1)}s in the first 5min (no affordable node, tapping Rain)`);
+console.log(`                ${r.idleBuys} tick(s) of "nothing affordable" ended in a purchase and are not counted;` +
+  ` the old sample-only ruler read ${r.maxIdleSample.toFixed(1)}s total`);
 console.log(`seed rungs:     ${SEED_UPGRADES.map(u => `${u.id}×${rung(r.s, u.id)}`).join(' ') || 'none'}`);
 if (process.argv.includes('--trace')) for (const m of r.marks) console.log(`  ${m.t.toFixed(1)}s ${m.what}`);
 

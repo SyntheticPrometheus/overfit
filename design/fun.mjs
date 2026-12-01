@@ -19,7 +19,8 @@ const DT = 0.25;
 // question here is the harvest decision, not the shopping order.
 function play(hold) {
   const s = newGame();
-  let seeds = 0, harvests = 0, idle = 0, maxIdle = 0, firstH = null;
+  let seeds = 0, harvests = 0, idle = 0, maxIdle = 0, firstH = null, idleBuys = 0;
+  let idleSample = 0, maxIdleSample = 0;   // the pre-2026-12-01 ruler, kept for comparison
   for (let t = 0; t < SECONDS; t += DT) {
     tick(s, DT);
     // "Nothing to do" means no node AND no seed upgrade: the seed shop is the
@@ -27,20 +28,29 @@ function play(hold) {
     // air when the player was in fact still choosing what to buy.
     const canBuy = NODES.some(n => available(s, n) && costOf(s, n) <= s.sap)
       || SEED_UPGRADES.some(u => (!u.max || rung(s, u.id) < u.max) && s.seeds >= seedUpgradeCost(s, u));
-    if (!canBuy) { tap(s); idle += DT; } else idle = 0;
-    maxIdle = Math.max(maxIdle, idle);
-    for (const u of SEED_UPGRADES) if (s.seeds >= seedUpgradeCost(s, u)) buySeedUpgrade(s, u.id);
+    if (!canBuy) { tap(s); idle += DT; idleSample += DT; } else idle = idleSample = 0;
+    maxIdleSample = Math.max(maxIdleSample, idleSample);
+    let bought = 0;
+    for (const u of SEED_UPGRADES) if (s.seeds >= seedUpgradeCost(s, u) && buySeedUpgrade(s, u.id)) bought++;
     for (let guard = 0; guard < 50; guard++) {
       const opts = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap)
         .sort((a, b) => costOf(s, b) - costOf(s, a));
       if (!opts.length || !buy(s, opts[0].id)) break;
+      bought++;
     }
+    // Dead air is a stretch where the player could buy nothing and bought
+    // nothing. The bot spends every tick and routinely drains sap below the
+    // next price, so *sampling* affordability counted 52.8 s of "nothing to
+    // buy" during which it made 120 purchases (measured 2026-12-01). A tick
+    // that ends with a purchase is not idle; a purchase also ends the stretch.
+    if (bought) { idleBuys += idle > 0 ? 1 : 0; idle = 0; }
+    maxIdle = Math.max(maxIdle, idle);
     if (canHarvest(s) && seedGain(s) >= hold) {
       const g = harvest(s);
       if (g) { seeds += g; harvests++; if (firstH === null) firstH = t; }
     }
   }
-  return { hold, seeds, harvests, rate: rate(s), maxIdle, rung: prestigeAt(s), firstH };
+  return { hold, seeds, harvests, rate: rate(s), maxIdle, maxIdleSample, rung: prestigeAt(s), firstH, idleBuys };
 }
 
 const HOLDS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 26, 30, 34, 38, 40];
@@ -70,7 +80,13 @@ console.log(`median policy: ${median.seeds} seeds -> decision_value ${(decisionV
 // alongside the ratio -- a trap is not a decision.
 console.log(`absolute hauls: best ${best.seeds} seeds, median ${median.seeds} seeds`);
 console.log(`false_choice: ${(falseChoice * 100).toFixed(0)}% of policies within 5% of the best (lower is better)`);
-console.log(`idle: ${best.maxIdle.toFixed(0)}s longest stretch with nothing to buy`);
+// Both numbers are printed so the artifact cannot hide: `idle` is the counted
+// stretch (no purchase possible *and* none made), `idleSamples` is how many
+// ticks in that policy's run had nothing affordable and *then* a purchase, the
+// buying cadence the old definition miscounted as dead air.
+console.log(`idle: ${best.maxIdle.toFixed(0)}s longest stretch with nothing to buy ` +
+  `(${best.idleBuys} tick(s) of "nothing affordable" ended in a purchase and are not counted)`);
+console.log(`  the same unchanged run under the old sample-only ruler read ${best.maxIdleSample.toFixed(0)}s`);
 // Dead air is a penalty, not a bonus. The first version of this formula had the
 // sign of this term backwards and scored 967s of nothing to do as *good*.
 const idleFactor = 1 / (1 + best.maxIdle / 90);
@@ -90,6 +106,7 @@ console.log(`claim: FUN must beat the previous day's, the best policy must stay 
 const state = { fun: +fun.toFixed(4), decisionValue: +decisionValue.toFixed(4),
                 falseChoice: +falseChoice.toFixed(3), interior,
                 idleSeconds: Math.round(best.maxIdle), idleFactor: +idleFactor.toFixed(3), bestHold: best.hold,
+                idleBuys: best.idleBuys,
                 bestSeeds: best.seeds, medianSeeds: median.seeds };
 const basePath = new URL('./fun-baseline.json', import.meta.url);
 const fs = await import('node:fs');
@@ -100,6 +117,15 @@ if (process.argv.includes('--check')) {
     fs.writeFileSync(basePath, JSON.stringify(state, null, 2) + '\n');
     console.log('\nno baseline yet: recorded ' + JSON.stringify(state));
     process.exit(0);
+  }
+  // A ruler change and a game change must never be compared: 2026-12-01 moved
+  // `idle` from "nothing affordable was sampled mid-tick" to "nothing
+  // affordable and nothing bought", which reads 7 s instead of 53 s on an
+  // unchanged tree. A baseline written before that has no `idleBuys` field, so
+  // it is refused instead of silently compared against a different definition.
+  if (base && !('idleBuys' in base)) {
+    console.log(`\nbaseline predates the 2026-12-01 idle ruler (no idleBuys field): re-record it`);
+    process.exit(1);
   }
   const worse = [];
   if (spam) worse.push(`best policy is Harvest spam (${best.harvests} harvests in ${SECONDS}s > 60)`);

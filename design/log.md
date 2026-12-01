@@ -831,3 +831,39 @@ Next target is therefore the floor margin, not a new node: a claim of 1.3x the
 plausible plan makes every purchase order equivalent. Filed as a task; nothing
 shipped to `src/` or `docs/` today (the instrument is `src/sim.rs`, not shipped
 to the web, and no wasm rebuild was needed).
+
+## 2026-12-01 — the idle term was measuring the bot's buying cadence (the ruler, not the game)
+
+Target: `idle: 53s longest stretch with nothing to buy` (fun.mjs, best policy
+hold 4), the largest single term in FUN. Hypothesis recorded before the change:
+if the stretch is real dead air, the bot makes no purchase inside it.
+
+Measurement first: a throw-away harness played hold 4 for 1200 s and printed the
+longest stretches. Three of them, back to back, at 319-372 s, 379-431 s and
+438-490 s (52.8 s, 52.0 s, 51.5 s), all in the post-22nd-Harvest treadmill.
+Inside the 320-372 s stretch the bot made **120 purchases and 208 taps**. The
+stretch was not "nothing to buy": the bot spends every tick, taps once to refill
+income, and buys again inside the same tick — `canBuy` was sampled *before* that
+purchase, so 37% of every run (1808 of 4800 ticks) was counted as dead air.
+
+The ruler was wrong, not the game. `idle` is now a stretch where nothing was
+affordable **and no purchase was made**; a purchase ends the stretch. Both
+readings are printed from the same unchanged run so they cannot be confused:
+
+| build | idle (counted) | idle (old sample-only ruler) | FUN |
+|---|---|---|---|
+| today's tree | 7 s | 53 s | 1.311 (new ruler) / 0.8863 (old) |
+
+`docs/grove/sim.mjs` gets the same accounting, and it reports **0** purchase
+ticks inside its idle: the 60.5 s it measures in the first 5 min is real dead
+air and remains the largest honest term. An unchanged run for comparison:
+`fun.mjs` prints both numbers, one line apart.
+
+Guard: `design/fun-baseline.json` now carries `idleBuys`, and `fun.mjs --check`
+**refuses** (exit 1) a baseline without that field, so a number recorded under
+the old ruler can never be compared against a new one. Observed failing before
+observing it pass; the new baseline is recorded from a run on this tree and its
+raise 0.8863 -> 1.311 is the ruler, not an improvement to the game.
+
+Today's honest target is therefore sim.mjs's 60.5 s, which is untouched and
+filed for the next session.
