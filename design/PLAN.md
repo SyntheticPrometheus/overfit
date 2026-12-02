@@ -132,3 +132,10 @@ new baseline only when a *shipped* build moves it, on a plain run, as with
 The first measurement (2026-12-01, baseline `fun` 0.1108) says the shop is
 worth about 18% of the loss removed — and that it changes almost no round
 outcome. That is the loop's first target, not a bug in the instrument.
+
+Re-measured 2026-12-02 (task #664): the margin is not that target. Swept 1.0x,
+1.1x, 1.3x and 1.6x of the plan's reach; FUN is 0.0814, 0.0571, **0.1108**,
+0.1108. Below 1.3x the best haul falls with the median unmoved; above it the run
+is identical. Every buying policy wins the same 7 of 8 rounds, so the next
+target is the per-round claim (between the orders' reach in that round), not the
+margin — `design/log.md` 2026-12-02.

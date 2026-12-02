@@ -1011,3 +1011,42 @@ in the test, and it does not rescue the build. Nothing shipped to `docs/grove/`.
 Verification: `fun.mjs --check` PASS at 1.311, baseline unmoved;
 `node --test design/gate.test.mjs` 6/6; `sim.mjs --check` and
 `playtest.mjs --check` unchanged (run below).
+
+## 2026-12-02 — the 1.3x floor margin is at its optimum (1.0/1.1 worse, 1.6 flat), 0 shipped
+
+Task #664: "the 1.3x floor margin makes buying orders equivalent". Hypothesis
+written before the change: if the margin is what makes the orders equivalent,
+then lowering it toward 1.0x should shrink the share of rounds every policy
+wins and raise `decision_value`; `sim policies --check` must end higher.
+
+Change: only the FLOOR table, scaled uniformly from the `sim plan` reach (round
+1 untouched — it is the tutorial decision and already sits at 1.008x). Each
+scale was a separate `cargo run --release --bin sim -- policies` on the real
+engine, 12 policies x 8 rounds, same tree otherwise.
+
+| margin | best (policy) | median removed | dv | false_choice | wins best/median | FUN |
+|---|---|---|---|---|---|---|
+| 1.0x | 0.391 (lr .05) | 0.3415 | 14.5% | 16.7% | 7 / 6 | 0.0814 |
+| 1.1x | 0.391 (lr .05) | 0.3415 | 14.5% | 41.7% | 7 / 6.5 | 0.0571 |
+| **1.3x** | **0.422 (lr .01)** | **0.357** | **18.2%** | **8.3%** | **7 / 7** | **0.1108** |
+| 1.6x | 0.422 (lr .01) | 0.357 | 18.2% | 8.3% | 7 / 7 | 0.1108 |
+
+The hypothesis is falsified, and the shape of the sweep says why. Below 1.3x
+the *best* falls with the margin (fewer wins means less WIN_PAYOUT, so less
+bought, so less loss removed) while the median does not, so dv flattens at
+14.5% and FUN falls — tightening the claim punishes every order alike. Above
+1.3x nothing changes at all: the 1.6x run is bit-identical to 1.3x except that
+`idle` wins 3 rounds instead of 2. So 1.3x sits at the top of a plateau, and the
+plateau is not the margin's doing: every policy that buys anything already wins
+the same 7 of 8 rounds, and the one round they all lose is lost on capacity, not
+on the claim.
+
+The binding constraint is therefore the *round outcome*, not the margin: a
+single number per round calibrated from one balanced purchase plan leaves every
+order on the same side of it. Separating orders needs a per-round claim that
+falls between the orders' reach **in that round** — data the instrument does not
+print yet. That is the next target, filed separately; nothing shipped to `src/`
+(FLOOR is byte-identical to 2026-12-01) and no wasm rebuild was needed.
+
+Verification: `sim policies --check` PASS at FUN 0.1107796 on the restored tree;
+`cargo test --release` green (the table is unchanged).

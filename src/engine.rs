@@ -402,6 +402,9 @@ pub const PHASE_LOSS: u8 = 2;
 /// The Incumbent's claim, per round: the loss you have to get under. Calibrated
 /// with `cargo run --release --bin sim -- floors` against the capacity the player
 /// can be expected to own, then hand-set to leave a margin for a good learning rate.
+/// 1.3x is the measured top of a plateau (1.0/1.1x lower the best haul, 1.6x is
+/// identical), so the margin is not what makes buying orders equivalent
+/// (`design/log.md` 2026-12-02).
 pub const FLOOR: [f64; 16] = [
     // Round 1 is the tutorial decision, not a ladder step: the starting model
     // (SGD, batch 8, lr 0.02) reaches ~0.046, ~5% over the claim, so the slider
