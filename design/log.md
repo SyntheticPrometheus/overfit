@@ -943,3 +943,32 @@ Shipped: `LADDER_CAP = 1e300`, a float guard only (2.5^h overflows near h=1750;
 `FAIL at 10 h frequency is priced` and `FAIL the 10 h best depth is interior` —
 and the README table check pins the new numbers. `fun.mjs --check` PASS at 1.311
 unchanged, `sim.mjs --check` 7/7, `strategy.mjs --check` 9/9.
+
+## 2026-12-02 (2) — the Harvest cadence knob is already at its optimum: RUNG_SECONDS 18 measured against 24 and 30, 0 shipped
+
+Target from the instrument: the best policy Harvests 53 times in 1200 s (one
+every 22 s). The check's own claim still permits it, but a 20-second Harvest is
+the "press the button" shape D1 exists to remove. The cheapest lever on
+*cadence* is `RUNG_SECONDS`, the income floor on the next rung.
+
+Measured on throw-away copies of `design/` + `docs/` (`/tmp/grove-rung.EiaS`,
+one `node design/fun.mjs` + `sim.mjs --check` + `HOLD=15 playtest.mjs --check`
+per row), same tree otherwise:
+
+| RUNG_SECONDS | best policy | decision_value | false_choice | idle | FUN | sim 5-min idle |
+|---|---|---|---|---|---|---|
+| **18 (shipped)** | hold 4, 215 seeds, 53 harvests (interior) | 347.9% | 6% | 7 s | **1.311** | 60.5 s |
+| 24 | hold 4, 159 seeds, 39 harvests (interior) | 297.5% | 19% | 12 s | 0.992 | 61.0 s |
+| 30 | hold 2, 139 seeds, 45 harvests (**edge**) | 247.5% | 13% | 12 s | 0.964 | 62.0 s |
+
+The cadence does fall (53 -> 39 -> 45 harvests), but the thing that made FUN
+1.311 is the *spread* between policies, and a deeper rung compresses it: at 24
+the 5% band grows from 6% to 19% and the score drops 0.32; at 30 the best policy
+returns to the edge (hold 2), which is the rule D1 was filed about. `sim`
+pacing claims still pass at all three values, so the claim is not what kills it
+— the instrument is. 18 stays; the sweep is the day's measured negative.
+
+Unchanged tree, all three instruments: `fun.mjs --check` PASS (1.311),
+`sim.mjs --check` 7/7, `playtest.mjs --check` 3/3. The next real lever is D3
+(numbers leave meaning: 1e69 sap/s at 20 min, rung 1e70), which needs a
+rebalance and a panel, not a one-line knob.
