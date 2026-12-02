@@ -4,12 +4,12 @@
 // `node strategy.mjs --check` exits 1 if the claims below stop holding, or if
 // the table in README.md drifts from what this build measures.
 //
-// Re-derived 2026-11-30 (task #567) after the rung stopped being a pure ladder:
-// a Harvest now needs the deeper of `10000 * 2.5^harvests` and 18 s of current
-// income, and the exponential half is capped at 1e9 sap — reached at the 13th
-// Harvest. Past that, every Harvest is the same ~18 s push whatever your haul
-// was, so depth stopped being a tax and the shallow Harvest won. The claims
-// below are what this build actually does, not what the 11-25 build did.
+// Re-derived 2026-12-02 (task #641) after the exponential half of the rung was
+// uncapped. It grows 2.5x per Harvest, so at the 10 h tail it overtakes the
+// income floor: harvesting at +2 is stopped at 15 rungs while +15 reaches 23
+// and +40 reaches 18. Depth is an interior choice at the tail; immediacy still
+// wins in the first hour, where the floor binds and the 10 min / 1 h rows are
+// unchanged from the 11-30 build.
 import { readFileSync } from 'node:fs';
 import { newGame, NODES, costOf, available, tick, buy, canHarvest, harvest,
          seedGain, buySeedUpgrade, tap, SEED_UPGRADES, rung,
@@ -82,25 +82,25 @@ const orders = {
 };
 for (const [label, r] of Object.entries(orders)) show(label, r);
 
-// Each claim is a falsifiable sentence about this build. The +1.4 / x2 factors
+// Each claim is a falsifiable sentence about this build. The +1.4 / x2 / x1.3 factors
 // are margins: a build that merely wobbles must not flip one of these.
-const deepChain = [2, 5, 8, 15, 25, 40].map(k => depth[k][36000].rungs);
+const best10h = DEPTHS.reduce((a, k) => depth[k][36000].rungs > depth[a][36000].rungs ? k : a, DEPTHS[0]);
 const sameOrders = Object.values(orders).every(r => rungs(r).join() === rungs(orders['cheapest node, cheapest seed']).join());
 const claims = [
   ['harvesting at +2 beats waiting for the +40 cap at 10 min',
     depth[2][600].rungs >= depth[40][600].rungs],
   ['harvesting at +2 beats waiting for the +40 cap at 1 h',
     depth[2][3600].rungs >= depth[40][3600].rungs * 1.4],
-  ['harvesting at +2 beats waiting for the +40 cap at 10 h',
-    depth[2][36000].rungs >= depth[40][36000].rungs * 1.4],
-  ['deep Harvest is dominated: 10 h rungs fall as the threshold rises',
-    deepChain.every((v, i) => i === 0 || v < deepChain[i - 1])],
+  ['at 10 h frequency is priced: waiting for +15 beats harvesting at +2 by 1.4x',
+    depth[15][36000].rungs >= depth[2][36000].rungs * 1.4],
+  ['the 10 h best depth is interior, not the shallowest or deepest row',
+    best10h !== DEPTHS[0] && best10h !== DEPTHS[DEPTHS.length - 1]],
   ['taps compound the climb: 4/s reaches 2x the rungs of 0/s at 10 min',
     taps[4][600].rungs >= taps[0][600].rungs * 2],
-  ['taps compound the climb: 4/s reaches 2x the rungs of 0/s at 10 h',
-    taps[4][36000].rungs >= taps[0][36000].rungs * 2],
-  ['the ladder no longer saturates: 10 h is more than twice 1 h',
-    depth[2][36000].rungs > depth[2][3600].rungs * 2],
+  ['taps still compound at the 10 h tail: 4/s reaches 1.3x the rungs of 0/s',
+    taps[4][36000].rungs >= taps[0][36000].rungs * 1.3],
+  ['the ladder still climbs: the +15 path at 10 h is more than twice its 1 h count',
+    depth[15][36000].rungs > depth[15][3600].rungs * 2],
   ['buy order does not move the rung count (cheapest vs dearest node, cheapest vs Germinate-first seed)',
     sameOrders],
 ];

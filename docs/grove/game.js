@@ -8,15 +8,18 @@ export const LADDER = 2.5;        // every Harvest makes the next rung 2.5x deep
 // sim.mjs measures the climb; the seed haul is sqrt(depth past the rung), so a
 // patient push pays more without letting one harvest explode the economy.
 // The rung the next Harvest needs: the deeper of (a) the exponential ladder and
-// (b) `RUNG_SECONDS` seconds of what the tree earns *now*. (a) is the ladder you
-// climb; (b) is the floor that stops the ladder being outrun.
-// Without (b) the fixed ladder goes stale: `LADDER_CAP` pinned the 23rd rung at
-// 1e13 while the tree reached 1e46 sap/s, so every later Harvest was one keypress
-// -- the instrument counted 3911 harvests in 20 simulated minutes and the best
-// policy was "wait for the 40 cap" (design/PLAN.md D3, fun 0.043). Scaling the
-// rung to the player's own income makes every Harvest a ~15 s push at *any*
-// depth: a decision that repeats, not a rule that runs out.
-export const LADDER_CAP = 1e9;
+// (b) `RUNG_SECONDS` seconds of what the tree earns *now*, scaled by a slow
+// track of the permanent seed multiplier. (b) is the floor that stops the
+// ladder being outrun while the tree is small; (a) is the ladder you climb,
+// 2.5x deeper per Harvest.
+// The ladder is deliberately uncapped (the ceiling below is a float guard): at
+// the tail it overtakes the income floor, so the next Harvest needs a deeper
+// tree than the last and Harvest *frequency* has a price. The old 1e9 cap was
+// reached at the 13th Harvest while income reached 1e104 sap/s, so (a) never
+// bound again and a shallow Harvest was free -- 1607 shallow Harvests won 29
+// rungs to 18 at 10 h (task #641). The early game is unchanged because (b)
+// binds there; the ladder only starts to bind once the tree is large.
+export const LADDER_CAP = 1e300;
 // The measured-best policy on 2026-11-27 was hold 12; at a 15 s rung the first
 // Harvest still sat ~3.5 min into a cheapest-first human opening because every
 // purchase raised the rung while the player was holding for it. 18 s keeps the

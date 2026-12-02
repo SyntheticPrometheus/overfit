@@ -900,3 +900,46 @@ Gaps the `wanted` lines named, by minute:
 
 Three of four waned at the same place: minutes 7-9 of a ten-minute session are the
 padding, not the opening. Filed for the next design pass; no change made here.
+
+## 2026-12-02 — task #641: the 1e9 cap WAS the depth lever; uncapping the ladder prices frequency (1 shipped, 25 variants)
+
+Target: #641, the tail where depth stopped being a choice. `LADDER_CAP` 1e9 is
+reached at the 13th Harvest, while the income floor is 1e104 sap/s at 10 h, so
+the exponential half of the rung never binds again and shallow Harvesting won
+29 rungs to 18. The 11-30 (5) entry recorded `LADDER_CAP` 1e12…1e300 as "inert"
+— true in `design/fun.mjs`'s 1200 s window, where the cap never binds (best hold
+4, 53 harvests), but wrong at the 10 h mark `strategy.mjs` exists to measure.
+
+Measured on `/tmp/g641` (copies of `docs/grove/`), 25 variants across six
+families, one `node strategy.mjs` + `node design/fun.mjs` per row, then the
+winner on the shipped tree. The winning row is one constant:
+
+| build | 10 min +2 | 1 h +2 | 10 h +2/+5/+8/+15/+25/+40 | 10 h best | fun 1200 s |
+|---|---|---|---|---|---|
+| shipped (cap 1e9) | 6 | 12 | 29/28/26/23/20/18 | +2, 29 (edge) | FUN 1.311, 215/48, idle 7 s |
+| uncapped (1e300 guard) | 6 | 12 | 15/19/22/23/20/18 | +15, 23 (interior) | bit-identical |
+
+`diff` of the two `fun.mjs` outputs is empty: the first 20 minutes are exactly
+the same run, as are the 1 h rows. At 10 h shallow is stopped at 238 Harvests
+(1607 before) while +15 still reaches 23 rungs, so the best depth is interior
+instead of the shallow edge. No hard stranding: +2 still Harvests and still
+climbs (15 rungs), and the recommended +15 path is unchanged (last gaps
+281-332 s, max idle 75.5 s). The price is dead air on the *punished* paths —
+max idle at 10 h +2 11.8 -> 275 s, +5 11.8 -> 442 s — which is the frequency
+tax doing its job; +15 idles exactly as before.
+
+Rejected in the same sweep: a linear count tax from Harvest 60 (k 0.01-1.0)
+flips depth at k >= 0.1 but 1 h progression and the 10 h tap ratio fall with it
+and the punished rows gap 4-17 min; `RUNG_SEED_TRACK` 0.5-1.0 worsens the deep
+rows (+40 18 -> 16 at 0.5); lower but uncapped `LADDER` 1.3-1.8 makes the
+20-minute best hold 2 (93-100 Harvests, spam) and changes the early rows; a
+peak-ratchet floor ("the tree remembers the rate it was cut at") is inert
+because the seed multipliers rebuild the tree within a tick.
+
+Shipped: `LADDER_CAP = 1e300`, a float guard only (2.5^h overflows near h=1750;
+`byHand` must stay finite), comments in `game.js`, claims re-derived in
+`strategy.mjs`, table and "how to play" in README. Guard: `strategy.mjs
+--check` now fails on the old build — verified on a copy at the old cap, exit 1,
+`FAIL at 10 h frequency is priced` and `FAIL the 10 h best depth is interior` —
+and the README table check pins the new numbers. `fun.mjs --check` PASS at 1.311
+unchanged, `sim.mjs --check` 7/7, `strategy.mjs --check` 9/9.

@@ -61,37 +61,40 @@ a stale table behind).
 
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
-| +2 seeds (as soon as it is possible) | 6 | 12 | 29 |
-| +5 | 6 | 12 | 28 |
-| +8 | 4 | 11 | 26 |
+| +2 seeds (as soon as it is possible) | 6 | 12 | 15 |
+| +5 | 6 | 12 | 19 |
+| +8 | 4 | 11 | 22 |
 | +15 | 3 | 7 | 23 |
 | +25 | 3 | 6 | 20 |
 | +40 (the cap) | 4 | 6 | 18 |
 
-- **Harvest the instant it pays.** This is the reverse of the 11-25 build's
-  advice, and it is what the rung now does: the rung is the deeper of a fixed
-  ladder and 18 s of your own income, and the fixed half is capped at 1e9 sap —
-  reached at the 13th Harvest. Past that every Harvest is the same ~18 s push,
-  so a cheap Harvest costs you nothing, and 1607 shallow harvests end at 29
-  rungs where 27 deep ones end at 18. Waiting is no longer free; it is a tax.
-- **Tap Rain whenever nothing is affordable.** Taps are the whole climb, not
-  just the opening: 0 taps reaches 3 rungs at 10 min and 11 at 10 h, 4 taps/s
-  reaches 6 and 29. Moss fills the first minute on its own, so the opening no
-  longer *needs* Rain — it just gets much further with it. The bot taps at most
-  once per 0.25 s step, so 4/s is the instrument's ceiling, not the game's.
+- **Harvest early, go deep at the tail.** In the first hour the rung is 18 s of
+  your income, so a cheap Harvest costs you almost nothing and waiting is a
+  tax: 12 rungs at +2 against 6 at +40 by 1 h. At the 10 h tail the ladder
+  catches up — it grows 2.5x per Harvest and is no longer capped — so the same
+  shallow run is stopped at 15 rungs, +40 reaches 18, and +15 reaches 23.
+  Harvest as soon as it pays until the ladder starts to bind, then hold for
+  +15: depth is an interior choice, not a rule.
+- **Tap Rain whenever nothing is affordable.** Taps still compound the climb
+  early: 0 taps reaches 3 rungs at 10 min, 4 taps/s reaches 6. At the 10 h tail
+  4 taps/s reaches 15 rungs against 11 for 0 taps, but once the ladder binds,
+  waiting buys the rungs, not tapping. Moss fills the first minute on its own,
+  so the opening no longer *needs* Rain — it just gets much further with it.
+  The bot taps at most once per 0.25 s step, so 4/s is the instrument's ceiling,
+  not the game's.
 - **Buy order is not a decision.** Cheapest node, dearest affordable node, and
-  Germinate-first seeds all land on the same 6 / 12 / 29 — so buy the cheapest
+  Germinate-first seeds all land on the same 6 / 12 / 15 — so buy the cheapest
   available node and spend seeds the moment you can (cheapest rung first) and
   stop thinking about it.
-- **The ladder does not saturate any more.** 12 rungs at 1 h and 29 at 10 h:
-  the climb keeps going, because every Harvest is a fixed push against a rung
-  that tracks your income rather than a rung that runs out of numbers.
+- **The ladder does not saturate.** +15 reaches 23 rungs at 10 h, more than
+  three times its 7 at 1 h: the ladder and the income floor keep overtaking each
+  other, so neither runs out of numbers.
 
-Open balance question (filed, not a claim): in this instrument the depth
-trade-off is one-sided — shallow wins at every mark, and past the 13th Harvest
-the rung's income floor makes the depth choice free. `design/fun.mjs` over its
-1200 s window still sees an interior best (hold 4, decision_value 348%), so the
-*early* game has a decision and the long game does not. The tail-node answer has
-been measured and rejected (2026-11-30): rate-scaled, two-stage and delayed
-prices all lose on absolute hauls or trip the edge/spam guards; the remaining
-lever is the depth floor itself, not another node (design/log.md, task #641).
+Resolved balance question (2026-12-02, task #641): the depth trade-off was
+one-sided past the 13th Harvest because `LADDER_CAP` pinned the exponential half
+at 1e9 while income reached 1e104 sap/s. Removing that cap (a 1e300 float guard
+is all that is left) prices frequency at the tail and makes +15 the 10 h best
+without touching the first hour: `design/fun.mjs` over 1200 s is bit-identical
+(FUN 1.311, best hold 4, 215 seeds, 7 s idle). The tail-node answer had already
+been measured and rejected (2026-11-30); the cap itself was the lever
+(design/log.md, task #641).
