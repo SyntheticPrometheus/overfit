@@ -40,8 +40,11 @@ is reported separately: **an edge optimum means the answer is a rule, and a rule
 is what makes this game boring.** Today it is an edge.
 
 Instrument: `node design/fun.mjs` (first run records `design/fun-baseline.json`;
-`--check` fails if tomorrow is worse on any term). Pacing claims:
-`node docs/grove/sim.mjs --check`.
+`--check` fails if tomorrow is worse on any term). `decision_value` is a ratio,
+so it may fall while both absolute hauls rise — the median catching up is
+compression, not harm — but it may not fall when `bestSeeds` or `medianSeeds`
+did (rule in `design/gate.mjs`, pinned by `node --test design/gate.test.mjs`).
+Pacing claims: `node docs/grove/sim.mjs --check`.
 
 ## The daily loop (07:00, one page, one push)
 

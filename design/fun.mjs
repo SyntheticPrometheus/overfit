@@ -10,6 +10,7 @@
 import { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap, rung,
          harvest, seedGain, canHarvest, seedUpgradeCost, SEED_UPGRADES,
          prestigeAt, rate } from '../docs/grove/game.js';
+import { gateWorse } from './gate.mjs';
 
 const SECONDS = Number(process.env.SECONDS || 1200);
 const DT = 0.25;
@@ -127,15 +128,11 @@ if (process.argv.includes('--check')) {
     console.log(`\nbaseline predates the 2026-12-01 idle ruler (no idleBuys field): re-record it`);
     process.exit(1);
   }
-  const worse = [];
-  if (spam) worse.push(`best policy is Harvest spam (${best.harvests} harvests in ${SECONDS}s > 60)`);
-  if (state.fun < base.fun - 1e-6) worse.push(`fun ${state.fun} < baseline ${base.fun}`);
-  if (state.decisionValue < base.decisionValue - 1e-6) worse.push(`decision_value ${state.decisionValue} < ${base.decisionValue}`);
-  // The ratio's two new floors (task #568): the best policy may not haul less
-  // than yesterday, and the median may not be sacrificed to flatter the ratio.
-  if (base.bestSeeds && state.bestSeeds < base.bestSeeds) worse.push(`best-policy haul ${state.bestSeeds} seeds < baseline ${base.bestSeeds}`);
-  if (base.medianSeeds && state.medianSeeds < Math.floor(base.medianSeeds * 0.9)) worse.push(`median haul ${state.medianSeeds} seeds < 90% of baseline ${base.medianSeeds}`);
-  if (state.idleSeconds > base.idleSeconds) worse.push(`idle ${state.idleSeconds}s > ${base.idleSeconds}s`);
+  // The rule (and why the ratio may fall while both hauls rise) lives in
+  // gate.mjs, where design/gate.test.mjs pins it. The floors it keeps: FUN,
+  // the best haul, the median haul (90%), idle, spam, and the ratio itself
+  // whenever an absolute haul fell.
+  const worse = gateWorse(state, base, { harvests: best.harvests, seconds: SECONDS });
   for (const w of worse) console.log('FAIL  ' + w);
   if (worse.length) process.exit(1);
   console.log(`PASS  no worse than yesterday (fun ${base.fun} -> ${state.fun}; ` +

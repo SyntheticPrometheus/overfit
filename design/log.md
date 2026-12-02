@@ -972,3 +972,42 @@ Unchanged tree, all three instruments: `fun.mjs --check` PASS (1.311),
 `sim.mjs --check` 7/7, `playtest.mjs --check` 3/3. The next real lever is D3
 (numbers leave meaning: 1e69 sap/s at 20 min, rung 1e70), which needs a
 rebalance and a panel, not a one-line knob.
+
+## 2026-12-02 (3) — task #647: the ratio MAY fall when both hauls rise; the rate-only rung fix still loses on its own numbers
+
+The question filed after the 11-30 (5) sweep: `decision_value` is
+`best/median - 1`, so it falls when the median catches up even though both
+absolute hauls rise. May the floor allow that?
+
+**Decision: yes, but only when neither absolute haul fell.** The rule now lives
+in `design/gate.mjs` (`gateWorse`), is what `fun.mjs --check` calls, and is
+pinned by `node --test design/gate.test.mjs` (6/6): the ratio may fall if
+`bestSeeds` and `medianSeeds` are both >= baseline; a fall with either haul down
+still fails, and the 2026-11-30 trap (ratio up, median 48 -> 40) is still caught
+by the median floor. FUN keeps its own floor, so a compression has to pay for
+itself in idle/false-choice terms -- an exemption for a measured trade, not for
+a worse game.
+
+**The fix that motivated the question does not pass on today's tree**, and the
+filing numbers are superseded, not merely blocked. Re-measured today (uncapped
+ladder #641, idle ruler of 2026-12-01), `/tmp/g647` copies of `design/` +
+`docs/`, 1200 s:
+
+| build | FUN | dv | best/median | idle | harvests | strategy 10 h |
+|---|---|---|---|---|---|---|
+| shipped | **1.311** | 348% | 215 / 48 | 7 s | 53 | +2 15r, +15 27r (1.8x), 9/9 claims |
+| rung scope, RUNG_SECONDS 18 | 1.092 | 245% | 373 / 108 | 6 s | 62 | n/a (SPAM) |
+| rung scope, RUNG_SECONDS 20 | 1.131 | 264% | 349 / 96 | 6 s | 58 | +2 15r, +15 27r; FAIL taps 1.15x < 1.3, README drift |
+
+The task's `FUN 0.886 -> 0.955` and `idle 53 -> 24 s` were measured under the
+old sample-only idle ruler; under today's ruler the unchanged tree already reads
+7 s, so the fix's idle gain is 1 s, while `log(1+dv)` drops 1.50 -> 1.29. The
+`1.38x vs 1.4x` at +2/+40 is also gone: #641's uncap made +15 the 10 h best at
+27r against +2's 15r (1.8x), so the claim it failed no longer exists. Under the
+new gate the @20 row reports exactly one FAIL, `fun 1.1315 < baseline 1.311`
+(@18 adds the spam guard at 62 harvests); the dv exemption itself is demonstrated
+in the test, and it does not rescue the build. Nothing shipped to `docs/grove/`.
+
+Verification: `fun.mjs --check` PASS at 1.311, baseline unmoved;
+`node --test design/gate.test.mjs` 6/6; `sim.mjs --check` and
+`playtest.mjs --check` unchanged (run below).
