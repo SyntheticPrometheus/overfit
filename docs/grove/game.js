@@ -34,6 +34,11 @@ export const RUNG_SECONDS = 18;
 // measured compromise: later rounds climb (median last third 2.9x the first)
 // while FUN rises, not falls.
 export const RUNG_SEED_TRACK = 0.4;
+// Trellis yields the next purchase to you after this many seconds without a
+// purchase by hand. Without it the auto-buy owns the whole post-Trellis stall:
+// sim.mjs's longest dead stretch fell 60.5 -> 19.0 s with the pause, and FUN
+// (1.311) and both hauls (215 / 48) were unchanged.
+export const TRELLIS_WAIT = 10;
 export function prestigeAt(s) {
   const byHand = PRESTIGE_AT * Math.min(Math.pow(LADDER, s.harvests), LADDER_CAP);
   // The rate floor starts *after* the first Harvest. Before it, the rung is the
@@ -75,7 +80,7 @@ export const NODES = [
   { id: 'resin',   name: 'Resin',      cost: 40000,  growth: 1.55, max: 8, repeat: true, parents: ['bloom'], x: 12, y: 38, desc: '×1.2 sap/s each, max 8', fx: { mul: 1.2 } },
   { id: 'canopy',  name: 'Canopy',     cost: 400000, parents: ['bloom'], x: 75, y: 38, desc: '×5 sap/s', fx: { mul: 5 } },
 
-  { id: 'trellis', name: 'Trellis',    cost: 250000, parents: ['canopy'], x: 88, y: 25, desc: 'Buys every node you can afford, by itself', fx: { unlock: 'auto' } },
+  { id: 'trellis', name: 'Trellis',    cost: 250000, parents: ['canopy'], x: 88, y: 25, desc: 'Tends the tree: buys for you, but after 10 s without a purchase it waits for you', fx: { unlock: 'auto' } },
   { id: 'fruit',   name: 'Fruit',      cost: 2500000,parents: ['canopy'], x: 66, y: 22, desc: 'Harvests give +50% seeds', fx: { seeds: 1.5 } },
   { id: 'second',  name: 'Second Ring',cost: 20000000, parents: ['canopy'], x: 40, y: 20, desc: '×10 sap/s', fx: { mul: 10 } },
   { id: 'heart2',  name: 'Heartwood II', cost: 250000000, parents: ['second'], x: 50, y: 13, desc: '×20 sap/s', fx: { mul: 20 } },
@@ -134,7 +139,7 @@ export function newGame() {
     counts: { seed: 1 },   // id -> bought count; the Seed is the tree you start with
     unlocks: {},           // mechanic name -> true
     seedUp: {},            // permanent upgrade id -> true
-    t: 0,
+    t: 0, lastManual: 0,
   };
 }
 
@@ -184,13 +189,14 @@ export function tapValue(s) {
 
 export function tap(s) { const v = tapValue(s); s.sap += v; s.totalSap += v; return v; }
 
-export function buy(s, id) {
+export function buy(s, id, auto = false) {
   const n = BY_ID.get(id);
   if (!n || !available(s, n)) return false;
   const c = costOf(s, n);
   if (s.sap < c) return false;
   s.sap -= c;
   s.counts[id] = (s.counts[id] || 0) + 1;
+  if (!auto) s.lastManual = s.t;
   if (n.fx.unlock) s.unlocks[n.fx.unlock] = true;
   return true;
 }
@@ -236,6 +242,7 @@ export function buySeedUpgrade(s, id) {
   if (s.seeds < c) return false;
   s.seeds -= c;
   s.seedUp[id] = rung(s, id) + 1;
+  s.lastManual = s.t;
   return true;
 }
 
@@ -243,12 +250,15 @@ export function buySeedUpgrade(s, id) {
 export function autoBuy(s) {
   if (!has(s, 'auto')) return 0;
   let bought = 0;
-  for (let guard = 0; guard < 50; guard++) {
+  // Tend, do not take over: after TRELLIS_WAIT without a purchase by hand,
+  // Trellis stops and leaves the next branch for the player. Without the pause
+  // it buys through the stall and the player has nothing to do.
+  for (let guard = 0; guard < 50 && s.t - s.lastManual <= TRELLIS_WAIT; guard++) {
     const options = NODES
       .filter(n => available(s, n) && costOf(s, n) <= s.sap)
       .sort((a, b) => costOf(s, a) - costOf(s, b));
     if (!options.length) break;
-    if (!buy(s, options[0].id)) break;
+    if (!buy(s, options[0].id, true)) break;
     bought++;
   }
   return bought;

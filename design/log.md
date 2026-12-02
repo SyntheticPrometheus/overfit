@@ -1050,3 +1050,41 @@ print yet. That is the next target, filed separately; nothing shipped to `src/`
 
 Verification: `sim policies --check` PASS at FUN 0.1107796 on the restored tree;
 `cargo test --release` green (the table is unchanged).
+
+## 2026-12-02 (4) — task #674: Trellis yields the stall purchase to the player (sim idle 60.5 -> 19.0 s, 1 shipped)
+
+Target: `sim.mjs`'s 60.5 s longest stretch with no purchase, all of it in the
+first five minutes (157.5-218.0 s, immediately after Trellis). Hypothesis,
+written before the change: the window is not empty because the tree is out of
+content — Trellis buys through it — but because the *game* owns every purchase
+in it. If the auto-buy yields one purchase to the player after 10 s without a
+purchase by hand, the measured stretch must fall below 60.5 s while `fun.mjs`
+keeps its best/median hauls and harvest count.
+
+The trace agreed: at 157.5 s Trellis unlocks and buys up through Spir; from then
+to the 218 s Harvest the player makes no purchase (and no purchase by hand ends
+the stretch), because auto-buy has already spent the sap. A ruler-only fix
+(counting auto-buys) would read 0 s; this is a game change instead.
+
+| Trellis pause after no purchase | sim idle (total / first 5 min) | FUN | best / median seeds | harvests at 1200 s |
+|---|---|---|---|---|
+| none (shipped 12-01) | 60.5 / 60.5 s | 1.311 | 215 / 48 | 53 |
+| 5 s | 14.3 / 14.3 s | 1.311 | 215 / 48 | 53 |
+| **10 s (shipped)** | **19.0 / 19.0 s** | **1.311** | **215 / 48** | **53** |
+| 20 s | 30.8 / 29.0 s | 1.311 | 215 / 48 | 53 |
+
+Shipped `TRELLIS_WAIT = 10` and the pause in `autoBuy`: after ten seconds with no
+purchase by hand, Trellis skips a tick, leaving the next affordable node for the
+player. A buy by hand or a seed upgrade restarts the clock. Ten seconds is the
+measured compromise — 5 s shaves another 5 s of idle but reads as the game
+nagging, while 20 s leaves half the stretch. Ten seconds is also longer than a
+human reading pause, so ordinary play never loses a purchase.
+
+Verification on the shipped tree: `sim.mjs --check` 7/7 (first purchase 1.3 s,
+first Harvest 26.3 s, idle 19.0 s); `fun.mjs --check` PASS 1.311 (unchanged
+best 215, median 48, 53 harvests, idle 7 s); `node --test design/gate.test.mjs`
+6/6; `strategy.mjs --check` 9/9 (the README table is unchanged); `playtest.mjs
+--check` 3/3 at default and `HOLD=15` (2.4 and 2.1 choices/min). At 30 min the
+bot takes 17 Harvests instead of 34 — the pause makes it hold longer between
+Harvests, and the README's 30-min sentence now reports the new number rather
+than the old one. No claim was weakened.

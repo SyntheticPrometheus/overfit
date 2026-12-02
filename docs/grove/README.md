@@ -16,11 +16,12 @@ climb, not a flat +40 every 20 seconds.
     node sim.mjs --check  # exits 1 if the pacing claims fail
 
 Measured with the bot (`node sim.mjs`): first purchase 1.3 s, first Harvest
-26 s, 14 Harvests in 10 min, longest stall 60 s (and all of it in the first five
-minutes — the opening ramp). The rung the next Harvest needs climbs 10x+ across
+26 s, 9 Harvests in 10 min, longest stall 19 s (and all of it in the first five
+minutes — the opening ramp). Trellis now yields the next purchase after ten
+seconds without one, so the stall no longer runs while the game buys for you. The rung the next Harvest needs climbs 10x+ across
 the ten minutes, so the loop is a ladder you climb, not a flat +40 every 20 s.
-Over 30 min the bot takes 34 Harvests, the rounds sit at ~70 s, and the haul per
-Harvest settles around +5 to +8. The bot also runs the greedy strategy (Harvest
+Over 30 min the bot takes 17 Harvests, the rounds sit at ~110 s at the tail, and
+the haul per Harvest settles around +6 to +10. The bot also runs the greedy strategy (Harvest
 the instant it is possible) for 30 min without a dead end, so the game cannot be
 lost.
 

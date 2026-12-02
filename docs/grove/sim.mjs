@@ -110,7 +110,7 @@ const claims = [
   ['first purchase under 10s', r.firstBuy !== null && r.firstBuy < 10],
   ['Harvest unlocked and taken under 5min', r.firstHarvest !== null && r.firstHarvest < 300],
   ['at least 2 harvests in 10min', r.harvests.length >= 2],
-  ['no dead stretch over 90s before 5min', r.maxIdleEarly < 90],
+  ['no dead stretch over 45s before 5min', r.maxIdleEarly < 45],
   ['the rung climbs (last >= 10x first)', lastRung >= firstRung * 10],
   // Guard for the class that cost the game its late game: a fixed ladder goes
   // stale once income outruns it and every Harvest becomes one keypress. The
