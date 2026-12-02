@@ -1,35 +1,7 @@
-{
-  "persona": "VETERAN",
-  "a": {
-    "engagement": [
-      3,
-      3,
-      4,
-      4,
-      4,
-      4,
-      3,
-      3,
-      3,
-      3
-    ]
-  },
-  "b": {
-    "engagement": [
-      3,
-      3,
-      4,
-      4,
-      2,
-      2,
-      2,
-      3,
-      2,
-      1
-    ]
-  },
-  "more_fun": "a",
-  "wanted": "minute 7: a higher-tier unlock past Trellis (like Fruit or Second Ring) and a reason to hold a Harvest instead of resetting every minute",
-  "why": "A let me time my Harvests to push for +5 seeds and steady rebuilds, whereas B's forced auto-harvests stripped prestige agency and escalated the Harvest threshold to 95.4M against 11.0/s income by minute 10.",
-  "confidence": 0.85
-}
+{"persona":"veteran",
+ "a":{"engagement":[3,4,4,4,4,4,3,2,2,3]},
+ "b":{"engagement":[3,4,3,2,2,2,2,2,2,2]},
+ "more_fun":"a",
+ "wanted":"minute 8: I wanted one decision with a downside left in it — hold the harvest or cash it — instead of buying the same eighteen nodes for the third minute running",
+ "why":"A gave me the harvest timing and a reset I chose myself, while B cashed in for me twice a minute and then handed me the same eighteen-node shopping list, so by minute 5 I was watching numbers rather than playing.",
+ "confidence":0.75}

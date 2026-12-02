@@ -867,3 +867,36 @@ raise 0.8863 -> 1.311 is the ruler, not an improvement to the game.
 
 Today's honest target is therefore sim.mjs's 60.5 s, which is untouched and
 filed for the next session.
+
+## 2026-12-01 — audience panel on the current build: VALID, and three wanted lines
+
+Blind A/B panel, four personas (casual, gardener, optimizer, veteran), ten minutes
+each, pack built from this tree (`audience.mjs pack --out pack-latest`; live=A,
+dead=choice-poor control). Gate as pre-registered in `RUBRIC.md`:
+
+| rater | live | dead | pref |
+|---|---|---|---|
+| casual | 3.00 | 2.70 | live |
+| gardener | 3.70 | 2.40 | live |
+| optimizer | 3.60 | 1.90 | live |
+| veteran | 3.30 | 2.40 | live |
+
+4/4 prefer live, engagement gap +1.05, ENT 0.263, `score --check` exit 0 →
+**panel VALID**. This is a diagnostic, not a veto: `fun.mjs` still owns the FUN
+number (1.311 on this tree).
+
+Gaps the `wanted` lines named, by minute:
+
+- minute 8 (casual): nothing to do between purchases — "wanted something to do
+  besides buy". Casual's gap is only +0.30, the weakest separation of the four.
+- minute 8 (optimizer): no per-node sap/s, so a purchase cannot be compared to
+  waiting for the next Harvest ("Heartwood II at 213M vs next Harvest at 2.10B").
+  Same defect as the 2026-11-25 optimizer rater, still open — the screen shows a
+  threshold but not what a Harvest is worth.
+- minute 8 (veteran): "wanted one decision with a downside" — minutes 7-9 rated 2
+  in the live build: a stretch where the only action is buy-more.
+- minute 10 (gardener): wants the away-earnings line and an intact tree on return,
+  not a wiped tree and a rebuy list at `hold 5`.
+
+Three of four waned at the same place: minutes 7-9 of a ten-minute session are the
+padding, not the opening. Filed for the next design pass; no change made here.

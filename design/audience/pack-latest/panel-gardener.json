@@ -1,1 +1,7 @@
-{"persona":"gardener","a":{"engagement":[3,4,4,4,3,4,3,2,2,2]},"b":{"engagement":[3,4,4,4,2,2,2,3,2,1]},"more_fun":"a","wanted":"minute 5: a visual of the tree taking shape and a way to keep tending it instead of wiping it on Harvest","why":"A let me decide when to Harvest my tree so I could watch it fill out through Bloom and Canopy, whereas B auto-harvested without asking and left me staring at a bare Seed in minute 10.","confidence":0.8}
+{"persona":"gardener",
+ "a":{"engagement":[3,4,4,4,4,4,4,4,3,3]},
+ "b":{"engagement":[3,4,3,2,3,2,2,2,1,2]},
+ "more_fun":"a",
+ "wanted":"minute 10: I wanted to see what my tree had grown while I was away - an away-earnings line and a trunk still standing - instead of arriving to a wiped tree and a rebuy list",
+ "why":"Every minute of A asked me when to cash in, so the growth curve was mine to shape and each Harvest felt like my gamble; B harvested on its own and kept crashing the tree back to Seed mid-run, so the thing I supposedly owned kept getting knocked down while I was only shopping.",
+ "confidence":0.72}
