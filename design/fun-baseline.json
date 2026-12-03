@@ -1,7 +1,7 @@
 {
-  "fun": 1.311,
+  "fun": 1.3984,
   "decisionValue": 3.4792,
-  "falseChoice": 0.063,
+  "falseChoice": 0,
   "interior": true,
   "idleSeconds": 7,
   "idleFactor": 0.933,

@@ -1088,3 +1088,45 @@ best 215, median 48, 53 harvests, idle 7 s); `node --test design/gate.test.mjs`
 bot takes 17 Harvests instead of 34 — the pause makes it hold longer between
 Harvests, and the README's 30-min sentence now reports the new number rather
 than the old one. No claim was weakened.
+
+## 2026-12-03 — false_choice counted the best against itself (ruler 6.3 -> 0%, 1 shipped)
+
+Target today was the D3 economy (task #695: 20 min must not reach 1e69 sap/s),
+and the first honest read of the instrument killed the simplest version of it
+before it shipped. What was learned:
+
+| ring growth (cost 1e11, was 2.2) | best policy final sap/s | FUN | harvests | sim sap/s @600s |
+|---|---|---|---|---|
+| 2.2 (shipped 12-02) | 6.4e63 | 1.311 | 53 | 4.6e37 |
+| 2.6 | 1.9e7 | 1.133 | 76 — SPAM | 3.0e25 |
+| 3.0 | 9.4e30 | 0.728 | 78 — SPAM | 3.2e22 |
+| 3.4 | 3.3e27 | 0.526 | 65 — SPAM | 7.9e10 |
+
+Making the deepest repeat node costlier does pull the numbers back toward
+meaning (sap/s falls 10^36 by growth 3.4), but it also makes the rung cheaper in
+seconds, so the bot Harvests 65-78 times in 1200 s — the instrument's spam guard
+refuses all three. **The rate and the Harvest cadence are coupled by
+`rung = 18 s × rate`; D3 cannot be fixed by a cost constant alone.** Reverted,
+nothing of that sweep shipped; #695 stays open and needs the rung decoupled from
+rate (or a lower RUNG_SECONDS sold with it), which is a bigger change than a
+morning.
+
+The worst *measurable* term was not the game: `false_choice` read 6% on every
+build because the filter counted the best policy as a false choice against
+itself (`rows.filter(r => equiv(r.seeds, best.seeds))`), so 1/16 was a floor no
+game could beat. Today's run has no two policies within 5% at all. Excluding the
+best from the count:
+
+| | before | after |
+|---|---|---|
+| false_choice | 6.3% (1/16, the best itself) | **0%** |
+| FUN | 1.311 | **1.398** |
+| decision_value / hauls / idle | 347.9% / 215 / 48 / 7 s | unchanged |
+
+A ruler change, recorded as one (like the 2026-12-01 idle ruler): the game did
+not change, `fun-baseline.json` is re-recorded at 1.3984 by a plain run, and the
+remaining false-choice risk — two policies genuinely tying — is still counted.
+
+Verification: `fun.mjs --check` PASS (1.311 -> 1.3984, interior yes, 53 harvests);
+`node --test design/gate.test.mjs` 0 fail (6/6); `sim.mjs --check` 7/7 PASS;
+`HOLD=15 playtest.mjs --check` 3/3.

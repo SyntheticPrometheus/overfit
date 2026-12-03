@@ -66,7 +66,10 @@ for (const r of rows) {
 const sorted = [...rows].sort((a, b) => b.seeds - a.seeds);
 const best = sorted[0];
 const median = [...rows].sort((a, b) => a.seeds - b.seeds)[Math.floor(rows.length / 2)];
-const falseChoice = rows.filter(r => equiv(r.seeds, best.seeds)).length / rows.length;
+// The best policy is not a false choice against itself: counting it made the
+// term read 6.3% (1 of 16) on every build whose policies all differed, and it
+// could never fall below 1/16. A false choice is another policy tying the best.
+const falseChoice = rows.filter(r => r !== best && equiv(r.seeds, best.seeds)).length / rows.length;
 const decisionValue = best.seeds / Math.max(1, median.seeds) - 1;
 const interior = best.hold > Math.min(...HOLDS) && best.hold < Math.max(...HOLDS);
 
@@ -80,7 +83,7 @@ console.log(`median policy: ${median.seeds} seeds -> decision_value ${(decisionV
 // off the best policy). The absolute hauls are therefore reported and checked
 // alongside the ratio -- a trap is not a decision.
 console.log(`absolute hauls: best ${best.seeds} seeds, median ${median.seeds} seeds`);
-console.log(`false_choice: ${(falseChoice * 100).toFixed(0)}% of policies within 5% of the best (lower is better)`);
+console.log(`false_choice: ${(falseChoice * 100).toFixed(0)}% of other policies within 5% of the best (lower is better)`);
 // Both numbers are printed so the artifact cannot hide: `idle` is the counted
 // stretch (no purchase possible *and* none made), `idleSamples` is how many
 // ticks in that policy's run had nothing affordable and *then* a purchase, the
