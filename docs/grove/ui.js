@@ -49,7 +49,10 @@ for (const n of NODES) {
   }
   const b = document.createElement('button');
   b.className = 'node locked';
-  b.style.left = n.x + '%'; b.style.top = n.y + '%';
+  // y% is a fraction of the span the node centres may use, so the top row is
+  // half a node below the board edge instead of half a node above it
+  const axis = v => `calc(var(--node) * .5 + (100% - var(--node)) * ${v / 100})`;
+  b.style.left = axis(n.x); b.style.top = axis(n.y);
   b.dataset.id = n.id;
   b.innerHTML = `<span>${n.name}</span><small></small>`;
   b.addEventListener('click', () => click(n));

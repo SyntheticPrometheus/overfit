@@ -1,6 +1,7 @@
 :root {
   --bg: #0a0f0b; --bark: #2f2a1e; --dim: #4a5346;
   --sap: #8ef07a; --sap2: #4fbf6a; --gold: #f0d67a; --ink: #d7e6d0;
+  --node: clamp(46px, 13vw, 56px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100vh; background: var(--bg); color: var(--ink);
@@ -28,8 +29,10 @@ header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
 @keyframes pulse { 50% { box-shadow: 0 0 16px #f0d67a55; } }
 
 main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-/* the board stops above the Rain button, so no node can hide under it */
-#links { position: absolute; inset: 0 0 84px 0; width: 100%; height: auto; pointer-events: none; }
+/* the board stops above the Rain button, so no node can hide under it; the
+   viewBox spans the node centres, half a node inside the board on every side */
+#links { position: absolute; left: calc(var(--node) * .5); top: calc(var(--node) * .5);
+  width: calc(100% - var(--node)); height: calc(100% - 84px - var(--node)); pointer-events: none; }
 #links line { stroke: #24301f; stroke-width: .45; vector-effect: non-scaling-stroke; }
 #links line.live { stroke: #3f6b3a; }
 
@@ -38,7 +41,7 @@ main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   border: 1px solid #2b3b2b; color: #6f7f6a; border-radius: 50%;
   display: grid; place-items: center; text-align: center; font: inherit; font-size: 9px; line-height: 1.05;
   padding: 2px; cursor: default; transition: transform .12s, box-shadow .2s, border-color .2s;
-  width: clamp(46px, 13vw, 56px); height: clamp(46px, 13vw, 56px); }
+  width: var(--node); height: var(--node); }
 .node.locked { opacity: .35; }
 .node.ready { color: var(--ink); border-color: #4f7a44; cursor: pointer; box-shadow: 0 0 10px #4fbf6a22; }
 .node.ready:hover { transform: translate(-50%, -50%) scale(1.08); }
@@ -89,8 +92,10 @@ footer { display: flex; align-items: center; gap: 8px;
   #seedshop { max-height: 38%; }
   .stat span { font-size: 18px; }
   #rain { width: 52px; height: 52px; font-size: 10px; }
-  #links, #tree { bottom: 64px; }
-  .node { width: 40px; height: 40px; font-size: 8px; }
+  :root { --node: 40px; }
+  #tree { bottom: 64px; }
+  #links { height: calc(100% - 64px - var(--node)); }
+  .node { font-size: 8px; }
 }
 
 .overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
