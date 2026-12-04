@@ -22,9 +22,11 @@ export const LADDER = 2.5;        // every Harvest makes the next rung 2.5x deep
 export const LADDER_CAP = 1e300;
 // The measured-best policy on 2026-11-27 was hold 12; at a 15 s rung the first
 // Harvest still sat ~3.5 min into a cheapest-first human opening because every
-// purchase raised the rung while the player was holding for it. 18 s keeps the
+// purchase raised the rung while the player was holding for it. 17.5 s keeps the
 // later cycles a real push while the first rung is the fixed milestone below.
-export const RUNG_SECONDS = 18;
+// Measured 2026-12-03: 17 and 17.5 s both score FUN 1.4325 (dv 364.6%), 16 s
+// 1.257 and 18 s 1.3984 — the old 12/15/18/24/30 grid never sampled the peak.
+export const RUNG_SECONDS = 17.5;
 // The rung also tracks the *permanent* multiplier: a seed rung raises the rate,
 // so a rung tied only to `rate(now)` lets every seed rung shorten later rounds
 // (the seed ladder compounds, the round does not). The exponent is fractional

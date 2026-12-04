@@ -1206,3 +1206,58 @@ rebuilt from this tree and hash-matched to the native wasm target.
 Next (filed): test a win that compounds — `WIN_PAYOUT` 16 against ~210 earned —
 rather than another claim calibration. D3 (#695, the 1e69 sap/s economy) stays
 open and is the other candidate lever.
+
+## 2026-12-04 — the cadence knob's peak sat between grid points (FUN 1.3984 -> 1.4325, 1 shipped)
+
+The tree arrived with an uncommitted attempt (`LADDER` 2.6, `RUNG_SECONDS` 20,
+ring growth 2.25) reading FUN 1.4083. It was rejected, not inherited: on that
+tree `strategy.mjs --check` FAILs *"taps still compound at the 10 h tail"*
+(4 tap/s reaches 1.15x the 0 tap/s rungs, claim 1.3x) and the README table had
+drifted, so a +0.01 FUN was bought with a weakened claim. Reverted; HEAD
+(a180ac7) re-measured clean in a `git worktree`.
+
+**Target term**: `decision_value` 347.9% (best 215 seeds vs median 48) with idle
+already 7 s and false_choice 0% — the only remaining lever is the depth of the
+ladder relative to the floor.
+
+**Hypothesis, before measuring**: the 2026-12-02 sweep of `RUNG_SECONDS`
+(12 / 15 / 24 / 30 -> 0.700 / 0.849 / 0.639 / 0.674) named 18 s the peak but
+never sampled 16 / 17 / 19, and the term it prices (`decision_value`) is a ratio
+that should have an interior optimum there. `fun.mjs --check` costs 1.4 s, so
+the grid can be a second, not five seconds.
+
+| variant, all else at HEAD | FUN | decision_value | best / median | harvests | verdict |
+|---|---|---|---|---|---|
+| HEAD: LADDER 2.5, RUNG 18, ring 2.2 | 1.3984 | 347.9% | 215 / 48 | 53 | baseline |
+| LADDER 2.6 alone | 1.3774 | 339.6% | 211 / 48 | 52 | FAIL (below baseline) |
+| RUNG 20 alone | 1.3195 | 314.6% | 199 / 48 | 49 | FAIL |
+| RUNG 19 | 1.377 | 339.6% | 211 / 48 | 52 | FAIL |
+| **RUNG 17** | **1.4325** | **364.6%** | **223 / 48** | 55 | PASS |
+| RUNG 16 | 1.257 | 285.0% | 231 / 48 | 57 | FAIL (spam tail) |
+| LADDER 2.4 | 1.4325 | 364.6% | 223 / 48 | 55 | inert — identical to RUNG 17, not shipped |
+| LADDER 2.55 | 1.3984 | 347.9% | 215 / 48 | 53 | inert, same as HEAD |
+| ring growth 2.21 / 2.19 / 2.18 / 2.25 | 1.416 / 1.381 / 1.296 / 1.273 | 356-292% | 219-235 / 48 | 54-58 | cliff at 2.2, not a knob |
+
+`LADDER` 2.4 tying RUNG 17 exactly is the 11-30 entry's finding restated: the
+income floor binds almost everywhere, so the exponential half is inert until it
+is lowered past the point where it bites. A constant that moves no measurement
+is not a change.
+
+**Shipped**: `RUNG_SECONDS` 18 -> 17.5. 17 and 17.5 tie at FUN 1.4325; 17.5 s
+keeps the 30 min tail stall at 45.8 s against 46.0 s, so the fractional value is
+the one recorded. Ring growth 2.2 -> 2.21 (+0.017 FUN, 0 fails) was measured and
+left alone: a 0.5% price step moving FUN 3% is a cliff, not a decision.
+
+Verification on the shipped tree: `fun.mjs --check` PASS (1.3984 -> 1.4325,
+interior, 55 harvests — not spam); `gate.test.mjs` 6/6; `sim.mjs --check` 7/7
+(19 s stall, all in the first five minutes); `strategy.mjs --check` 10/10
+including the README table; `HOLD=15 playtest.mjs --check` 3/3. At 30 min: 17
+Harvests, tail round median 112.8 s, haul +5..+10. `design/fun-baseline.json`
+raised by the plain run, 1.3984 -> 1.4325.
+
+README claims re-measured to this build: 9 -> 11 Harvests in 10 min, the +25 row
+10 h 20 -> 21, "the rung is 18 s" -> 17.5 s, and the 30 min tail stall (46 s) is
+now stated instead of implied.
+
+Next: 17.25 / 17.75 are the unsampled neighbours of the new peak, and the ring
+price at 2.205 is the other cliff worth one 1.4 s reading.

@@ -1,12 +1,12 @@
 {
-  "fun": 1.3984,
-  "decisionValue": 3.4792,
+  "fun": 1.4325,
+  "decisionValue": 3.6458,
   "falseChoice": 0,
   "interior": true,
   "idleSeconds": 7,
   "idleFactor": 0.933,
   "bestHold": 4,
-  "idleBuys": 1808,
-  "bestSeeds": 215,
+  "idleBuys": 1834,
+  "bestSeeds": 223,
   "medianSeeds": 48
 }
