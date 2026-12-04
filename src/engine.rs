@@ -399,17 +399,21 @@ pub const PHASE_RACE: u8 = 0;
 pub const PHASE_WIN: u8 = 1;
 pub const PHASE_LOSS: u8 = 2;
 
-/// The Incumbent's claim, per round: the loss you have to get under. Calibrated
-/// with `cargo run --release --bin sim -- floors` against the capacity the player
-/// can be expected to own, then hand-set to leave a margin for a good learning rate.
-/// 1.3x is the measured top of a plateau (1.0/1.1x lower the best haul, 1.6x is
-/// identical), so the margin is not what makes buying orders equivalent
-/// (`design/log.md` 2026-12-02).
+/// The Incumbent's claim, per round: the loss you have to get under. Two
+/// calibrations: `sim floors` proves the claim is reachable by the shape a
+/// player plausibly owns, and `sim policies --trace` prints every policy's
+/// end-of-round loss against the claim it faced. Rounds 3-8 put the claim in
+/// the widest break of that per-round distribution (geometric mid of the
+/// adjacent losses, 2.1x-25x apart), so it separates the buying orders that
+/// clear it from the ones that do not: 3 of 8 rounds are contested, at most
+/// half the policies winning. A uniform 1.3x margin above `sim plan` was
+/// measured first and cleared 11 of 12 policies on round 3 (`design/log.md`
+/// 2026-12-02/03).
 pub const FLOOR: [f64; 16] = [
     // Round 1 is the tutorial decision, not a ladder step: the starting model
     // (SGD, batch 8, lr 0.02) reaches ~0.046, ~5% over the claim, so the slider
     // or one opening purchase decides run 1 -- not luck, and not nothing.
-    0.0440, 0.0420, 0.0287, 0.0063, 0.0144, 0.0053, 0.0075, 0.0186, 0.0065, 0.0160, 0.0327, 0.0350,
+    0.0440, 0.0420, 0.0066, 0.0065, 0.0176, 0.0064, 0.0101, 0.0240, 0.0065, 0.0160, 0.0327, 0.0350,
     0.0584, 0.0369, 0.0500, 0.0512,
 ];
 

@@ -1,8 +1,9 @@
 {
   "rounds": 8,
-  "fun": 0.1107796,
+  "fun": 0.1117424,
   "best_wins": 7,
-  "median_wins": 7,
-  "recorded": "2026-12-01",
-  "why": "first measurement of the OVERFIT loop: 12 policies, score = loss removed over 8 rounds"
+  "median_wins": 6,
+  "contested": 3,
+  "recorded": "2026-12-03",
+  "why": "per-round claim calibration (task #705): rounds 3-8 sit in the widest break of the policy outcome distribution (2.1x-25x), 3 of 8 rounds contested; median wins fall 7 -> 6 because rounds 3 and 4 now split the field"
 }

@@ -14,7 +14,10 @@ fn main() {
         Some("sens") => sens(),
         Some("cmp") => cmp(),
         Some("plan") => plan(),
-        Some("policies") => policies(a.get(2).map(|s| s.as_str()) == Some("--check")),
+        Some("policies") => policies(
+            a.get(2).map(|s| s.as_str()) == Some("--check"),
+            a.iter().any(|s| s == "--trace"),
+        ),
         Some("trace") => trace(2, 8, 1, 2, 0.02),
         _ => bot(),
     }
@@ -255,6 +258,16 @@ struct Out {
     removed: f64, // loss actually removed -- what the game pays for, not the per-step wage
     earned: f64,
     dead: f64, // longest stretch with nothing affordable, in seconds
+    trace: Vec<Trace>,
+}
+
+/// One round as the policy actually played it: the loss it ended on, the claim
+/// it had to beat, and whether the claim was reached.
+struct Trace {
+    round: u32,
+    end: f64,
+    floor: f64,
+    won: bool,
 }
 
 fn play(p: &Pol, rounds: u32) -> Out {
@@ -263,8 +276,11 @@ fn play(p: &Pol, rounds: u32) -> Out {
     let mut dead_steps = 0u32;
     let mut max_dead = 0u32;
     let mut removed = 0.0;
+    let mut tr: Vec<Trace> = Vec::new();
     for _ in 0..rounds {
         let start_loss = g.loss;
+        let this_round = g.round;
+        let this_floor = g.house_loss(g.deadline);
         while g.phase == PHASE_RACE {
             let mut bought = false;
             match p.mode {
@@ -313,9 +329,10 @@ fn play(p: &Pol, rounds: u32) -> Out {
             g.step_once();
         }
         removed += (start_loss - g.loss).max(0.0);
+        tr.push(Trace { round: this_round, end: g.last_end, floor: this_floor, won: g.phase == PHASE_WIN });
         g.next_round();
     }
-    Out { wins: g.wins, removed, earned: g.earned_total, dead: max_dead as f64 / STEPS_PER_SEC }
+    Out { wins: g.wins, removed, earned: g.earned_total, dead: max_dead as f64 / STEPS_PER_SEC, trace: tr }
 }
 
 fn median(mut v: Vec<f64>) -> f64 {
@@ -334,7 +351,7 @@ fn baseline(key: &str) -> Option<f64> {
     tail[..end].parse().ok()
 }
 
-pub fn policies(check: bool) {
+pub fn policies(check: bool, show_trace: bool) {
     let rounds = std::env::var("ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(8u32);
     let ps = pols();
     let handles: Vec<_> = ps
@@ -370,26 +387,39 @@ pub fn policies(check: bool) {
     let fun = (1.0 + dv).ln() * (1.0 - false_choice) * (dead + 10.0).log10() / 2.0;
     let best_wins = outs[0].1.wins as f64;
     let med_wins = median(outs.iter().map(|(_, o)| o.wins as f64).collect());
+    // A contested round is one at most half the policies win: the claim falls
+    // between the orders that get there and the ones that do not. A claim every
+    // buyer clears makes the shop decorative however good the score looks.
+    let contested = (0..rounds as usize)
+        .filter(|r| {
+            let w = outs.iter().filter(|(_, o)| o.trace.get(*r).map_or(false, |t| t.won)).count();
+            w * 2 <= outs.len()
+        })
+        .count();
     println!("best {} {:.1}  median {:.1}  wins best {} median {}", outs[0].0, best, med, best_wins, med_wins);
-    println!("decision_value {dv:.4}  false_choice {false_choice:.4}  dead {dead:.1}s  FUN {fun:.7}");
+    println!("decision_value {dv:.4}  false_choice {false_choice:.4}  dead {dead:.1}s  contested {contested}/{rounds}  FUN {fun:.7}");
+    if show_trace {
+        print_trace(&outs, rounds);
+    }
     if !check {
         return;
     }
-    match (baseline("fun"), baseline("best_wins"), baseline("median_wins")) {
-        (Some(bf), Some(bw), Some(bm)) => {
+    match (baseline("fun"), baseline("best_wins"), baseline("median_wins"), baseline("contested")) {
+        (Some(bf), Some(bw), Some(bm), Some(bc)) => {
             let mut fails = Vec::new();
             if fun < bf - 5e-4 { fails.push(format!("FUN {fun:.7} < baseline {bf:.7}")); }
             if best_wins < bw { fails.push(format!("best wins {best_wins:.0} < baseline {bw:.0}")); }
             if med_wins < 0.9 * bm { fails.push(format!("median wins {med_wins:.0} < 90% of baseline {bm:.0}")); }
+            if (contested as f64) < bc { fails.push(format!("contested rounds {contested} < baseline {bc:.0}")); }
             if fails.is_empty() {
-                println!("PASS FUN {fun:.7} >= {bf:.7}");
+                println!("PASS FUN {fun:.7} >= {bf:.7}, contested {contested} >= {bc:.0}");
             } else {
                 for f in fails { println!("FAIL {f}"); }
                 std::process::exit(1);
             }
         }
         _ => {
-            println!("no baseline: record design/overfit-baseline.json with \"fun\": {fun:.7}, \"best_wins\": {best_wins:.0}, \"median_wins\": {med_wins:.0}");
+            println!("no baseline: record design/overfit-baseline.json with \"fun\": {fun:.7}, \"best_wins\": {best_wins:.0}, \"median_wins\": {med_wins:.0}, \"contested\": {contested}");
             std::process::exit(2);
         }
     }
@@ -427,5 +457,63 @@ pub fn cmp() {
     println!("game end {:.5}", g.loss);
     for b in [8usize, 16, 32, 64] {
         println!("measure batch {b}: {:.5}", measure(3, 8, 1, 2, 0.03, b, DEADLINE));
+    }
+}
+
+/// Per-round reach of every policy against the claim it actually faced. This is
+/// the data FLOOR has to be set from: a claim that no two buying orders straddle
+/// cannot separate them, however the round is paid (`design/log.md` 2026-12-02).
+fn print_trace(outs: &[(&'static str, Out)], rounds: u32) {
+    println!("\n== trace: end-of-round loss / claim faced (W|L), margin % = (claim-end)/claim");
+    for (name, o) in outs {
+        print!("  {name:<10}");
+        for t in &o.trace {
+            let m = 100.0 * (t.floor - t.end) / t.floor;
+            print!(" {:.4}/{:.4}{} {:+5.1}% |", t.end, t.floor, if t.won { "W" } else { "L" }, m);
+        }
+        println!();
+    }
+    println!("\n== per round: best / median / worst end loss across policies, claim, wins");
+    println!("round  best      median    worst     claim     wins  largest gap (low..high -> mid)");
+    for r in 0..rounds as usize {
+        let mut ends: Vec<(f64, &str, bool)> = outs
+            .iter()
+            .filter_map(|(n, o)| o.trace.get(r).map(|t| (t.end, *n, t.won)))
+            .collect();
+        ends.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+        if ends.is_empty() {
+            continue;
+        }
+        let med = median(ends.iter().map(|e| e.0).collect());
+        let claim = outs[0].1.trace[r].floor;
+        let wins = ends.iter().filter(|e| e.2).count();
+        // the widest ratio gap between adjacent reaches is where a claim can sit
+        // and still separate one buying order from another in this round
+        let mut gi = 0usize;
+        let mut gap = 0.0;
+        for i in 1..ends.len() {
+            let ratio = if ends[i - 1].0 > 0.0 { ends[i].0 / ends[i - 1].0 } else { 0.0 };
+            if ratio > gap {
+                gap = ratio;
+                gi = i;
+            }
+        }
+        let mid = (ends[gi - 1].0 * ends[gi].0).sqrt();
+        println!(
+            "{:5}  {:.5}  {:.5}  {:.5}  {:.5}  {:2}/{:<2}  {:.5}..{:.5} ratio {:.2}x -> {:.5}  [{} | {}]",
+            r + 1,
+            ends[0].0,
+            med,
+            ends[ends.len() - 1].0,
+            claim,
+            wins,
+            ends.len(),
+            ends[gi - 1].0,
+            ends[gi].0,
+            gap,
+            mid,
+            ends[..gi].iter().map(|e| e.1).collect::<Vec<_>>().join(","),
+            ends[gi..].iter().map(|e| e.1).collect::<Vec<_>>().join(","),
+        );
     }
 }

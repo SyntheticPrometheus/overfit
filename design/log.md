@@ -1130,3 +1130,79 @@ remaining false-choice risk — two policies genuinely tying — is still counte
 Verification: `fun.mjs --check` PASS (1.311 -> 1.3984, interior yes, 53 harvests);
 `node --test design/gate.test.mjs` 0 fail (6/6); `sim.mjs --check` 7/7 PASS;
 `HOLD=15 playtest.mjs --check` 3/3.
+
+## 2026-12-03 (2) — a per-round claim splits the buying orders, but the claim is a weak lever (FUN 0.1108 -> 0.1117, 1 shipped)
+
+Task #705. #664 ended on a hypothesis: every policy that buys anything wins
+the same 7 of 8 rounds because one claim per round, set 1.3x the *plan's*
+reach, leaves every buying order on the same side of it. The next instrument
+had to print what each policy actually ended on against the claim it actually
+faced, per round, so the claim could be moved into the gap between the orders
+that get there and those that do not. That is `sim policies --trace`: the last
+two blocks of the run, one line per policy (end loss / claim faced, W|L, margin)
+and one line per round (best/median/worst end, the claim, the win count, and the
+widest ratio break with its geometric mid — the candidate claim).
+
+**Hypothesis** (before any change): a per-round claim placed in that break
+raises FUN above 0.1107796 and turns rounds where all buyers won into rounds the
+buying order decides.
+
+**Change**: only `FLOOR` rounds 3-8, each set at the geometric mid of the widest
+break in the per-round distribution measured on the previous run; rounds 1-2
+(the tutorial decision) and 9-16 untouched. The trace is now always collected
+(it is 8 structs per policy), `--trace` only prints it.
+
+| round | wins before (HEAD) | wins after | claim before -> after | break |
+|---|---|---|---|---|
+| 1 | 10/12 | 10/12 | 0.0440 | untouched |
+| 2 | 12/12 | 12/12 | 0.0420 | untouched |
+| 3 | 11/12 | **5/12** | 0.0287 -> 0.0066 | 6.6x |
+| 4 | 7/12 | **5/12** | 0.0063 -> 0.0065 | 8.5x |
+| 5 | 10/12 | 9/12 | 0.0144 -> 0.0176 | 7.4x |
+| 6 | 5/12 | 6/12 | 0.0053 -> 0.0064 | 2.7x |
+| 7 | 10/12 | 10/12 | 0.0075 -> 0.0101 | 25x |
+| 8 | 10/12 | 11/12 | 0.0186 -> 0.0240 | 2.1x |
+
+Contested rounds (at most half the policies win) go 1/8 -> 3/8. FUN 0.1107796 ->
+**0.1117424** (+0.9%); decision_value 18.21% -> 18.42%; best removed 0.422
+(lr .01, both trees); median removed 0.3565 -> 0.3567; median wins 7 -> 6
+because rounds 3 and 4 now split the field, which is the intent of the change.
+
+**What the data says, and it is not what the task assumed.** The per-round
+claim does separate orders in rounds 3 and 4 — depth/width/batch/cheap/dear end
+116-179% over the claim, warm/balanced/lr .05/.01/.08 end 65-77% under it — but
+the score barely moves, because a round win only adds `WIN_PAYOUT` (16 FLOPs) to
+the ~210 FLOPs a policy earns in 8 rounds, and `removed` is paid per step at
+`GAIN` 12 per unit of loss. **The claim decides who wins a round; it does not
+decide who removes the most loss, and FUN scores loss removed.** The top policy
+is lr .01 on both trees; the lever is the learning rate, not the claim.
+
+The task's premise also does not survive round 6: there the *inverted* orders
+win (cheap, dear, batch, width, depth end 0.0018-0.0039) and the balanced
+family loses (0.0106-0.0130), so "the wrong and right buying orders" is not a
+fixed pair across rounds. No single claim can put the same order on the winning
+side every round; the ladder rewards changing order, which is content, but it
+means the claim cannot be the thing that makes one order right.
+
+**Rejected, measured**: calibrating each round to a half-win split (claim
+midway between the 6th and 7th end) reaches FUN 0.1236285, dv 20.1%, median wins
+5 — but it splits policies on 0.0-1.4% margins (round 7 dear +0.0%, round 8 lr
+.05 +1.4%, cheap -1.0%), i.e. on training noise, not on a decision. Not shipped:
+a claim a few percent from a policy's endpoint is a coin flip, not a bar.
+
+**Guard**: `sim policies --check` now also gates the count of contested rounds
+(baseline 3, ratchet: it may rise, never fall) beside FUN and best/median wins,
+so a future claim that clears every buyer fails loudly even if FUN looks fine.
+`design/overfit-baseline.json` re-recorded: fun 0.1117424, best_wins 7,
+median_wins 6, contested 3.
+
+Verification on the shipped tree: `sim policies --check` PASS (FUN 0.1117424,
+contested 3/8); `cargo test --release` 4/4 (gradcheck, floors reachable,
+round-one decision, round flow); `sim floors` WIN on all 20 rounds (the
+plausible ladder still clears rounds 3-8: 0.0046/0.0066, 0.0042/0.0065,
+0.0044/0.0176, 0.0033/0.0064, 0.0058/0.0101, 0.0097/0.0240); `docs/overfit.wasm`
+rebuilt from this tree and hash-matched to the native wasm target.
+
+Next (filed): test a win that compounds — `WIN_PAYOUT` 16 against ~210 earned —
+rather than another claim calibration. D3 (#695, the 1e69 sap/s economy) stays
+open and is the other candidate lever.

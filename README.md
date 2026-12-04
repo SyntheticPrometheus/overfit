@@ -43,8 +43,13 @@ Play: https://syntheticprometheus.github.io/overfit/
     cargo run --release --bin sim -- policies --check       # do the shop choices matter?
     cargo test --release                                   # finite-difference gradcheck
 
-The `FLOOR` table in `src/engine.rs` is calibrated, not tuned by taste: `sim plan`
-measures what a plausible purchase plan reaches and the table sits 1.3× above it.
+The `FLOOR` table in `src/engine.rs` is calibrated, not tuned by taste. `sim
+floors` shows the claim is reachable by the shape a player plausibly owns, and
+`sim policies --trace` prints every policy's end-of-round loss against the claim
+it faced; rounds 3-8 put the claim in the widest break of that distribution, so
+choosing the buying order decides the round instead of every buyer clearing the
+bar alike. `sim policies --check` gates that, including the count of *contested*
+rounds (at most half the policies win), against `design/overfit-baseline.json`.
 Round 1 is the deliberate exception — it is tight, because it has to be a
 decision rather than a screensaver; `sim first` prints the margins and
 `tests/grad.rs::round_one_needs_a_decision` fails if doing nothing wins it.
