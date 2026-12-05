@@ -87,6 +87,14 @@ export const NODES = [
   { id: 'second',  name: 'Second Ring',cost: 20000000, parents: ['canopy'], x: 40, y: 20, desc: '×10 sap/s', fx: { mul: 10 } },
   { id: 'heart2',  name: 'Heartwood II', cost: 250000000, parents: ['second'], x: 50, y: 13, desc: '×20 sap/s', fx: { mul: 20 } },
   { id: 'spir',    name: 'Spiral',       cost: 1e10,  parents: ['heart2'], x: 27, y: 11, desc: '×50 sap/s', fx: { mul: 50 } },
+  // The rebuild's *second* price, not its first (task #749): a Harvest resets
+  // sap, so the bot re-buys the tree from Roots up, and the last wait of that
+  // rebuild is the 1000x gap Spiral (1e10) -> Skyroot (1e13) -- 7 s of nothing
+  // to buy, the game's longest stretch. Bough fills it the way Resin filled
+  // Shoot -> Canopy: ten small rungs at 4e11 x 1.5, +15% rate each, so the
+  // rebuild keeps buying instead of saving for one node. Measured 2026-12-05:
+  // idle 7 -> 4 s, FUN 1.4325 -> 1.478, hauls and harvests identical.
+  { id: 'bough',   name: 'Bough',      cost: 4e11,  growth: 1.5, max: 10, repeat: true, parents: ['spir'], x: 38, y: 8, desc: '×1.15 sap/s each, max 10', fx: { mul: 1.15 } },
   { id: 'sky',     name: 'Skyroot',      cost: 1e13,  parents: ['spir'],   x: 50, y: 4, desc: '×200 sap/s', fx: { mul: 200 } },
   { id: 'star',    name: 'Starfall',     cost: 1e16,  parents: ['sky'],    x: 73, y: 11, desc: '×1000 sap/s', fx: { mul: 1000 } },
   // The endless edge of the tree: always a next ring, so the late game never

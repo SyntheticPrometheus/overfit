@@ -1356,3 +1356,61 @@ the change moved nothing and DAILY.md keeps only a change that moves its term.
 ladder (most expensive node the bot can buy right after a harvest), or (b) the
 ring-dependent term the previous entry named. Both are design work, not a
 one-line tweak.
+
+## 2026-12-05 — the idle is the rebuild's *second* price (FUN 1.4325 -> 1.4785, 1 shipped)
+
+**Target**: the idle term, the only factor below 1 (`fun.mjs --check` on HEAD
+5fc3f75, after the stump entry above: FUN 1.4325, dv 364.6%, idle 7s).
+
+**Where the 7 s is, measured per tick** (`/tmp/idleprobe2.mjs`: fun.mjs's own
+`play()` with a 40-tick ring buffer dumped at each new max). The longest stretch
+on the best policy (hold 4) is 6.5-7 s, 7.25 s *after* Harvest #22, at 20 owned
+nodes, saving for Skyroot (1e13) at 7.99e10 sap/s — it re-buys the tree from
+Roots in ~7 s and then waits out the 1000x gap Spiral (1e10) -> Skyroot (1e13).
+The stump experiment was right to fail: the first price (Roots, 6 sap) is bought
+on the tick after the reset; the wait is the *next* unbought rung.
+
+**Hypothesis, before measuring**: the fix is a rung, not a price cut — a
+repeatable node inside the Spiral->Skyroot gap (the Resin shape that filled
+Shoot->Canopy) keeps the rebuild buying instead of saving, and compressing the
+gap instead should cost the spread the way every cap did on 12-04.
+
+| variant, all else at HEAD | idle | FUN | dv | best/median | harvests | verdict |
+|---|---|---|---|---|---|---|
+| HEAD | 7 s | 1.4325 | 364.6% | 223 / 48 | 55 | baseline |
+| Skyroot 1e12 / 3e12 | 4 s | 0.610 / 1.013 | 96.7 / 208.3% | 118 / 60, 148 / 48 | 38 / 48 | FAIL (the ladder's gap *is* the decision) |
+| Bough 3e11 ×1.6 max 8 ×1.2 | 5 s | 1.106 | 277.1% | 181 / 48 | 59 | FAIL |
+| Bough 1e11 ×1.5 max 8 ×1.2 | 3 s | 1.024 | 208.3% | 148 / 48 | 48 | FAIL |
+| Bough 1e12 ×1.5 max 6 ×1.25 | 7 s | 1.307 | 306.3% | 195 / 48 | 48 | FAIL |
+| Bough 3e11 ×1.5 max 10 ×1.15 | 4 s | 1.461 | 356.3% | 219 / 48 | 54 | FAIL (best haul fell 219 < 223) |
+| **Bough 4e11 ×1.5 max 10 ×1.15** | **4 s** | **1.4785** | **364.6%** | **223 / 48** | **55** | **PASS** |
+| Bough 5e11 x1.4/1.45/1.55 max 10 | 4 s | 1.478 | 364.6% | 223 / 48 | 55 | tie (flat plateau 4e11-5e11) |
+| Bough 4e11..5e11 max 12 | 6 s | 1.444 | 364.6% | 223 / 48 | 55 | PASS, worse |
+
+Two rules come out of the table. **A gap is a decision and a price cut is a
+trap**: cutting Skyroot's cost removes the save the deep policies are paid for
+(38 harvests, dv 96.7%) — the same finding as the Ring's base cost on 12-04,
+from the other side. And **a rung's max matters more than its price**: max 10
+buys through the rebuild in smaller steps (idle 4), max 12 pushes the last bough
+past a whole tick and lands back at idle 6-7. The 4e11-5e11 x 1.4-1.55 region
+is one plateau (identical dv, seeds, harvests), so 4e11 x 1.5 is the interior
+pick, not an optimum found by a lucky grid point.
+
+**Shipped**: `Bough` — `4e11, growth 1.5, max 10, ×1.15 sap/s`, parent Spiral,
+in the tree at (38, 8). Skyroot's parent is unchanged (a side rung, like Resin).
+
+**Verification on the shipped tree**: `fun.mjs --check` PASS (1.4785, idle 4,
+dv 364.6%, best hold 4 INTERIOR, 55 harvests); `gate.test.mjs` 6/6; `sim.mjs
+--check` 7/7 (10 min: 9 harvests, stall 20.5 s total / 16.8 s in the first five
+minutes; 30 min: 17 Harvests, tail round median 115 s, longest stall 46 -> 34 s);
+`strategy.mjs --check` 10/10 including the README table (+8 at 10 h 21 -> 22);
+`HOLD=15 playtest.mjs --check` 3/3; `docs/grove/layout.test.mjs` ok at 390x844
+and 844x390 with the new node (no clip, 0.02 px link error).
+
+**README re-measured to this build**: 11 -> 9 Harvests in 10 min, the stall 19 ->
+20.5 s, the tail 30-min stall 46 -> 34 s, rounds ~113 -> ~115 s, +8 row 21 -> 22.
+
+**Next**: 4 s of idle is the same rebuild, now the Skyroot wait with the ten
+boughs bought — the remaining stretch is the root of the tree (Roots -> Trunk ->
+Deep Roots at 6/24/90 against a seed-only start rate), so the next lever is the
+*first three* prices, not the second.
