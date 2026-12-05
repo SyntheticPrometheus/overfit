@@ -1261,3 +1261,62 @@ now stated instead of implied.
 
 Next: 17.25 / 17.75 are the unsampled neighbours of the new peak, and the ring
 price at 2.205 is the other cliff worth one 1.4 s reading.
+
+## 2026-12-04 — the Ring's base cost, not its multiplier, caps the 20-minute number (D3, task #695)
+
+**Target**: D3, the economy reaches 1e69 sap/s inside 20 min. On the filing tree
+(5e28dfc) the fun.mjs policies peaked at 3.73e75 (hold 40), FUN 1.311,
+false_choice 6%. The task's parenthetical ("rung tracks rate 1:1, so Harvest is
+always 18s away") is stale: RUNG_SECONDS is 17.5 and RUNG_SEED_TRACK 0.4, and
+the round medians at the tail are 87 s, not 18. The number is the open half.
+
+**Hypothesis, before measuring**: the Ring is the only repeatable multiplier
+(×2 each, max 400, cost 1e11×2.2^k). The deep-hold policies buy ~198 of them by
+20 min, so 2^198 is the magnitude. Raising the Ring's *base cost* delays the
+ladder without touching the early game or the harvest decision; capping the
+multiplier or the count should compress the policy spread instead.
+
+| variant, all else at HEAD | max 20-min sap/s | FUN | false_choice | verdict |
+|---|---|---|---|---|
+| HEAD: Ring cost 1e11 | 3.92e75 | 1.433 | 0% | baseline |
+| Ring ×1.5 / ×1.3 / ×1.2 / ×1.1 | 2.7e25 / 4.4e20 / 6.7e18 / 2.8e17 | 0.43 / 0.53 / 0.50 / 0.46 | 6/6/0/0% | FAIL (spread collapses) |
+| Ring max 195 / 190 / 185 / 180 | 3.9e75 / 3.9e75 / 2.4e6 / 2.0e35 | 1.36 / 1.04 / 0.99 / 0.96 | 0% | FAIL below 1.311 |
+| rate cap 1e30 / 1e25 / 1e20 | 1e30 / 1e25 / 1e20 | 0.48 / 0.49 / 0.51 | 0/6/0% | FAIL (median catches up) |
+| Ring growth 2.25 / 2.3 / 2.35 | 3.8e26 / 1.1e22 / 7.0e17 | 1.29 / 1.32 / 1.22 | 0% | FAIL (spam 59-66) |
+| superlinear rung (rate^0.05..0.2) | 2.3e76 | 0.38 | 13% | FAIL (unharvestable) |
+| **Ring cost 2e12** | **1.83e66** | **1.433** | **0%** | **PASS** |
+| Ring cost 3e12 / 5e12 / 1e13 | 1.1e65 / 1.8e63 / 1.4e61 | 1.433 / 1.433 / 1.416 | 0% | PASS, but 3e12+ trips the 10 h tap claim |
+
+The sweep's finding is the design rule: **every lever that caps the exponential
+also lets the median catch up, and FUN is the spread the exponential creates.**
+The base cost is the one lever that moves the number and leaves seeds, harvests,
+idle and the best policy identical — because the deep holders' haul is already
+at the 40 cap, so their rate is not what they are paid for.
+
+**Shipped**: Ring cost 1e11 -> 2e12. Max 20-min rate 3.92e75 -> **1.83e66**
+(below the 1e69 gate, 3 orders of margin); FUN **1.433** unchanged, false_choice
+**0%**, best hold 4 INTERIOR, 55 harvests; sim 1200 s 3.08e39 -> 7.18e29, 3600 s
+4.62e23. 2e12 is the largest step that keeps the 10 h tap claim: 3e12 drops the
+4 tap/s tail from 15 to 14 rungs against 11 for 0 taps (1.27x < 1.3x).
+
+**README table re-measured to this build**: +5 19 -> 18, +8 22 -> 21, +25 21 ->
+20; the bullets (+15 reaches 23, +40 reaches 18) are unchanged.
+
+**Panel** (3 testers, 2 debators): testers reproduced 1.8267e66 / FUN 1.433 /
+0% and 9/9 strategy claims, and confirmed the 10-min live transcript is
+byte-identical to pack5. Debator 1 called the change NOISE for FUN — correct and
+intended: it moves the rate column, not seeds/harvests; the task's target is the
+number and FUN is deliberately held. Debator 2 called it TOO_SMALL (1.8e66 is
+still 48 orders past a readable ceiling) and named Ring growth 3.0 as the next
+lever; that trips the spam guard (76-78 harvests), so it is not shippable as
+stated. **Audience**: pack6's live transcript is identical to pack5's, so the
+panel cannot see a late-game change; pack5's panel is INVALID (engagement gap
+0.63 < 0.75) and is reported as a failed measurement, not cited.
+
+**Verification on the shipped tree**: `fun.mjs --check` PASS (1.4325 -> 1.4325,
+interior); `gate.test.mjs` 6/6; `sim.mjs --check` 7/7; `strategy.mjs --check`
+9/9 including the README table; `HOLD=15 playtest.mjs --check` 3/3.
+
+**Next**: 1.8e66 is below the gate but still not a readable number. The next
+lever is a term that *depends* on the ring (time to first ring, or a harvest
+count gated by ring income), not another cap — every cap tested above costs FUN.

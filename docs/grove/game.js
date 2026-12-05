@@ -91,10 +91,11 @@ export const NODES = [
   { id: 'star',    name: 'Starfall',     cost: 1e16,  parents: ['sky'],    x: 73, y: 11, desc: '×1000 sap/s', fx: { mul: 1000 } },
   // The endless edge of the tree: always a next ring, so the late game never
   // runs out of the thing an incremental game is made of — the next purchase.
-  // The endless edge of the tree, scaled to *you*: once the exponential runs
-  // away from the fixed cost ladder, a Ring costs a minute of your income, so
-  // there is always a next purchase and it is always a real spend.
-  { id: 'ring',    name: 'Ring',         cost: 1e11, growth: 2.2, max: 400, repeat: true, parents: ['sky'], x: 88, y: 4, desc: '×2 sap/s each', fx: { mul: 2 } },
+  // The base cost sets how many doublings fit in a session: at 1e11 the deep
+  // hold policies reached 3.9e75 sap/s by 20 min (D3, task #695); 2e12 puts the
+  // same policies at 1.8e66, and FUN and both hauls are unchanged because the
+  // policies that set the max are the deep holders, whose haul is at the 40 cap.
+  { id: 'ring',    name: 'Ring',         cost: 2e12, growth: 2.2, max: 400, repeat: true, parents: ['sky'], x: 88, y: 4, desc: '×2 sap/s each', fx: { mul: 2 } },
 ];
 
 // Permanent upgrades bought with seeds. Survive Harvest. Each is a rung you

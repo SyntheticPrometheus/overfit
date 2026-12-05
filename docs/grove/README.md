@@ -65,10 +65,10 @@ a stale table behind).
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
 | +2 seeds (as soon as it is possible) | 6 | 12 | 15 |
-| +5 | 6 | 12 | 19 |
-| +8 | 4 | 11 | 22 |
+| +5 | 6 | 12 | 18 |
+| +8 | 4 | 11 | 21 |
 | +15 | 3 | 7 | 23 |
-| +25 | 3 | 6 | 21 |
+| +25 | 3 | 6 | 20 |
 | +40 (the cap) | 4 | 6 | 18 |
 
 - **Harvest early, go deep at the tail.** In the first hour the rung is 17.5 s of
