@@ -1320,3 +1320,39 @@ interior); `gate.test.mjs` 6/6; `sim.mjs --check` 7/7; `strategy.mjs --check`
 **Next**: 1.8e66 is below the gate but still not a readable number. The next
 lever is a term that *depends* on the ring (time to first ring, or a harvest
 count gated by ring income), not another cap — every cap tested above costs FUN.
+
+## 2026-12-05 — the post-harvest stump is not the idle stretch (rejected, nothing shipped)
+
+**Target, chosen off the live instrument** (`fun.mjs --check` on HEAD 5fc3f75): FUN
+1.4325 (decision_value 3.6458 -> log1p 1.534, false_choice 0, idle 7s -> factor
+0.933). The idle term is the only factor below 1, so idle was today's target: make
+it ~0 and FUN goes 1.433 -> 1.536.
+
+**Where the 7 s is** (probe `/tmp/idleprobe.mjs`, hold sweep 2..40, best = hold 4):
+the longest stretch is 6.25 s at t=248..254.25, sap 4.54, not at t=0 (0.5 s). A
+harvest resets to `newGame()` and the cheapest node is Roots at 6 sap, so the
+rebuild reads as ~6 s of tapping.
+
+**Hypothesis, before measuring**: a harvested tree leaves a stump (post-harvest
+`sap = max(sap, 6)`, then `24`), which opens the rebuild on a purchase and drops
+max idle on the best policy.
+
+| variant | max idle | FUN | false_choice | seeds best/median | verdict |
+|---|---|---|---|---|---|
+| HEAD | 7 s | 1.433 | 0% | 223 / 48 | baseline |
+| stump 6 | 7 s | 1.433 | 0% | 223 / 48 | FAIL (no movement) |
+| stump 24 | 7 s | 1.433 | 0% | 223 / 48 | FAIL (no movement) |
+
+**Falsified**: the 6.25 s stretch is not the post-harvest rebuild cost — giving the
+rebuild 24 free sap (Roots *and* Trunk) leaves the max stretch and every other
+column identical, because the bot buys that node on the same tick either way and
+then waits for the *next* price. Idle after a reset is set by the second price on
+the ladder, not the first, and the stump change is a no-op on the metric.
+
+**Not shipped**: `docs/grove/game.js` is back at HEAD (git checkout, tree clean);
+the change moved nothing and DAILY.md keeps only a change that moves its term.
+
+**Next lever, unfiled as of this entry**: (a) the second-price gap on the rebuild
+ladder (most expensive node the bot can buy right after a harvest), or (b) the
+ring-dependent term the previous entry named. Both are design work, not a
+one-line tweak.
