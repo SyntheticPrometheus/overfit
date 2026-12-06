@@ -1457,3 +1457,45 @@ FUN 1.5358 and every variant above lost more decision_value than that.
 the tree. The lever is the Bough family's entry price relative to the rate at
 harvest 1 (seeds 4, no germ rungs), or the first Harvest's seed payout (4 seeds
 leaves the rebuild one Bough short). Both are balance work, not a tweak.
+
+## 2026-12-06 (2) — the first Harvest pays Germinate + Thin Bark (idle 4 -> 2 s, FUN 1.4785 -> 1.5329, 1 shipped)
+
+**Target**: the corrected lever from the entry above, measured on today's tree
+(`fun.mjs --check` on HEAD 1108dd8: FUN 1.4785, dv 364.6%, idle 4 s). The idle is
+the *first* harvest cycle: after Harvest #1 the bot buys Bough #1 and has nothing
+until Bough #2 (9e11) at 3.4e10 sap/s.
+
+**Hypothesis, before measuring**: the wait is not a price, it is what the first
+Harvest pays. At the first Harvest the haul is 7 seeds; Germinate (3) is bought
+and Thin Bark (8) is one seed short, so the rebuild starts without the discount
+that shrinks Bough #2. A first-Harvest floor of 11 (= 3 + 8) should buy both
+rungs and shorten the save without touching any later cycle.
+
+Model in `/tmp/grove-exact.mjs`: the floor lives in `seedGain`, so it also moves
+the harvest trigger (`seedGain >= hold`) exactly as the shipped code does.
+
+| first-Harvest floor, all else at HEAD | FUN | dv | idle (cycle) | first-cycle idle | best/median | harvests | verdict |
+|---|---|---|---|---|---|---|---|
+| HEAD | 1.4785 | 364.6% | 3.5 s (H1) | 3.5 s | 223 / 48 | 55 | baseline |
+| floor 8 (Germinate only) | 1.4828 | 366.7% | 3.5 s (H13) | 1.8 s | 224 / 48 | 55 | PASS, weak |
+| **floor 11 (Germinate + Thin Bark)** | **1.5329** | **381.3%** | **2.3 s (H2)** | **1.8 s** | **231 / 48** | **56** | **PASS** |
+| floor 12 | 1.5166 | 383.3% | 3.5 s (H12) | 2.3 s | 232 / 48 | 56 | PASS, worse FUN |
+
+11 is the interior pick: it is exactly the two rungs the rebuild needs, and it
+keeps the median haul at 48 while raising the best 223 -> 231. 12 pays the same
+two rungs and one seed more, and lands back at 3.5 s in a later cycle.
+
+**Shipped**: `FIRST_HARVEST_SEEDS = 11` in `docs/grove/game.js`; `seedGain`
+floors the haul only while `s.harvests === 0`. The button shows the floored gain,
+so the UI and the payout agree.
+
+**Verification on the shipped tree**: `fun.mjs --check` PASS (1.5329, dv 381.3%,
+idle 2 s, best hold 4 INTERIOR, 231 / 48, 56 harvests); `gate.test.mjs` 6/6;
+`sim.mjs --check` 7/7; `HOLD=15 playtest.mjs --check` 3/3; `strategy.mjs --check`
+10/10 including the README table (no README number moved); `layout.test.mjs` ok at
+390x844 and 844x390.
+
+**Next**: the longest stretch is now 2.3 s in cycle 2 (t=49 s), the same
+Bough #1 -> #2 save once the first-Harvest floor no longer applies. The lever
+left is the Bough family's growth (1.5) or the second cycle's income rate, not
+the first Harvest.

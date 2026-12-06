@@ -2,6 +2,14 @@
 // Every number that decides pacing lives in this file so a bot can measure it.
 
 export const PRESTIGE_AT = 10000;   // total sap that makes the first Harvest possible
+// The first Harvest pays at least Germinate (3 seeds) + Thin Bark (8): the
+// rebuild after it is the first-cycle save (Bough #1 -> #2, 3.5 s with nothing
+// to buy), and 11 seeds turns that wait into the two permanent rungs the
+// restart needed. Measured 2026-12-06: first-cycle idle 3.5 -> 1.8 s, the
+// overall longest stretch 3.5 -> 2.3 s, FUN 1.4785 -> 1.5329, both hauls 223/48
+// unchanged-to-better. 8 (Germinate only) moved the same 3.5 -> 1.8 but 1.4828;
+// 12 paid the same two rungs and measured 1.5166, so 11 is the interior pick.
+export const FIRST_HARVEST_SEEDS = 11;
 export const LADDER = 2.5;        // every Harvest makes the next rung 2.5x deeper
 // The rung is not a constant: it climbs with each Harvest, so the loop is a
 // ladder you keep climbing rather than a flat +40 every 20 seconds. The bot in
@@ -223,7 +231,9 @@ export function seedGain(s) {
   // a multiplicative haul is the feedback loop that inflates the economy.
   let g = 2 * Math.sqrt(s.totalSap / need);
   if (owned(s, 'fruit')) g *= 1.5;
-  return Math.min(40, Math.floor(g));
+  g = Math.min(40, Math.floor(g));
+  if (s.harvests === 0) g = Math.max(g, FIRST_HARVEST_SEEDS);
+  return g;
 }
 
 export function harvest(s) {
