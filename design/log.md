@@ -1414,3 +1414,46 @@ and 844x390 with the new node (no clip, 0.02 px link error).
 boughs bought — the remaining stretch is the root of the tree (Roots -> Trunk ->
 Deep Roots at 6/24/90 against a seed-only start rate), so the next lever is the
 *first three* prices, not the second.
+
+## 2026-12-06 — the 4 s is the Bough's *second* price, and filling it kills the save (0 shipped)
+
+**Target**: idle, still the only factor below 1 (`fun.mjs --check` on HEAD
+1108dd8: FUN 1.4785, dv 364.6%, false_choice 0%, idle 4 s).
+
+**Where the stretch is** (`/tmp/grove-idle.mjs`: fun.mjs's own loop, the max-idle
+buffer dumped each new max, hold 4). It is *not* the Roots -> Trunk -> Deep Roots
+opening the previous entry predicted. The longest stretch starts at t=31.8 s in
+the **first** harvest cycle (1 harvest, seeds 4): the bot has just bought
+`Bough #1`, the only unbought things are Bough #2 at 9e11 and Skyroot at 1e13,
+and it earns 3.4e10/s — 3.5 s of saving with nothing affordable in between.
+
+**Hypotheses, measured on the sweep harness (`/tmp/grove-sweep.mjs`, same 16
+holds, 1200 s, same scorer as fun.mjs)**:
+
+| variant, all else at HEAD | FUN | dv | idle | best/median | harvests | verdict |
+|---|---|---|---|---|---|---|
+| HEAD | 1.4785 | 364.6% | 3.5 s | 223 / 48 | 55 | baseline |
+| Bough growth 1.4 / 1.45 | 1.4472 | 347.9% | 3.3 s | 215 / 48 | 53 | FAIL (haul fell) |
+| Bough growth 1.35 | 1.3176 | 306.3% | 5.8 s | 195 / 48 | 48 | FAIL |
+| Bough growth 1.4 max 12 | 1.4094 | 347.9% | 5.8 s | 215 / 48 | 53 | FAIL |
+| Bough max 8 | 1.4342 | 356.3% | 5.3 s | 219 / 48 | 54 | FAIL |
+| Bough cost 3e11 | 1.4611 | 356.3% | 3.5 s | 219 / 48 | 54 | FAIL |
+| Bough growth 1.3 max 10 | 1.2042 | 277.1% | 3.0 s | 181 / 48 | 59 | FAIL (not interior) |
+| Twig 1.5e11-3e11 x1.5-1.6 max 4-6, x1.08-1.1, parent Spiral | 0.6152 | 94.9% | 1.5 s | 76 / 39 | 24 | FAIL |
+
+The Twig rung is the clean one: it is the lowest-idle build ever measured
+(1.5 s) and it halves the game. A rung inside the Spiral -> Skyroot gap
+compresses the save that the ten-Bough region is paid for, exactly as Skyroot's
+price cut did on 12-04 and Bough's own gap-fill did on 12-05 (where the price
+was the one lever that worked *because* the rung already existed). A gap is the
+decision; filling it, or lowering its growth, trades the decision for the idle.
+
+**Not shipped**: `docs/grove/game.js` is at HEAD (no file touched; tree clean).
+DAILY.md keeps only a change that moves its term, and none of these did — the
+idle term is a 3.7% factor (1/(1+3.5/90) = 0.9627), so the most it can buy is
+FUN 1.5358 and every variant above lost more decision_value than that.
+
+**Corrected next lever**: the stretch is a *first-cycle* save, not the root of
+the tree. The lever is the Bough family's entry price relative to the rate at
+harvest 1 (seeds 4, no germ rungs), or the first Harvest's seed payout (4 seeds
+leaves the rebuild one Bough short). Both are balance work, not a tweak.
