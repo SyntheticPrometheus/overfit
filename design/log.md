@@ -1499,3 +1499,27 @@ idle 2 s, best hold 4 INTERIOR, 231 / 48, 56 harvests); `gate.test.mjs` 6/6;
 Bough #1 -> #2 save once the first-Harvest floor no longer applies. The lever
 left is the Bough family's growth (1.5) or the second cycle's income rate, not
 the first Harvest.
+
+## 2026-12-07 — the seed ladder's saturation is now a failed claim, not a memory (task #477, guard only)
+
+**Task #477** was filed 2026-11-24 15:15 from commit 9ec4f6e: "24 rungs at 1 h,
+24 at 10 h, 66 harvests at the +40 cap". Re-measured on that exact tree, it is
+literally true and every depth row is flat — +2 16 -> 16, +5 17 -> 17, +8 19 ->
+19, +15 21 -> 21, +25 23 -> 23, +40 24 -> 24. The cause was `LADDER_CAP = 1e9`
+pinning the exponential half of the rung, so harvest count bought no depth.
+
+**Already fixed** by task #641 (2026-12-02, commit 5e28dfc): the cap is 1e300 and
+the tail prices frequency. On HEAD the same rows read 12 -> 15, 12 -> 18, 11 ->
+22, 7 -> 23, 6 -> 20, 6 -> 18.
+
+**What shipped today is the guard**, because the fix had no claim holding it:
+`strategy.mjs` now asserts *no depth row saturates* — at 10 h every row has
+bought more rungs than at 1 h — plus the patient row's own margin (+40 climbs
+2x its 1 h count; measured 3.0x). Falsified both ways: the new claims FAIL on
+9ec4f6e's `game.js` (all six rows flat) and PASS on HEAD, 11/11, with the README
+table unchanged. `fun.mjs --check` 1.5329, `sim.mjs --check` 7/7,
+`layout.test.mjs` ok at 390x844 and 844x390 — no balance number moved.
+
+**Note for the next cap-shaped hypothesis**: restoring `LADDER_CAP = 1e9` on
+*today's* tree does not flatten the +40 row (income has outgrown it), so that
+single row's claim alone is not a guard — the class claim over all rows is.

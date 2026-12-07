@@ -90,8 +90,9 @@ a stale table behind).
   available node and spend seeds the moment you can (cheapest rung first) and
   stop thinking about it.
 - **The ladder does not saturate.** +15 reaches 23 rungs at 10 h, more than
-  three times its 7 at 1 h: the ladder and the income floor keep overtaking each
-  other, so neither runs out of numbers.
+  three times its 7 at 1 h, and even the patient +40 row climbs 6 -> 18: the
+  ladder and the income floor keep overtaking each other, so neither runs out
+  of numbers (measured, `node strategy.mjs --check`).
 
 Resolved balance question (2026-12-02, task #641): the depth trade-off was
 one-sided past the 13th Harvest because `LADDER_CAP` pinned the exponential half

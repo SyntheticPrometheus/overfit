@@ -101,6 +101,14 @@ const claims = [
     taps[4][36000].rungs >= taps[0][36000].rungs * 1.3],
   ['the ladder still climbs: the +15 path at 10 h is more than twice its 1 h count',
     depth[15][36000].rungs > depth[15][3600].rungs * 2],
+  // The 11-24 build pinned the exponential half of the rung at 1e9, so every
+  // depth row was flat: 24 rungs at 1 h and 24 at 10 h, 66 harvests that bought
+  // nothing (task #477). A pin of that shape turns depth into a non-decision, so
+  // a flat row is the failure — any row, not just the patient one.
+  ['no depth row saturates: at 10 h every row has bought more rungs than at 1 h',
+    DEPTHS.every(k => depth[k][36000].rungs > depth[k][3600].rungs)],
+  ['the cap row does not saturate: waiting for +40 climbs 2x its 1 h count at 10 h',
+    depth[40][36000].rungs >= depth[40][3600].rungs * 2],
   ['buy order does not move the rung count (cheapest vs dearest node, cheapest vs Germinate-first seed)',
     sameOrders],
 ];
