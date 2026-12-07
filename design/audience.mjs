@@ -168,13 +168,17 @@ function selftest() {
   // The human path, pinned: a person who prefers the control is the digest's
   // falsifier and must exit 1 (not be folded as a pass); a person who prefers
   // the build exits 0; both leave a rater file `score` can read again later.
-  const humanCall = (dirName, mkl, mkd, pref) => {
+  const humanCall = (dirName, mkl, mkd, pref, body = null) => {
     const hd = path.join(dir, dirName);
     execFileSync('node', [process.argv[1], 'human', '--out', hd, '--minutes', '3', '--quiet', '--dry-run'], { stdio: 'pipe' });
     const key = JSON.parse(fs.readFileSync(path.join(hd, 'key.json'), 'utf8'));
     const a = key.live === 'a' ? mkl : mkd, b = key.live === 'a' ? mkd : mkl;
     const af = path.join(hd, 'answer.json');
-    fs.writeFileSync(af, JSON.stringify({ persona: 'person', a: { engagement: a }, b: { engagement: b }, more_fun: pref }));
+    // A phone reply is `A 3 4 4` / `B 2 2 2` / `better: a`, not JSON -- so both shapes are
+    // pinned; had the line parser broken, the person would have answered and been told "no answer".
+    fs.writeFileSync(af, body === null
+      ? JSON.stringify({ persona: 'person', a: { engagement: a }, b: { engagement: b }, more_fun: pref })
+      : `A ${a.join(' ')}\nB ${b.join(' ')}\nbetter: ${pref}\n`);
     let code = 0;
     try { execFileSync('node', [process.argv[1], 'human', '--out', hd, '--quiet', '--answer', af], { stdio: 'pipe' }); }
     catch (e) { code = e.status; }
@@ -183,11 +187,17 @@ function selftest() {
   };
   const wantsBuild = humanCall('h-build', [3, 4, 4], [2, 2, 2], 'a');
   const wantsControl = humanCall('h-control', [2, 2, 2], [4, 4, 3], 'b');
+  const phoneBuild = humanCall('h-phone-build', [3, 4, 4], [2, 2, 2], 'a', 'phone');
+  const phoneControl = humanCall('h-phone-control', [2, 2, 2], [3, 4, 4], 'b', 'phone');
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(`selftest: reader panel exit ${goodCode} (want 0), yes-man panel exit ${badCode} (want 1)`);
   console.log(`selftest: human prefers build exit ${wantsBuild.code} (want 0), human prefers control exit ${wantsControl.code} (want 1), rater files ${wantsBuild.saved && wantsControl.saved ? 'saved' : 'MISSING'}`);
+  console.log(`selftest: phone reply (A/B/better lines) exit ${phoneBuild.code} (want 0), control-side exit ${phoneControl.code} (want 1), rater files ${phoneBuild.saved && phoneControl.saved ? 'saved' : 'MISSING'}`);
   if (wantsBuild.code !== 0 || wantsControl.code !== 1 || !wantsBuild.saved || !wantsControl.saved) {
     console.log('FAIL  the human path does not read the falsifier'); process.exit(1);
+  }
+  if (phoneBuild.code !== 0 || phoneControl.code !== 1 || !phoneBuild.saved) {
+    console.log('FAIL  a phone-shaped reply is not folded (A/B/better lines)'); process.exit(1);
   }
   if (goodCode !== 0 || badCode !== 1) { console.log('FAIL  the gate does not discriminate'); process.exit(1); }
   console.log('PASS  the gate accepts a panel that reads and rejects one that flatters,\n      and a person who prefers the control is reported, not folded');
