@@ -138,16 +138,29 @@ export const rung = (s, id) => s.seedUp[id] || 0;
 // showing 6.80 seeds (measured by design/playtest.mjs on 2026-11-24). Seeds are
 // counted, so their price is a whole seed.
 export function seedUpgradeCost(s, u) { return Math.ceil(u.cost * Math.pow(u.growth || 2.4, rung(s, u.id))); }
+// The shop's numbers are the table's numbers. These five functions used to
+// restate them as literals, so editing a row changed nothing (measured
+// 2026-12-07: bark's discount 0.15 -> 0.35 left FUN and every haul identical at
+// 1.533 / 231 / 48). The fallback is the literal the pre-table code held.
+const seedFx = (id, key, dflt) => {
+  const u = SEED_UPGRADES.find(x => x.id === id);
+  return u && u.fx && key in u.fx ? u.fx[key] : dflt;
+};
 export function seedRateMul(s) {
-  return (1 + 3 * rung(s, 'germ')) * (1 + 2 * rung(s, 'store'))
-       * (1 + 4 * rung(s, 'eld')) * (1 + 9 * rung(s, 'world'));
+  // Germinate's step is its `start` field: each rung raises the rate a new run
+  // begins with, which is what "every run starts faster" means in the sim.
+  return (1 + seedFx('germ', 'start', 3) * rung(s, 'germ'))
+       * (1 + seedFx('store', 'mul', 2) * rung(s, 'store'))
+       * (1 + seedFx('eld', 'mul', 4) * rung(s, 'eld'))
+       * (1 + seedFx('world', 'mul', 9) * rung(s, 'world'));
 }
 export function seedGainMul(s) {
-  return (1 + 1 * rung(s, 'rot')) * (1 + 1 * rung(s, 'myc'));
+  return (1 + seedFx('rot', 'seeds', 1) * rung(s, 'rot'))
+       * (1 + seedFx('myc', 'seeds', 1) * rung(s, 'myc'));
 }
-export function seedDiscount(s) { return Math.max(0.5, 1 - 0.15 * rung(s, 'bark')); }
-export function seedKeep(s) { return Math.min(0.75, 0.15 + 0.1 * rung(s, 'dry')); }
-export function seedClick(s) { return 1 + 3 * rung(s, 'tap'); }
+export function seedDiscount(s) { return Math.max(0.5, 1 - seedFx('bark', 'discount', 0.15) * rung(s, 'bark')); }
+export function seedKeep(s) { return Math.min(0.75, 0.15 + seedFx('dry', 'keep', 0.1) * rung(s, 'dry')); }
+export function seedClick(s) { return 1 + seedFx('tap', 'click', 3) * rung(s, 'tap'); }
 
 const BY_ID = new Map(NODES.map(n => [n.id, n]));
 export const node = id => BY_ID.get(id);

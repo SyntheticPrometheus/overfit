@@ -1523,3 +1523,33 @@ table unchanged. `fun.mjs --check` 1.5329, `sim.mjs --check` 7/7,
 **Note for the next cap-shaped hypothesis**: restoring `LADDER_CAP = 1e9` on
 *today's* tree does not flatten the +40 row (income has outgrown it), so that
 single row's claim alone is not a guard — the class claim over all rows is.
+
+## 2026-12-07 — the shop table is the shop's numbers again (bug, wiring + guard)
+
+**Found while sweeping the worst term.** The instrument is at FUN 1.533
+(decision_value 381.3%, idle 2 s, false_choice 0%, best hold 4 INTERIOR, 231 / 48,
+56 harvests) and every gameplay knob tried made it worse — bough growth 1.5 ->
+1.45/1.40/1.30: 1.500 / 1.465 / 1.232; ring growth 2.2 -> 2.0: 0.327; the
+seed-hold log term 0.6 -> 0.7/1.0/0.3: 1.496 / 1.399 / 1.346. A local maximum,
+so the day's target became the reason the sweep was useless.
+
+**The defect**: five functions restated `SEED_UPGRADES`' numbers as literals —
+`seedDiscount` held 0.15, `seedRateMul` 3/2/4/9, `seedGainMul` 1/1,
+`seedKeep` 0.1, `seedClick` 3. Editing a row was therefore a no-op. Measured
+before the fix: bark `discount: 0.15 -> 0.35` left FUN 1.533, best 231, median 48
+and idle 2 s *identical*.
+
+**The change**: `seedFx(id, key, dflt)` reads the row, the fallback is the
+literal the old code held, so the table is the single source of truth.
+`design/shop.test.mjs` (4/4) derives every expectation from the row instead of a
+literal, and fails on an fx key no function consumes.
+
+**Verification on the shipped tree**: `fun.mjs --check` PASS, bit-identical
+balance (FUN 1.5329, dv 381.3%, idle 2 s, 231 / 48, 56 harvests); the same bark
+edit that used to be a no-op now moves the run (FUN 1.533 -> 1.291, best 231 ->
+203, idle 2 -> 11 s), which is the fix being observable rather than claimed;
+`gate.test.mjs` 6/6; `shop.test.mjs` 4/4; `sim.mjs --check` 7/7; `HOLD=15
+playtest.mjs --check` 3/3.
+
+**Next**: with the table live, the balance sweep is worth re-running — the knobs
+that read as flat on 2026-12-07 were flat because the edit never reached the code.

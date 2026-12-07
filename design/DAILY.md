@@ -7,7 +7,7 @@ beats two guesses across both.
 
 Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
 
-1. `cd ~/Projects/overfit && node design/fun.mjs --check && node --test design/gate.test.mjs && node docs/grove/sim.mjs --check && HOLD=15 node design/playtest.mjs --check`
+1. `cd ~/Projects/overfit && node design/fun.mjs --check && node --test design/gate.test.mjs design/shop.test.mjs && node docs/grove/sim.mjs --check && HOLD=15 node design/playtest.mjs --check`
 2. Pick the worst term; write the hypothesis + the number it must move here in
    `design/log.md` (append a dated entry; one entry per day, newest last). A task
    that quotes a number was measured on the tree of its filing: re-run that
