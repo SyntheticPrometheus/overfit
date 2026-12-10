@@ -13,52 +13,52 @@ Minute 2
   Seed shop (kept across runs): Germinate 3 · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
   You: tapped Rain x36; bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x7; bought Cambium; bought Thick Trunk
 Minute 3
-  Sap 387B (25.7B/s)  ·  Seeds 4  ·  next Harvest at 805B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral
-  Next in the tree: Skyroot 10.0T
-  Seed shop (kept across runs): Germinate 8 (x1) · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
-  You: bought Lateral Root x13; tapped Rain x37; bought Sapwood x2; bought Heartwood x2; bought Crown x2; bought Bloom x2; bought Shoot x13; you Harvested (+7 seeds); spent seeds on Germinate; bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Cambium; bought Thick Trunk; bought Resin x7; bought Canopy; bought Trellis
+  Sap 8.81B (362M/s)  ·  Seeds 0  ·  next Harvest at 11.0B total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
+  Next in the tree: Spiral 8.50B *
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+  You: bought Lateral Root x13; tapped Rain x37; bought Sapwood x2; bought Heartwood x2; bought Crown x2; bought Bloom x2; bought Shoot x13; you Harvested (+11 seeds); spent seeds on Germinate; spent seeds on Thin Bark; bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Cambium; bought Thick Trunk; bought Resin x6; bought Canopy; bought Trellis
 Minute 4
-  Sap 356B (37.4B/s)  ·  Seeds 1  ·  next Harvest at 1.47T total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral
-  Next in the tree: Skyroot 10.0T
-  Seed shop (kept across runs): Thin Bark 8 · Sweet Rot 16 · Germinate 18 (x2) · Rainmaker 30
-  You: tapped Rain x36; you Harvested (+5 seeds); bought Roots; spent seeds on Germinate; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x7; bought Canopy; bought Trellis
+  Sap 2.92M (2.65M/s)  ·  Seeds 5  ·  next Harvest at 80.9M total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit
+  Next in the tree: Second Ring 17.0M
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+  You: bought Spiral; tapped Rain x36; bought Bough x2; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x6; bought Canopy; bought Trellis
 Minute 5
-  Sap 8.59B (954M/s)  ·  Seeds 6  ·  next Harvest at 37.4B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
-  Next in the tree: Spiral 10.0B
-  Seed shop (kept across runs): Thin Bark 8 · Sweet Rot 16 · Germinate 18 (x2) · Rainmaker 30
-  You: tapped Rain x36; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis
+  Sap 4.44K (1.03K/s)  ·  Seeds 2  ·  next Harvest at 156K total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Lateral Root x7
+  Next in the tree: Thick Trunk 595 * · Lateral Root 730 * · Sapwood 2.72K *
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+  You: tapped Rain x36; bought Spiral; bought Bough x2; you Harvested (+5 seeds); bought Roots; spent seeds on Germinate; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x7; bought Cambium
 Minute 6
-  Sap 3.24B (862M/s)  ·  Seeds 3  ·  next Harvest at 33.8B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
-  Next in the tree: Spiral 8.50B
+  Sap 1.87T (94.2B/s)  ·  Seeds 2  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x6
+  Next in the tree: Bough 3.87T · Skyroot 8.50T
   Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
-  You: tapped Rain x37; you Harvested (+5 seeds); bought Roots; bought Moss x8; spent seeds on Thin Bark; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis
+  You: bought Thick Trunk; bought Lateral Root x3; tapped Rain x37; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Bough x2
 Minute 7
-  Sap 75.2M (49.8M/s)  ·  Seeds 8  ·  next Harvest at 1.95B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring
-  Next in the tree: Heartwood II 213M
+  Sap 378B (113B/s)  ·  Seeds 7  ·  HARVEST ready for +3 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x6
+  Next in the tree: Bough 3.87T · Skyroot 8.50T
   Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
-  You: tapped Rain x35; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Fruit
+  You: tapped Rain x35; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Bough x2
 Minute 8
-  Sap 55.6M (53.4M/s)  ·  Seeds 13  ·  next Harvest at 2.10B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring
-  Next in the tree: Heartwood II 213M
+  Sap 1.09T (92.4B/s)  ·  Seeds 12  ·  HARVEST ready for +3 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x4
+  Next in the tree: Bough 1.72T · Skyroot 8.50T
   Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
-  You: tapped Rain x35; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Fruit
+  You: tapped Rain x35; bought Bough x2; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Fruit
 Minute 9
-  Sap 23.1M (45.2M/s)  ·  Seeds 0  ·  next Harvest at 2.05B total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring
-  Next in the tree: Heartwood II 213M
-  Seed shop (kept across runs): Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30 · Germinate 42 (x3)
-  You: tapped Rain x37; you Harvested (+5 seeds); bought Roots; bought Moss x8; spent seeds on Germinate; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis
+  Sap 47.8B (37.4B/s)  ·  Seeds 1  ·  next Harvest at 1.42T total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral
+  Next in the tree: Bough 340B · Skyroot 8.50T
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+  You: tapped Rain x37; bought Bough x2; you Harvested (+5 seeds); bought Roots; bought Moss x8; spent seeds on Sweet Rot; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis
 Minute 10
-  Sap 19.2K (4.20K/s)  ·  Seeds 5  ·  next Harvest at 15.3M total sap
-  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x7
-  Next in the tree: Lateral Root 730 * · Sapwood 2.72K * · Heartwood 10.2K * · Crown 25.5K
-  Seed shop (kept across runs): Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30 · Germinate 42 (x3)
-  You: tapped Rain x35; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x7; bought Cambium; bought Thick Trunk
+  Sap 4.00K (840/s)  ·  Seeds 6  ·  next Harvest at 6.10M total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Lateral Root x5
+  Next in the tree: Lateral Root 304 * · Thick Trunk 595 * · Sapwood 2.72K *
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+  You: tapped Rain x35; bought Bough x3; you Harvested (+5 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x5; bought Cambium
 
 (end of transcript)

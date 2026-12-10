@@ -1585,3 +1585,38 @@ Dirty sweep: `baseline NOT raised (1.4785 -> 1.533): docs/grove is dirty`. Clean
 unreachable in 20 minutes because cost grows 2.4× per rung while a Harvest's gain
 is set by the tree, not by the rung. That is the next structural target — the
 shop is content the player cannot buy.
+
+## 2026-12-10 — audience panel: 4/4 prefer the build, but the gate calls it a failed measurement
+
+**Ran**: `audience.mjs selftest` PASS (reader accepted, yes-man rejected, human
+falsifier read); fresh blind pack of the current build into
+`design/audience/pack7` (live=A, dead=B, 10 minutes, seed 12345); four blind
+personas (casual, optimizer, gardener, veteran) rated both transcripts from
+`RUBRIC.md` and saw no key.
+
+**Measured** (`score --check`): preference 4/4 for live, engagement gap **+0.20**
+(casual +0.20, optimizer +0.20, gardener +0.10, veteran +0.30), ENT 0.050,
+agreement 100%, no rater contradicting its own series. Gate pre-registered at
+>= 0.75 gap, so: `FAIL engagement gap 0.20 < 0.75` → **panel INVALID**, a failure
+to measure. It may not be cited as a design reason, and it does not veto
+`fun.mjs` (FUN 1.5329 on the same tree).
+
+**Read**: the raters can name *why* the live build is better (they keep the
+Harvest decision and the minute-3 spend fork; the control prints "the game
+Harvested for you"), but the difference is one decision per ten minutes, so the
+felt engagement barely moves. Both builds were rated 1-2 somewhere — minute 10 is
+dead air in both, and gardener/optimizer both dropped to 1-2 at minutes 8-10.
+
+**Wanted lines** (recorded, unvetted, for the next design slice):
+- minute 10: why the tree fell back to a tiny state — show the reset reason.
+- minute 5: keep or name the grown tree instead of wiping it to seven pieces.
+- minute 6: tell me whether Harvesting now beats waiting (the +4-seed number
+  never says which is better).
+- minute 6: a reason to hold a ready Harvest for more than one minute.
+
+**Next**: the panel is an instrument that can tell direction but not weight; the
+gap it can produce is capped by how many decision points a 10-minute transcript
+has. Either give the control less to do at more minutes (a 3-decision fork
+instead of 1), or count decisions-per-minute in the transcript instead of asking
+raters to feel them.
+

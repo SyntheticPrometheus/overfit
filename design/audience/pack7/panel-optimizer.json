@@ -1,0 +1,7 @@
+{"persona":"optimizer",
+ "a":{"engagement":[2,4,4,4,3,4,3,3,2,2]},
+ "b":{"engagement":[2,4,4,3,3,3,3,3,2,2]},
+ "more_fun":"a",
+ "wanted":"minute 6: I wanted the screen to tell me whether Harvesting now or waiting one more minute yields more seeds, and A at least let me keep that decision",
+ "why":"B took the only real optimization decision away by harvesting for me, so my minutes became a repeated bulk-buy list with no timing to min-max, while A left me choosing when to cash in and how soon to re-buy.",
+ "confidence":0.55}
