@@ -11,6 +11,8 @@ import { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap, rung
          harvest, seedGain, canHarvest, seedUpgradeCost, SEED_UPGRADES,
          prestigeAt, rate } from '../docs/grove/game.js';
 import { gateWorse } from './gate.mjs';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const SECONDS = Number(process.env.SECONDS || 1200);
 const DT = 0.25;
@@ -113,6 +115,26 @@ const state = { fun: +fun.toFixed(4), decisionValue: +decisionValue.toFixed(4),
                 idleBuys: best.idleBuys,
                 bestSeeds: best.seeds, medianSeeds: median.seeds };
 const basePath = new URL('./fun-baseline.json', import.meta.url);
+// A baseline is a promise about a tree that was pushed. A sweep that edits
+// docs/grove in place used to ratchet this file to a build nobody shipped
+// (measured 2026-12-08: a germ=2.5 sweep recorded fun 1.533 / 235 seeds over
+// the shipped 1.5329 / 231, and the file had to be reverted by hand). So the
+// ratchet only moves when docs/grove is clean.
+const shippedTree = () => {
+  try {
+    return execSync('git status --porcelain -- docs/grove', {
+      cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8' }).trim() === '';
+  } catch { return false; }
+};
+const raiseBaseline = () => {
+  if (!shippedTree()) {
+    console.log(`baseline NOT raised (${base.fun} -> ${state.fun}): docs/grove is dirty; ` +
+      `a baseline records a shipped tree`);
+    return;
+  }
+  fs.writeFileSync(basePath, JSON.stringify(state, null, 2) + '\n');
+  console.log(`baseline raised ${base.fun} -> ${state.fun}`);
+};
 const fs = await import('node:fs');
 let base = null;
 try { base = JSON.parse(fs.readFileSync(basePath, 'utf8')); } catch { /* first run */ }
@@ -141,12 +163,14 @@ if (process.argv.includes('--check')) {
   console.log(`PASS  no worse than yesterday (fun ${base.fun} -> ${state.fun}; ` +
     `decision_value ${base.decisionValue} -> ${state.decisionValue}; ` +
     `interior: ${interior ? 'yes' : 'NO - the best policy is still a rule'})`);
+  // A ratchet nobody raises is not a ratchet: shipping a better build without
+  // recording it left the baseline 0.09 stale for two days (0.5971 recorded,
+  // 0.7033 shipped), so a later regression to 0.70 would have passed. A green
+  // check on a clean tree is the ship signal, so it raises the mark too
+  // (measured 2026-12-08: the shipped tree read 1.5329 while the file said
+  // 1.4785, and a regression to 1.5124 passed).
+  if (state.fun > base.fun) raiseBaseline();
 }
-// A ratchet nobody raises is not a ratchet: shipping a better build without
-// recording it left the baseline 0.09 stale for two days (0.5971 recorded,
-// 0.7033 shipped), so a later regression to 0.70 would have passed. Every
-// plain run raises the high-water mark; `--check` never writes.
-else if (base && state.fun > base.fun) {
-  fs.writeFileSync(basePath, JSON.stringify(state, null, 2) + '\n');
-  console.log(`baseline raised ${base.fun} -> ${state.fun}`);
-}
+// A plain run on a clean tree raises the mark as well, so a sweep can be
+// re-measured without committing; a dirty tree never writes.
+else if (base && state.fun > base.fun) raiseBaseline();

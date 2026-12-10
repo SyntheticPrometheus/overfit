@@ -1553,3 +1553,35 @@ playtest.mjs --check` 3/3.
 
 **Next**: with the table live, the balance sweep is worth re-running — the knobs
 that read as flat on 2026-12-07 were flat because the edit never reached the code.
+
+## 2026-12-08 — the ratchet was 54 points behind the shipped build (instrument + guard)
+
+**Found by sweeping the worst term.** Every balance knob on the shipped tree is at
+a local maximum: bark discount 0.12 → FUN 1.512, 0.18 → 1.460; store 1.5/1.7/1.8/1.9
+→ 0.697 / 0.999 / 1.072 / 1.391; store 2.2 → 0.223; germ 2.5 → 1.533 (idle 3),
+germ 4 → 1.129; eld/world/rot/dry edits are no-ops because those rungs are never
+reached (only germ 2, bark 1, rot 1 are ever bought in 20 min); ring growth 2.16 /
+2.25 and cost 1.2e12 / 3e12 all ≤ 1.533. So the day's target became the ruler.
+
+**The defect.** `design/fun-baseline.json` said FUN 1.4785 / 223 seeds
+while the shipped tree measures 1.5329 / 231. A regression to 1.5124
+(bark 0.15 → 0.12) passed `--check` cleanly: `PASS no worse than yesterday
+(fun 1.4785 -> 1.5124)`. The ratchet only rose on a *plain* run, and the build
+that moved 1.4785 → 1.5329 (4ec84eb) shipped through `--check` alone.
+
+**The change.** A green `--check` on a *clean* `docs/grove` now raises the mark,
+and a plain run refuses to write when `docs/grove` is dirty. The dirty rule was
+found the hard way the same hour: a germ=2.5 sweep silently wrote 1.533 / 235
+into the baseline before it was caught and reverted.
+
+**Measured.** Stale baseline + regression: PASS 1.4785 → 1.5124. Raised baseline
++ same regression: `FAIL fun 1.5124 < baseline 1.5329`, `FAIL idle 4s > 2s`.
+Dirty sweep: `baseline NOT raised (1.4785 -> 1.533): docs/grove is dirty`. Clean
+`--check`: `PASS ... 1.4785 -> 1.5329`, `baseline raised 1.4785 -> 1.5329`.
+`fun.mjs --check` PASS at 1.5329; gate+shop 10/10; `sim.mjs --check` 7/7;
+`HOLD=15 playtest.mjs --check` 3/3. No balance number moved.
+
+**Next**: the seed shop's deep half (tap, store, deep, dry, eld, myc, world) is
+unreachable in 20 minutes because cost grows 2.4× per rung while a Harvest's gain
+is set by the tree, not by the rung. That is the next structural target — the
+shop is content the player cannot buy.
