@@ -1943,3 +1943,44 @@ exactly what #819 was reverted for, so `docs/grove/game.js` is untouched.
 stays open with a new blocker: the 10 h depth trade-off on the compound, not
 the buying order and not a gap-fill. Task #834 closed on the ruler; follow-up
 filed for the depth claim.
+
+## 2026-12-11 (pass 10) — #829: the gain placement fits the depth gate once it is fractional; the spam gate is the last 1 harvest
+
+**Target**: #835's next slice — the compound that fails only the 10 h depth
+claim. Pass 9's P=1.0 build re-measured: +2 26 / +15 31 = **1.19x** (gate 1.4).
+
+**Placement swept** (`/tmp/gexp.py`, knobs over a copy; fun.mjs + strategy.mjs
+byte-identical to the daily rulers, shipped tree untouched). `q` is the gain
+step: `g *= 1 + q*(seedGainMul-1)`, so q=1 is the row as advertised.
+
+| build | FUN | harvests | best/median | +2/+15 10h | depth | spam |
+|---|---|---|---|---|---|---|
+| baseline (shipped) | 1.5823 | 59 | 243/48 | 16/24 | 1.50x | PASS |
+| q=1 | 1.802 | 86 | 782/92 | (not re-run) | -- | FAIL |
+| q=.50 | 1.762 | 74 | 449/72 | 21/29 | 1.38x | FAIL |
+| q=.25 | **1.583** | **62** | 316/61 | 18/28 | **1.56x** | FAIL (2) |
+| q=.25, rung 18 s | 1.568 | 61 | 311/61 | 16/? | PASS | FAIL (1) |
+| q=.20, rung 18 s | 1.552 | **60** | 306/61 | ? | PASS | PASS |
+| q=.10 | 1.456 | 65 | 267/60 | 16/28 | 1.75x | FAIL |
+| q=.30, rung 18 s | 1.642 | 66 | 336/? | 18/28 | 1.56x | FAIL |
+| q=.25, LADDER 3 | 1.536 | 59 | 301/61 | 16/27 | 1.69x | PASS* |
+
+`*` q=.25/LADDER 3 also PASSes every strategy claim (including buy order and
+the germ/bark cap) but FUN 1.5365 < 1.5823. q<=.25 with LADDER 2.5 keeps all
+strategy claims green; q>=.25 breaks the buy-order claim (seed order now moves
+the rung count, which is the multiplier working as advertised).
+
+**Read**: the depth gate is not the blocker for a fractional step — 1.56-1.75x
+clears 1.4 easily; the advertised 1x step is what collapses it to 1.19x. The
+blocker is the spam gate, and it is a 1-2 harvest overshoot around q=.25 at the
+current 17.5 s rung. A passing build exists in principle between q=.20-rung-18
+(FUN 1.552, 60 harvests) and q=.25 (FUN 1.583, 62): +0.03 FUN costs +2
+harvests, so the family needs one more pacing degree of freedom (rung/ladder/
+first-harvest) not yet swept, or the row's step is q~.22 with a rung~17.8.
+Nothing shipped: docs/grove still reads the 2026-12-11 baseline 1.5823 / 59 /
+243/48 and the rows are still dead in the page.
+
+**Next slice (filed)**: 2-D sweep q x RUNG_SECONDS around q=.15-.3 / 17.5-18.5
+and pick the point that holds FUN>=1.5823 with <=60 harvests; then ship the
+multiplier into `seedGain`, update the rot/myc descriptions to the shipped
+step, and raise the FUN baseline on the clean tree.
