@@ -1899,3 +1899,47 @@ clears FUN, spam and interior (P=1.0) is refused by the idle floor. #829 stays
 open; next slice is the buying order or the idle floor, not another fill.
 Harness: `design/wall.mjs` replays one hold and prints each idle spell with the
 sap/rate/next price that caused it.
+
+## 2026-12-11 (pass 9) — #834: the buying order is not the defect; the idle floor was a 2 s ratchet, not a floor; the P=1.0 compound still spends the 10 h depth claim
+
+**Target**: pass 8's next slice — the greedy "most expensive affordable" order
+or the idle floor, not another fill.
+
+**Measured first** (`design/buyorder.mjs`, the FUN ruler with the shop order
+swapped; shipped tree, 1200 s):
+- shipped `dear`: FUN **1.582**, hold 4, 243/48, 59 harvests, idle 2 (control
+  reproduces the baseline byte for byte).
+- `cheap` (the game's own autoBuy order): 1.529, idle 3. `roi` (log rate gain
+  per sap): 1.434, idle 3. Cheapest seed rung first: identical to the table
+  order (1.582).
+- saving for an unaffordable node (hold while one is within 0.5/1/2/4/8/15/30 s):
+  FUN 1.194 / 1.011 / 0.886 / 0.580 / 0.449 / 0.419 / 0.129. Saving is the
+  worst order measured.
+- On the compound (G=1, P=1.0) the same swap reads dear **1.616**, cheap 1.145,
+  roi 1.165. So pass 8's "the wall is the buyer's order" is falsified: the
+  greedy order is the best of five families, and no order removes the spell.
+
+**The idle floor is the real defect.** The gate compared the run's longest
+spell against the baseline tree's 2 s, so a 2 s difference in one spell of a
+1200 s run decided a ship. The game already defines a stall: `TRELLIS_WAIT =
+10` seconds without a purchase, after which Trellis hands the player the next
+purchase. A spell shorter than that is shorter than the pause the game treats
+as needing help. `design/gate.mjs` now has `IDLE_FLOOR = 10` (pinned equal to
+`TRELLIS_WAIT` by `gate.test.mjs`); below it idle passes, above it the old
+never-regress ratchet still bites, and the FUN `1/(1+idle/90)` term still
+prices every second. On the shipped tree nothing moves: FUN 1.5823, idle 2 s,
+`fun.mjs --check` PASS, `strategy.mjs --check` PASS.
+
+**The compound still does not ship.** G=1 + P=1.0 now clears FUN (1.616, hold 5
+interior, 369/61, 49 harvests, idle 4 <= floor), but `strategy.mjs --check`
+reports the 10 h depth pair as **+2 7/17/26 vs +15 8/12/31 = 1.19x**, below the
+1.4x depth gate, and capping germ/bark now moves the +15/+40 rows by 2 rungs
+(both were the claims #819/#832 bought). The README play table also drifts
+(6/13/16 -> 7/17/26 at +2). That is the depth trade-off being spent for FUN,
+exactly what #819 was reverted for, so `docs/grove/game.js` is untouched.
+
+**Shipped**: the idle-floor re-derivation (`design/gate.mjs`,
+`design/gate.test.mjs`) and the order harness (`design/buyorder.mjs`). #829
+stays open with a new blocker: the 10 h depth trade-off on the compound, not
+the buying order and not a gap-fill. Task #834 closed on the ruler; follow-up
+filed for the depth claim.

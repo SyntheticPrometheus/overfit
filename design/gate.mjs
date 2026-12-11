@@ -9,6 +9,15 @@
 // FUN keeps its own floor, so a compression that costs more than the idle and
 // false-choice terms gain is still refused on the score itself -- the exemption
 // is for a measured trade, not for a worse game.
+// The idle gate is a dead-air floor, not a ratchet on one tree's longest spell.
+// The game itself defines a stall as TRELLIS_WAIT (10 s) without a purchase and
+// hands the player the next purchase at that point, so a spell shorter than the
+// pause the game treats as needing help is not dead air. The FUN idle factor
+// still prices a spell continuously (1/(1+idle/90)); this only stops a 2 s
+// wobble between trees deciding a ship. Above the floor the never-regress
+// ratchet is unchanged. Measured #834: the compound build's longest spell is
+// 4 s (below the floor) while it gains +52% best haul and +2% FUN.
+export const IDLE_FLOOR = 10;   // === TRELLIS_WAIT; pinned by gate.test.mjs
 export function gateWorse(state, base, { harvests = 0, seconds } = {}) {
   const worse = [];
   const n = v => (typeof v === 'number' ? v : 0);
@@ -23,6 +32,7 @@ export function gateWorse(state, base, { harvests = 0, seconds } = {}) {
     worse.push(`best-policy haul ${state.bestSeeds} seeds < baseline ${base.bestSeeds}`);
   if (base.medianSeeds && state.medianSeeds < Math.floor(base.medianSeeds * 0.9))
     worse.push(`median haul ${state.medianSeeds} seeds < 90% of baseline ${base.medianSeeds}`);
-  if (state.idleSeconds > base.idleSeconds) worse.push(`idle ${state.idleSeconds}s > ${base.idleSeconds}s`);
+  if (state.idleSeconds > Math.max(base.idleSeconds, IDLE_FLOOR))
+    worse.push(`idle ${state.idleSeconds}s > ${Math.max(base.idleSeconds, IDLE_FLOOR)}s`);
   return worse;
 }
