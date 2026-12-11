@@ -1620,3 +1620,25 @@ has. Either give the control less to do at more minutes (a 3-decision fork
 instead of 1), or count decisions-per-minute in the transcript instead of asking
 raters to feel them.
 
+
+## 2026-12-11 — seed-ladder growth 2.4 -> 2.0: measured, reverted (the ladder is load-bearing)
+
+**Worst term**: not FUN (1.533, false_choice 0%, idle 2s — all at their floor) but
+reachability: `sim.mjs` still ends a 10-minute run at `germ×3 bark×1`, `tap×0 store×0
+deep×0 …`, so 7 of 9 shop rows are content nobody buys. `strategy.mjs` reads 6/12/15
+rungs at 10m/1h/10h — the deep half is unreachable even at 10 hours.
+
+**Hypothesis**: the 2.4x cost growth is what closes the ladder. Slowing it to 2.0 must
+raise reachable rungs without costing the shop's value.
+
+**Measured on that tree** (`SEED_UPGRADES[].growth` 2.4 -> 2.0, nothing else):
+- strategy.mjs: 7/13/17 rungs (from 6/12/15); +15 depth 23 -> 27 at 10h. Reachability moved.
+- fun.mjs --check: **FUN 1.2618 < 1.5329, decision_value 2.8958 vs 3.8125, best haul 187
+  vs 231 seeds, idle 7s vs 2s** — all four claims FAIL.
+
+**Read**: the steep ladder is what makes the shop a decision. Cheap rungs early let every
+policy buy the same things, so the best haul falls and the choice flattens. Reachability
+and decision value are the same knob pulled opposite ways, so "make the deep half
+reachable" by price alone is falsified. **Reverted; tree is the 2026-12-10 build, FUN
+1.5329 unchanged.** The next slice must add a *reason to want* a deep rung (an effect the
+shallow ones cannot substitute), not lower its price.
