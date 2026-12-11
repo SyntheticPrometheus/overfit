@@ -1739,3 +1739,48 @@ flatten choice), which is two measured calls, not one — so today ships nothing
 **Reverted; tree is the 2026-12-10 build, FUN 1.5329, idle 2 s, PASS.** The
 next slice is the Sapwood -> Heartwood gap measured against a pacing-only tree
 (p=0.5), where spam is already at the gate and only idle fails.
+
+## 2026-12-11 (pass 5) — #819: Dry Season is the non-substitutable effect, and it flattens the depth trade-off
+
+**Target**: #819's framing ("a deep seed rung with an effect the shallow ones
+cannot substitute"), plus #830's missing measurement — the per-line distribution.
+
+**Measured first** (`/tmp/seedrows.mjs`, the fun.mjs play loop instrumented to
+count seed rows bought, 1200 s, 16 policies, shipped tree): every policy buys
+**germ / bark / rot / tap only**. The best one (hold 4, 231 seeds) spends all of
+it on germ×4 bark×3 rot×2 tap×1; store 55, deep 90, dry 140, eld 220, myc 320,
+world 450 are never bought by any policy of the family. So "7 of 9 rows are dead"
+is a *buy-order* fact first: the cheapest-first buyer drains seeds every tick and
+never saves for a deep row.
+
+**Falsified: price on a substitutable row is not the lever.** `store` 55 -> 40
+(a rate row, made reachable) reads byte-identical to baseline: 231 / 48,
+FUN 1.533. A rate rung at a reachable price changes nothing.
+
+**Dry Season (`keep`) is the row with a non-substitutable effect** — a Harvest
+keeps a share of the tree, so the rebuild starts deep, which no rate row can do.
+It is dead only because it costs 140. At 40 the hold-4 policy buys it:
+- keep alone: best **279** seeds, median 48, **68 Harvests — SPAM (gate 60)**, FUN 1.722.
+- with a pacing counterpart in the same row (`prestigeAt` floor × (1 + 0.5 rung),
+  `seedPace`): best **243**, dv **406%**, **59 Harvests**, idle 2 s,
+  FUN **1.5823 vs 1.5329**, best haul 231 -> 243. `fun.mjs --check`: all claims PASS.
+- pace sweep 0.3 / 0.4 / 0.5 / 0.6 / 1.0 and cost 26/30/34/40 all sit at 58-63
+  Harvests and 235-259 seeds: the spam gate and the haul trade against each other
+  along this one knob, exactly as pass 4 found for the haul multiplier.
+- the keep *step* is invisible (0.1 / 0.15 / 0.2 give identical rows): for counts
+  of 1 the retained share is always "keep one of each", so only the first rung
+  and the fraction on stacked repeatables matter.
+
+**Why it is not shipped**: `strategy.mjs --check` FAILS its own depth claim. At
+10 h the +2 path climbs 15 -> **16** rungs and +15 falls 23 -> **22**, so
+"frequency is priced" reads **1.38x against the 1.4x gate**. Keep helps the
+frequent harvester by construction (it shortens every rebuild, and rebuild count
+scales with Harvest count), and pace cannot buy the claim back: at pace 1.0 the
++2 row is still 16. Raising the gate to 1.35 would be moving the ruler to pass a
+change, so the change is reverted and the tree stays the 2026-12-10 build
+(FUN 1.5329, both checks PASS, README table unchanged).
+
+**Next slice**: `keep` has to be priced as a *deep* choice — paid for by the
+haul that earned it (a fraction that rises with the Harvest's own haul, so the
+patient player keeps more) — and the first measurement is the +2 / +15 10 h pair,
+not FUN: the trade-off is the claim this row is spending.
