@@ -1861,3 +1861,41 @@ a share of the tree, paid by its haul", floor removed. `node strategy.mjs
 --check` 12/12 PASS (+2 6/13/16, +15 3/7/24, README table updated),
 `design/fun.mjs --check` PASS (FUN 1.5329 -> 1.5823), `sim.mjs --check`,
 `playtest.mjs --check`, shop/gate/layout tests PASS.
+
+## 2026-12-11 (pass 8) — #833: #829's gain placement cannot ship on the post-#832 tree; the deep "wall" is the buyer's saving order, not a missing node
+
+**Target**: #833's plan — ship the #829 gain placement, pacing P=0.5 as its
+counterpart, then fill the deep rebuild's saving wall (pass 6: t=86-90 s, Bough)
+with a fill that adds no rate. Re-ran the quoted numbers on today's tree first
+(DAILY step 2): #832 landed after the filing and moved every one of them.
+
+**Measured** (`design/fun.mjs`, 1200 s, 16 holds; shipped baseline 1.5823,
+hold 4, 243/48, 59 Harvests, idle 2):
+- **G=1 alone** (the #829 fix: `seedGain *= seedGainMul` before the cap):
+  FUN 1.802, hold 6, 782/92, **86 Harvests — SPAM**, idle 4. The rows are
+  alive; the instrument refuses the build.
+- G=1, P=0.5: FUN 1.605, hold 6, 518/77, **64 Harvests SPAM**, idle 4. Pass 6
+  read 60 Harvests before #832; the keep change moved it to 64.
+- G=1, P=0.6: 1.315, 60 Harvests, idle 4 (FUN < 1.5823); P=0.7: 1.305, 57,
+  idle 3; P=0.8: 1.489, 54, idle 4.
+- **G=1, P=1.0: 1.616, hold 5 INTERIOR, 369/61, 49 Harvests, false_choice 6%,
+  idle 4** — every term beats the baseline except idle (4 > 2).
+
+**No-rate fills on the P=1.0 build** (`GAP` nodes at the measured wall, 3e10 or
+6e10, hooked in `design/gapfill.mjs`; none shipped): gain +10% seeds 1.187,
+idle 4; gain +15% 1.168, idle 5; Bough/Skyroot −25% 1.175, idle 7; −25% at
+3e10 1.290 hold 2 EDGE; neutral offline unlock 1.286, idle 5; "keep 5% more"
+1.286, idle 5; Rain ×2 1.105, **67 Harvests SPAM**; tap base 2 1.333, 71 SPAM.
+On P=0.5 the same fills read 1.491-1.526 at idle 3 and 61-64 Harvests; Bough
+4e11 -> 2e11 got idle 2 but 63 Harvests and false_choice 19%.
+
+**Read**: every fill is bought by the greedy "most expensive affordable" order
+and becomes another drain before the save; adding a node raises idle and ties
+the policy family (false_choice 6% -> 13-25%). The t=86 s 4 s spell is 6.7e10
+sap at 1.2e11 sap/s against Bough 4e11 — one more Bough rung of saving, not an
+unbuyable gap. So the wall is the buyer's order, and no additive node removes
+it. Shipped nothing: the gain placement alone is spam, and the only build that
+clears FUN, spam and interior (P=1.0) is refused by the idle floor. #829 stays
+open; next slice is the buying order or the idle floor, not another fill.
+Harness: `design/wall.mjs` replays one hold and prints each idle spell with the
+sap/rate/next price that caused it.
