@@ -6,8 +6,9 @@
 // that the code ignores fails here instead of in a balance sweep.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, SEED_UPGRADES, buySeedUpgrade,
-         seedRateMul, seedGainMul, seedDiscount, seedKeep, seedClick } from '../docs/grove/game.js';
+import { newGame, SEED_UPGRADES, buySeedUpgrade, prestigeAt, harvest, seedGain,
+         seedRateMul, seedGainMul, seedDiscount, seedKeep, seedKeepFor,
+         seedClick } from '../docs/grove/game.js';
 
 const fx = id => SEED_UPGRADES.find(u => u.id === id).fx;
 const withRungs = (...ids) => {
@@ -33,6 +34,28 @@ test('discount, keep and click read their rows', () => {
   assert.equal(seedDiscount(withRungs('bark')), 1 - fx('bark').discount);
   assert.equal(seedKeep(withRungs('dry')), 0.15 + fx('dry').keep);
   assert.equal(seedClick(withRungs('tap')), 1 + fx('tap').click);
+});
+
+test('the kept share is paid for by the Harvest haul (task #832)', () => {
+  assert.equal(seedKeepFor(withRungs('dry'), 75), seedKeep(withRungs('dry')));
+  assert.equal(seedKeepFor(withRungs('dry'), 300), 0.75);
+  const s = withRungs('dry');
+  s.unlocks = { harvest: true };
+  s.harvests = 1;                      // past the first-harvest seed floor
+  s.counts = { seed: 1, moss: 9, tap: 2 };
+  s.totalSap = prestigeAt(s);          // a +2 haul
+  assert.equal(seedGain(s), 2);
+  assert.equal(harvest(s), 2);
+  assert.deepEqual(s.counts, { seed: 1 }, 'a +2 haul keeps no bought count');
+
+  const d = withRungs('dry');
+  d.unlocks = { harvest: true };
+  d.harvests = 1;
+  d.counts = { seed: 1, moss: 9, tap: 2 };
+  d.totalSap = 1e12;                   // a capped +40 haul
+  assert.equal(seedGain(d), 40);
+  assert.equal(harvest(d), 40);
+  assert.deepEqual(d.counts, { seed: 1, moss: 1 }, 'a deep haul keeps a share of the big count');
 });
 
 test('every fx key in the shop table is one the code reads', () => {

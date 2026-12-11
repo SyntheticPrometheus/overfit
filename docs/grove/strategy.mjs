@@ -6,10 +6,10 @@
 //
 // Re-derived 2026-12-02 (task #641) after the exponential half of the rung was
 // uncapped. It grows 2.5x per Harvest, so at the 10 h tail it overtakes the
-// income floor: harvesting at +2 is stopped at 15 rungs while +15 reaches 23
-// and +40 reaches 18. Depth is an interior choice at the tail; immediacy still
-// wins in the first hour, where the floor binds and the 10 min / 1 h rows are
-// unchanged from the 11-30 build.
+// income floor: harvesting at +2 is stopped at 16 rungs while +15 reaches 24
+// and +40 reaches 19. Depth is an interior choice at the tail; immediacy still
+// wins in the first hour, where the floor binds (task #832's haul-priced Dry
+// Season lifts the 1 h +2 row by one rung, 12 -> 13).
 import { readFileSync } from 'node:fs';
 import { newGame, NODES, costOf, available, tick, buy, canHarvest, harvest,
          seedGain, buySeedUpgrade, tap, SEED_UPGRADES, rung,

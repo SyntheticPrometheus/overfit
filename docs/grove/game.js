@@ -125,7 +125,7 @@ export const SEED_UPGRADES = [
   { id: 'tap',   name: 'Rainmaker',    cost: 30,  growth: 2.4, desc: 'Rain taps ×3 stronger per rung', fx: { click: 3 } },
   { id: 'store', name: 'Seed Bank',    cost: 55,  growth: 2.4, desc: '×2 sap/s per rung', fx: { mul: 2 } },
   { id: 'deep',  name: 'Deep Memory',  cost: 90,  growth: 2.4, max: 1, desc: 'Offline growth at full rate', fx: { offline: 1 } },
-  { id: 'dry',   name: 'Dry Season',   cost: 140, growth: 2.4, desc: 'Harvest keeps +10% of the tree per rung', fx: { keep: 0.1 } },
+  { id: 'dry',   name: 'Dry Season',   cost: 40, growth: 2.4, desc: 'Harvest keeps a share of the tree, paid by its haul', fx: { keep: 0.1 } },
   { id: 'eld',   name: 'Elder Grove',  cost: 220, growth: 2.4, desc: '×4 sap/s per rung', fx: { mul: 4 } },
   { id: 'myc',   name: 'Mycorrhiza',   cost: 320, growth: 2.4, desc: 'Harvests give +1× seeds per rung', fx: { seeds: 1 } },
   { id: 'world', name: 'World Tree',   cost: 450, growth: 2.4, desc: '×9 sap/s per rung', fx: { mul: 9 } },
@@ -160,6 +160,11 @@ export function seedGainMul(s) {
 }
 export function seedDiscount(s) { return Math.max(0.5, 1 - seedFx('bark', 'discount', 0.15) * rung(s, 'bark')); }
 export function seedKeep(s) { return Math.min(0.75, 0.15 + seedFx('dry', 'keep', 0.1) * rung(s, 'dry')); }
+// A Harvest's kept share is paid for by the haul that earned it: the Dry rung's
+// base share is scaled by this Harvest's seed gain against a 75-seed reference,
+// so a +2 harvester keeps almost nothing and a deep haul keeps a real share.
+// Capped at 75% so the ladder can never hand back the whole tree for free.
+export function seedKeepFor(s, haul) { return Math.min(0.75, seedKeep(s) * haul / 75); }
 export function seedClick(s) { return 1 + seedFx('tap', 'click', 3) * rung(s, 'tap'); }
 
 const BY_ID = new Map(NODES.map(n => [n.id, n]));
@@ -258,10 +263,13 @@ export function harvest(s) {
   const fresh = newGame();
   Object.assign(s, fresh, kept);
   if (rung(s, 'dry')) {
-    // Dry Season keeps a share of each count, rounded down (at least 1 owned).
-    const frac = seedKeep(s);
+    // Dry Season keeps a share of each count, rounded down. There is no "one of
+    // each" floor: that floor was the whole effect (a fixed fraction on counts
+    // of 1 always keeps the same tree), so scaling the share with the haul
+    // moved nothing until a small haul could keep nothing (measured #832).
+    const frac = seedKeepFor(s, g);
     for (const [id, k] of Object.entries(keptNodes)) {
-      const keep = k > 1 ? Math.max(1, Math.floor(k * frac)) : 1;
+      const keep = Math.floor(k * frac);
       if (keep > 0) s.counts[id] = keep;
     }
     for (const n of NODES) if (n.fx.unlock && s.counts[n.id]) s.unlocks[n.fx.unlock] = true;

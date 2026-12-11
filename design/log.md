@@ -1829,3 +1829,35 @@ lever is also unshippable alone (0.965). #829 (rot/myc dead, p1) is the change
 that must ship before any pacing, and the next fill target is the measured wall
 (6.7e10 -> 5.8e12), which needs a fill that adds no rate: every rate fill
 measured, shallow or deep, moves the best hold to the edge.
+
+## 2026-12-11 (pass 7) — #832: Dry Season's kept share is paid by the haul, and that passes the depth gate
+
+**Target**: pass 5's next slice — price `keep` as a deep choice (the kept
+fraction rises with the Harvest's own haul), measure the 10 h +2/+15 pair
+before FUN. Pass 5's build was keep at 40 *plus* the pacing counterpart:
+**16 / 22 = 1.375x** against the 1.4x gate; the harness reproduces it exactly.
+
+**Measured first, on a copy** (`design/drykeep.mjs`, shipped tree untouched):
+- With the "keep one of each" floor intact, scaling the fraction by the haul is
+  **invisible**: D = 15/25/40/60/100 all read 16 / 25 = 1.563x. The floor, not
+  the fraction, is the whole effect — a count of 1 is kept for free whatever the
+  fraction is. So a haul-priced keep cannot be built on top of it.
+- Dropping the floor (keep = floor(count * frac), frac = seedKeep * haul/D):
+  +2 16 / +15 24 = **1.500x**, FUN **1.5823**, hold 4 interior, **59 Harvests**
+  (gate 60), best 243 / median 48, idle 2 s. Baseline 1.5329 (56 Harvests).
+- D sweep, no floor: 25 -> 1.629 / 62 Harvests SPAM; 40 -> 1.614 / 61 SPAM;
+  50/60/65/70 -> 1.598 / 60 (at the gate); **75 -> 1.582 / 59**; 80/120 ->
+  1.566 / 58. D = 75 ships one Harvest of headroom.
+- Deep keep does **not** rescue the pacing counterpart: with pace 0.3 the pair
+  is 16 / 22 (1.375x, FAIL) and pace 0.5 is 16 / 21 (1.313x, FAIL). Pacing was
+  there only to hold Harvests under 60; the haul-priced keep holds them at 59
+  without it, so the pacing knob stays out.
+- `seedKeepFor(s, haul) = min(0.75, seedKeep(s) * haul / 75)` keeps the row's
+  own step (seedFx) and passes shop.test's existing 0.15 + fx('dry').keep pin;
+  new tests pin the haul scaling and that a +2 haul keeps no bought count.
+
+**Shipped** (docs/grove): Dry Season cost 140 -> 40, description "Harvest keeps
+a share of the tree, paid by its haul", floor removed. `node strategy.mjs
+--check` 12/12 PASS (+2 6/13/16, +15 3/7/24, README table updated),
+`design/fun.mjs --check` PASS (FUN 1.5329 -> 1.5823), `sim.mjs --check`,
+`playtest.mjs --check`, shop/gate/layout tests PASS.
