@@ -1784,3 +1784,48 @@ change, so the change is reverted and the tree stays the 2026-12-10 build
 haul that earned it (a fraction that rises with the Harvest's own haul, so the
 patient player keeps more) — and the first measurement is the +2 / +15 10 h pair,
 not FUN: the trade-off is the claim this row is spending.
+
+## 2026-12-11 (pass 6) — #831: the pacing-only tree has no "only idle fails"; every gap-fill measured falls short
+
+**Target**: pass 4's next slice — p=0.5 on a *pacing-only* tree (rung exponent
+without the #829 gain placement), where spam is at the gate and only idle fails,
+then a Sapwood -> Heartwood fill that keeps the best hold interior and FUN >= 1.533.
+
+**Harness**: `design/gapfill.mjs` (new) copies `docs/grove/game.js` and
+`design/fun.mjs` to a temp dir, applies the knob and runs the same ruler; the
+shipped tree is untouched. `P` = `prestigeAt *= seedGainMul(s)^P`, `G=1` = the
+#829 gain placement, `GAP` = a node inserted before Crown. Reproduces the shipped
+tree exactly: hold 4, 231/48, 56 harvests, idle 2 s, FUN **1.533**.
+
+**Measured** (1200 s, 16 policies):
+- pacing-only, P=0.25: FUN 1.403, best 207/48, hold 4 interior, idle 4 s.
+- pacing-only, **P=0.5: FUN 0.965, best 158/48, hold 2 at the EDGE**, 50 harvests,
+  idle 7 s (t=552, waiting for ring). P=0.75: 0.947, hold 2 edge, 45 harvests.
+  Pacing alone is *worse* than the shipped tree: rot is bought every run, so
+  `seedGainMul` deepens the rung while the gain placement that would pay for it
+  is absent. There is no p at which "only idle fails".
+- compound (G=1, P=0.5) reproduces pass 4 byte for byte: hold **6**, 476/77,
+  **60 harvests (at the gate)**, idle 4 s, FUN **1.534**.
+
+**The 4 s is not the Sapwood -> Heartwood gap.** The longest stretch is
+t=86-90 s waiting for **Bough @ 5.809e12** with 6.68e10 sap at 1.196e11 sap/s
+(and t=113-118 for Skyroot @ 8.5e12). In the first run the bot buys Heartwood at
+t=18.25 s with 15.3 k sap — no wait; in rebuilds the lateral purchases overshoot
+it. Pass 4's 8498/12000 state is not reachable at the hold-6 best policy.
+
+**Gap-fills measured on the compound tree** (target: interior, FUN >= 1.533):
+- vein 6000 x1.15 rep max 6: **1.199**, hold 2 EDGE (pass 4's refusal reproduced)
+- Inner Bark x1.6 @ 6500: 1.157, hold 5 interior, idle 8 s — buying it lengthens the wait
+- Sap Flow +40 flat rep max 5: 0.948, hold 2 EDGE
+- Sap Channel (Heartwood -30%) @ 5200: 1.492, hold **6** BUT policies byte-identical
+  to baseline (476/60) except the median (77 -> 81): it removes no idle, only redistributes
+- Deep Grain (spir child, x1.15 rep): 1.149, hold 2 EDGE — deep rate flattens too
+- Bough max 10 -> 12: byte-identical (extra rungs sit above the wall)
+- Bough growth 1.5 -> 1.4: 1.305, hold 6 interior, 458/73, idle 5 s; Skyroot 1e13 -> 6e12: 1.295, hold 5 interior, idle 5 s
+
+**Read**: no Sapwood -> Heartwood fill passes, and the 4 s the compound fix must
+remove is the deep rebuild's *saving wall*, not the 3.75x node gap. The pacing
+lever is also unshippable alone (0.965). #829 (rot/myc dead, p1) is the change
+that must ship before any pacing, and the next fill target is the measured wall
+(6.7e10 -> 5.8e12), which needs a fill that adds no rate: every rate fill
+measured, shallow or deep, moves the best hold to the edge.
