@@ -1650,3 +1650,27 @@ The blind pack sent 2026-11-28 (`design/audience/human-1`, live=A) was chased on
 through 2026-12-11 02:20 EST. Closed as **unobtainable** rather than self-rated: the
 human falsifier in `RESULT-2026-11-25.md` stays unrun and no claim may cite a human
 verdict. The pack and key are kept as sent; a retry is a new arm with a new deadline.
+
+## 2026-12-11 (pass 2) — capping the cheap seed lines does not open the deep half
+
+**Target**: yesterday's read that 7 of 9 shop rows are never bought, and its next
+step ("give a deep rung a reason to want it, not a lower price"). Cheapest honest
+version of that: if the deep rows are unreachable because a cheapest-first buyer
+spends everything on Germinate (3, ×2.4) and Thin Bark (8, ×2.4), then capping
+those two lines at 4 rungs must push spend down the table.
+
+**Measured on that tree** (`SEED_UPGRADES` germ `max:4`, bark `max:4`, nothing else):
+- `strategy.mjs` 10 h rungs, by depth row: 15/18/**21**/**22**/20/18 (was 15/18/22/23/20/18);
+  harvests 225/231/246/162/66/28 (was 226/231/246/159/65/28).
+- `fun.mjs --check` **identical: FUN 1.5329, decision_value 3.8125, both hauls 231/48,
+  false_choice 0%, idle 2 s** — fun.mjs never buys a seed rung, so it cannot see this class.
+- `sim.mjs --check`: 10-min rung line is still `germ×3 bark×1 rot×0 …`, all pacing PASS
+  (the cap does not bind inside ten minutes, so no pacing risk was even tested).
+
+**Read**: capping costs a rung at the two middle depths and moves nothing else. The
+deep half is not gated by cheap-line stacking; it is gated by *price order*, and the
+buyer has no valuation model, so "reachability" as `strategy.mjs` reports it is a
+property of the cheapest-first policy, not yet a property of the game. **Reverted;
+tree is the 2026-12-10 build, FUN 1.5329.** Next slice must measure the per-line
+distribution first (`strategy.mjs` prints totals, not which rows were bought) before
+another price/effect change is attempted.
