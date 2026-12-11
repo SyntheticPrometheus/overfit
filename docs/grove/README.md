@@ -71,6 +71,13 @@ a stale table behind).
 | +25 | 3 | 6 | 20 |
 | +40 (the cap) | 4 | 6 | 18 |
 
+The same run also prints **which shop line owns each rung** (task #830). At 10 h
+the cheap lines hold about half of every row — Germinate + Thin Bark lead
+it — yet capping both at 4 rungs moves no 10 h row by more than one rung (the
+`capped` column), because the freed seeds buy the next line. So the rung count
+is not a lever: the tail's climb is spread across six to eight lines and no
+single line carries it.
+
 - **Harvest early, go deep at the tail.** In the first hour the rung is 17.5 s of
   your income, so a cheap Harvest costs you almost nothing and waiting is a
   tax: 12 rungs at +2 against 6 at +40 by 1 h. At the 10 h tail the ladder

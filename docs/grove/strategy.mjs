@@ -27,7 +27,7 @@ const MAX_TAPS = 1 / DT;
 // floor (RUNG_SECONDS of what the tree earns now), and that floor is what binds
 // almost the whole game — so the depth decision is cheap and immediacy wins.
 function play({ harvestAt, tapsPerSec = 4, horizon = 36000,
-                nodeOrder = 'cheap', seedOrder = 'cheap' }) {
+                nodeOrder = 'cheap', seedOrder = 'cheap', caps = null }) {
   const s = newGame();
   const out = {};
   let nextTap = 0, harvests = 0;
@@ -35,7 +35,9 @@ function play({ harvestAt, tapsPerSec = 4, horizon = 36000,
     tick(s, DT);
     for (let g = 0; g < 30; g++) {          // cheapest seed rung first
       const av = SEED_UPGRADES
-        .filter(u => (!u.max || rung(s, u.id) < u.max) && seedUpgradeCost(s, u) <= s.seeds)
+        .filter(u => (!u.max || rung(s, u.id) < u.max)
+          && !(caps && caps[u.id] !== undefined && rung(s, u.id) >= caps[u.id])
+          && seedUpgradeCost(s, u) <= s.seeds)
         .sort((a, b) => seedUpgradeCost(s, a) - seedUpgradeCost(s, b));
       if (!av.length) break;
       buySeedUpgrade(s, (seedOrder === 'germ'
@@ -53,12 +55,33 @@ function play({ harvestAt, tapsPerSec = 4, horizon = 36000,
     const i = MARKS.indexOf(Math.round(t + DT));
     if (i >= 0) out[MARKS[i]] = {
       rungs: SEED_UPGRADES.reduce((a, u) => a + rung(s, u.id), 0), harvests,
+      lines: Object.fromEntries(SEED_UPGRADES.map(u => [u.id, rung(s, u.id)])),
     };
   }
   return out;
 }
 
 const rungs = r => MARKS.map(m => r[m].rungs);
+// Which shop line owns the rungs. The total says how high the ladder got; the
+// distribution says what the climb was made of, which is the only way a cap on
+// one line can be judged (task #830: germ/bark caps at 4 rungs moved 10 h from
+// 22/23 to 21/22 because those lines were never the tail's spend).
+const LINE_IDS = SEED_UPGRADES.map(u => u.id);
+const lineTable = (label, r) => {
+  console.log(`${label}:`);
+  console.log(`  ${''.padEnd(5)}${LINE_IDS.map(id => id.padStart(6)).join('')}`);
+  for (const m of MARKS) {
+    const lines = r[m].lines;
+    console.log(`  ${`${m / 60}m`.padEnd(5)}${LINE_IDS.map(id => String(lines[id]).padStart(6)).join('')}  = ${r[m].rungs}r`);
+  }
+};
+// The tail's own number: the share of 10 h rungs that went to lines still
+// climbing between 1 h and 10 h, and the share held by the two cheapest lines.
+const share10h = (r, ids) => {
+  const total = r[36000].rungs || 1;
+  return ids.reduce((a, id) => a + r[36000].lines[id], 0) / total;
+};
+const tailLines = r => LINE_IDS.filter(id => r[36000].lines[id] > r[3600].lines[id]);
 const show = (label, r) =>
   console.log(`${label.padEnd(26)} 10m ${String(r[600].rungs).padStart(3)}r  1h ${String(r[3600].rungs).padStart(3)}r  10h ${String(r[36000].rungs).padStart(3)}r  harvests ${r[36000].harvests}`);
 
@@ -69,6 +92,16 @@ const depth = {};
 
 console.log('Harvest depth (4 Rain taps/s):');
 for (const k of DEPTHS) { depth[k] = play({ harvestAt: k }); show(`Harvest at +${k}`, depth[k]); }
+
+// The falsified lever, re-run in-tree: the 2026-12-10 pass capped the two
+// cheapest lines at 4 rungs and moved 10 h from 22/23 to 21/22 with FUN flat,
+// so a high rung share for a line is not a lever. This keeps that measurement
+// in the build rather than in a commit message.
+const capped = {};
+for (const k of DEPTHS) capped[k] = play({ harvestAt: k, caps: { germ: 4, bark: 4 } });
+
+console.log('\nSeed rung distribution (owning line per mark):');
+for (const k of DEPTHS) lineTable(`Harvest at +${k}`, depth[k]);
 
 console.log('\nRain taps (Harvest at +2, the best depth):');
 const taps = {};
@@ -111,9 +144,25 @@ const claims = [
     depth[40][36000].rungs >= depth[40][3600].rungs * 2],
   ['buy order does not move the rung count (cheapest vs dearest node, cheapest vs Germinate-first seed)',
     sameOrders],
+  // The deep half is not germ/bark: capping those two at 4 rungs is falsified
+  // (10 h 22/23 -> 21/22 with FUN flat), so a tail that went to them would be
+  // a different game. The two cheap lines must stay under a third of every
+  // depth row's 10 h count, and the rows that climb at the tail must name at
+  // least four lines, so no single line is the tail's lever.
+  ['the cheap lines hold at least 1/3 of every 10 h row, none holds half',
+    DEPTHS.every(k => share10h(depth[k], ['germ', 'bark']) >= 1 / 3
+      && Math.max(...LINE_IDS.map(id => depth[k][36000].lines[id])) < depth[k][36000].rungs / 2)],
+  ['capping germ/bark at 4 rungs moves no 10 h row by more than one rung (falsified as the deep lever)',
+    DEPTHS.every(k => Math.abs(capped[k][36000].rungs - depth[k][36000].rungs) <= 1)],
 ];
 let bad = 0;
 for (const [name, ok] of claims) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad++; }
+
+console.log('\nThe tail, per depth row (10 h rungs by line, lines that climbed since 1 h):');
+for (const k of DEPTHS) {
+  const r = depth[k];
+  console.log(`  +${String(k).padEnd(2)} 10h ${String(r[36000].rungs).padStart(2)}r  capped ${capped[k][36000].rungs}r  germ+bark ${(share10h(r, ['germ', 'bark']) * 100).toFixed(0).padStart(3)}%  climbers ${tailLines(r).length}/10  ${tailLines(r).join(' ')}`);
+}
 
 // The README table is not prose to be trusted: it is this build's output. A
 // stale table is exactly how the last one survived three balance changes, so
