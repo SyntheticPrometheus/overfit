@@ -1674,3 +1674,28 @@ property of the cheapest-first policy, not yet a property of the game. **Reverte
 tree is the 2026-12-10 build, FUN 1.5329.** Next slice must measure the per-line
 distribution first (`strategy.mjs` prints totals, not which rows were bought) before
 another price/effect change is attempted.
+
+## 2026-12-11 (pass 3) — Sweet Rot and Mycorrhiza are dead rows; the honest fix does not fit the gate
+
+**Target**: bug #829, confirmed by reading the code, not the symptom. `seedGainMul`
+exists, `shop.test.mjs` asserts it reads the rot/myc rows, and nothing calls it:
+`seedGain` is `2*sqrt(totalSap/need) * fruit`, so both rungs charge seeds and do
+nothing. A comment claimed this was deliberate ("the seed upgrades multiply
+*rate*, never the haul"), but the rows advertise "+1x seeds per rung".
+
+**Measured, three placements of the multiplier (`fun.mjs --check`, tree otherwise the 2026-12-10 build)**:
+- haul only (`g *= seedGainMul`): FUN **1.619** (baseline 1.533), best haul 629,
+  decision_value 583.7% -- but **77 harvests (SPAM, gate 60) and idle 4 s (gate 2 s)**.
+- haul + rung both scaled (`prestigeAt *= seedGainMul`): FUN **1.444**,
+  46 harvests (not spam), idle 4 s -- FUN falls below baseline and idle still fails.
+- haul + harvest requirement ascent (`canHarvest` needs `prestigeAt * mul`):
+  FUN **1.395**, 51 harvests, idle 3 s.
+
+**Read**: the rows are dead, and reviving them at the table's advertised step
+makes the haul-reaches-hold event fire twice as often in the same 20 minutes, so
+the best policy becomes Harvest spam and the bot runs out of things to buy sooner
+(idle). Every gate-respecting placement trades the effect down to below the
+baseline. **Reverted; tree is the 2026-12-10 build, FUN 1.5329, idle 2 s, PASS.**
+The fix needs a pacing counterpart (the rung or the hold ladder), not a bare
+multiplier; #829 stays open with these numbers, #830's per-line distribution is
+the measurement that has to precede it.
