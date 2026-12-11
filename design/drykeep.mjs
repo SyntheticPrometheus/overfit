@@ -12,7 +12,7 @@
 //   FULL=1   print the whole strategy.mjs run (all depth rows and claims)
 //   PAIR_ONLY=1  run only the depth rows in DEPTHS (default "2,15")
 //   FUN=1        also run the FUN ruler
-import { readFileSync, writeFileSync, mkdtempSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -69,3 +69,4 @@ if (process.env.FUN === '1') {
   const fun = execFileSync('node', ['fun.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, SECONDS: process.env.SECONDS || '1200' } });
   for (const line of fun.split('\n')) if (/^(best policy|median policy|FUN SCORE|claim:|idle:)/.test(line)) console.log(line);
 }
+rmSync(dir, { recursive: true, force: true });
