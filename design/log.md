@@ -1642,3 +1642,11 @@ and decision value are the same knob pulled opposite ways, so "make the deep hal
 reachable" by price alone is falsified. **Reverted; tree is the 2026-12-10 build, FUN
 1.5329 unchanged.** The next slice must add a *reason to want* a deep rung (an effect the
 shallow ones cannot substitute), not lower its price.
+
+## 2026-12-11 — the human arm is unobtainable; closed without a rating
+
+The blind pack sent 2026-11-28 (`design/audience/human-1`, live=A) was chased once on
+2026-12-07 and got no reply by its 2026-12-10 deadline; the text inbox has no answer
+through 2026-12-11 02:20 EST. Closed as **unobtainable** rather than self-rated: the
+human falsifier in `RESULT-2026-11-25.md` stays unrun and no claim may cite a human
+verdict. The pack and key are kept as sent; a retry is a new arm with a new deadline.
