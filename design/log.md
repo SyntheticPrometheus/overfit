@@ -1699,3 +1699,43 @@ baseline. **Reverted; tree is the 2026-12-10 build, FUN 1.5329, idle 2 s, PASS.*
 The fix needs a pacing counterpart (the rung or the hold ladder), not a bare
 multiplier; #829 stays open with these numbers, #830's per-line distribution is
 the measurement that has to precede it.
+
+## 2026-12-11 (pass 4) — #829: the pacing counterpart is NOT the rung; the idle gate is a tree gap
+
+**Target**: pass 3's read that the rot/myc multiplier "needs a pacing counterpart
+(the rung or the hold ladder)". Cheapest honest version: the same gain placement
+(`g *= seedGainMul(s)` before the 40 cap) with the rung scaled by a *fractional*
+exponent, `prestigeAt *= seedGainMul(s)^p`, so pass 3's p=0 (FUN 1.619, 77
+harvests) and p=1 (FUN 1.444, 46 harvests) are the ends of one sweep.
+
+**Measured** (`node design/fun.mjs`, 1200 s, tree otherwise the 2026-12-10 build;
+baseline 1.533 / best 231 / median 48 / 56 harvests / idle 2 s):
+- p=0.15: FUN **1.557**, best 584, median 92, **72 harvests (SPAM)**, idle 4 s
+- p=0.25: FUN 1.503, 548 / 92, idle 4 s
+- p=0.35: FUN 1.460, 521 / 92, idle 4 s
+- p=0.5:  FUN 1.534, 476 / 77, **60 harvests (at the gate)**, idle 4 s
+- p=0.75: FUN 1.254, 405 / 72, idle 3 s
+- Applying the multiplier *after* the 40 cap, or growing the cap with it
+  (`40 * seedGainMul`), gives byte-identical rows to the rows above: the cap is
+  not what limits this lever, so #829 is not a cap bug.
+
+**The 4 s idle is not harvest frequency.** Instrumented the play loop: in every
+revived variant the longest dead stretch starts at **t≈86 s** (hold 6, next
+Harvest t=92; state sap 8498 / total 43057, having bought Sapwood 3200 and saving
+for Heartwood 12000). It is the 3.75x **Sapwood -> Heartwood saving gap**, and it
+is present at p=0.15 *and* p=0.5, i.e. invariant to the rung. Harvest count does
+respond to p (72 -> 60 -> 46), so the two failing gates have two different causes,
+and pass 3's single-lever hypothesis is falsified: pacing the rung fixes spam and
+never touches idle.
+
+**Gap-fill tried and refused**: a repeatable `Vein` between them (cost 6000,
+growth 1.6, max 6, x1.15) gives FUN **1.199**, best hold 2 **at the edge**
+(323 / 76); with p=0.15, 1.313 and 62 harvests. A cheap strong node flattens the
+policy family exactly as the capped cheap seed lines did in pass 2 — the gap is
+real but a node in it is not the answer.
+
+**Read**: #829 needs a *compound* change (rung pacing + a gap-fill that does not
+flatten choice), which is two measured calls, not one — so today ships nothing.
+**Reverted; tree is the 2026-12-10 build, FUN 1.5329, idle 2 s, PASS.** The
+next slice is the Sapwood -> Heartwood gap measured against a pacing-only tree
+(p=0.5), where spam is already at the gate and only idle fails.
