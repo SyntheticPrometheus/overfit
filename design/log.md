@@ -2044,3 +2044,32 @@ exact equality was a proxy for "no order is a lever"). README table and prose
 updated to the measured table; rot/myc now read "+26% seeds per rung" because
 that is the shipped step. FUN baseline raised 1.5823 -> 1.7247 on the clean
 tree. #829 (dead rows) and #835 closed on the shipped build.
+
+## 2026-12-12 (pass 13) — the log term is saturated; the next slice is seeds-per-harvest, not idle
+
+**Target**: pick the worst term on today's tree after #835 shipped the re-priced
+tail (`fun 1.7247`, dv 5.0, false_choice 0%, idle 3.5 s).
+
+**Measured, no change shipped.** The three terms are not equally open:
+- `decision_value` 5.000 -> the log term is `log1p(5) = 1.7918`, and that is the
+  whole FUN ceiling on this tree.
+- `false_choice` 0%: nothing ties the best policy, so this term cannot improve.
+- `idle` 3.5 s -> `1/(1+3.5/90) = 0.9626`, i.e. FUN is at **96.3%** of its own
+  log ceiling, and the only term that can still move without touching the
+  economy is worth at most **+0.067** (idle 3.5 s -> 0).
+
+The 3.5 s is not dead air the player sits through: instrumenting `play(5)` tick
+by tick (`/tmp/idlewhere.mjs`) shows **2187** stretches of "nothing affordable"
+that a tap ends in a purchase, longest **3.75 s**, and the last one closes at
+t=1199.5 s. The counted max is the tail of a drained economy — shortening it
+means guaranteeing something to buy at the 20-min mark, which is not a design
+choice the player can feel. Shipping that would buy +0.067 FUN with a change
+nobody playing would notice.
+
+**The next slice is arithmetic, not vibes**: FUN 2.0 needs
+`log1p(dv) = 2.0` -> **dv 6.39** -> at today's median of 51 seeds a best of
+**377 seeds at the 60-harvest spam gate = 6.28 seeds/harvest against today's
+5.10 (+23%)**, with the best policy still INTERIOR and the median held (the
+2026-11-30 trap: a falling median raises dv without improving the game).
+Filed as the slice for pass 14; nothing in `docs/grove` changed, baseline
+stays 1.7247.
