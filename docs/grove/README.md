@@ -64,11 +64,11 @@ a stale table behind).
 
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
-| +2 seeds (as soon as it is possible) | 6 | 13 | 18 |
-| +5 | 6 | 15 | 19 |
-| +8 | 3 | 13 | 23 |
+| +2 seeds (as soon as it is possible) | 6 | 14 | 18 |
+| +5 | 7 | 16 | 19 |
+| +8 | 6 | 16 | 23 |
 | +15 | 3 | 9 | 28 |
-| +25 | 3 | 6 | 29 |
+| +25 | 3 | 6 | 30 |
 | +40 (the cap) | 4 | 6 | 25 |
 
 The same run also prints **which shop line owns each rung** (task #830). At 10 h
@@ -80,7 +80,7 @@ single line carries it.
 
 - **Harvest early, go deep at the tail.** In the first hour the rung is 20 s of
   your income, so a cheap Harvest costs you almost nothing and waiting is a
-  tax: 13 rungs at +2 against 6 at +40 by 1 h. At the 10 h tail the ladder
+  tax: 14 rungs at +2 against 6 at +40 by 1 h. At the 10 h tail the ladder
   catches up — it grows 2.5x per Harvest and is no longer capped — so the same
   shallow run is stopped at 18 rungs, +40 reaches 25, and +15 reaches 28.
   Harvest as soon as it pays until the ladder starts to bind, then hold for

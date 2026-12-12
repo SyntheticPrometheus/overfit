@@ -2073,3 +2073,34 @@ nobody playing would notice.
 2026-11-30 trap: a falling median raises dv without improving the game).
 Filed as the slice for pass 14; nothing in `docs/grove` changed, baseline
 stays 1.7247.
+
+## 2026-12-12 (pass 14) — #885: the rebuild bonus moves the best policy from hold 5 to hold 6 at the same 60 Harvests
+
+**Target**: pass 13's arithmetic — FUN 2.0 needs dv 6.39, i.e. 377 seeds at
+the median of 51 and 60 Harvests (6.28 seeds/harvest against 5.10). Both rulers
+were re-run first on the untouched tree: `fun.mjs --check` 1.7247, hold 5
+(306/60, INTERIOR), median 51; `sim.mjs --check` all seven pacing claims pass.
+
+**Why a uniform gain cannot do it** (measured, 12 shapes): with a threshold
+policy the haul is paid *at* the threshold, so seeds(best) = hold x N(hold), and
+N falls sharply with depth (N(5)=60, N(6)=30). Scaling the gain up (`k`, or a
+`sqrt+k*depth` term) fires hold 5 at a shallower depth and pushes it to 62-77
+Harvests -- SPAM -- while the median rises with it (dv 5.0 -> 2.4-2.8). A flat
+haul floor makes holds 2-6 tie (false_choice 25%). A flatter exponent
+(g = A*d^p) makes hold 2-4 fire at the rung (85 Harvests). Every one loses.
+
+**The change**: a rebuild bonus on the first stretch past the rung —
+`g = 2*sqrt(depth) + 0.85*(depth-1)*(1-(depth-1)/6)`, zero at the rung and at
+7x, added before the rot/myc step. A shallow push is worth taking; a deep one is
+unchanged, so the median policy does not move.
+
+**Measured**: FUN **1.8214** (was 1.7247), best **hold 6, 365 seeds, 60
+Harvests** (was 5/306/60), **median 51 held**, decision_value 5.0 -> 6.16,
+false_choice 0%, idle 7 s (baseline 4, under the 10 s floor), INTERIOR.
+`sim.mjs --check` 7/7, `strategy.mjs --check` 12/12 + README table (only the +2
+row moved 13 -> 14 at 1 h), `playtest.mjs --check`, gate/shop 9/9, layout pass.
+
+**377 was not reached and the gate is why**: 371 seeds lands at 61 Harvests, so
+the last 12 seeds sit past the spam gate. 365 at exactly 60 is the measured
+ceiling of this lever. The bonus is a plateau (0.8-0.95 x span 5-7 all read
+365/60), not a point.

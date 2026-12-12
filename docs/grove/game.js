@@ -38,6 +38,14 @@ export const LADDER_CAP = 1e300;
 // Harvest) the 10 h depth spread needs the longer rung: 20 s is the measured
 // point that holds FUN 1.725 at 60 Harvests and +15/+2 at 1.56x.
 export const RUNG_SECONDS = 20;
+// The haul pays a rebuild bonus over the first stretch past the rung, zero at the
+// rung and at 1 + HAUL_REBUILD_SPAN rungs. Without it a shallow push paid 5 seeds
+// and the best policy sat at hold 5 (306 seeds, exactly 60 harvests -- the spam
+// gate); with it a 6-seed push wins at the same 60 (365, FUN 1.7247 -> 1.8214,
+// median 51 held, #885). 0.85 and 6 are a plateau, not a point: 0.8-0.95 x 5-7
+// all read 365/60.
+export const HAUL_REBUILD_BONUS = 0.85;
+export const HAUL_REBUILD_SPAN = 6;
 // The rung also tracks the *permanent* multiplier: a seed rung raises the rate,
 // so a rung tied only to `rate(now)` lets every seed rung shorten later rounds
 // (the seed ladder compounds, the round does not). The exponent is fractional
@@ -250,7 +258,10 @@ export function seedGain(s) {
   // sub-linear, so pushing deeper is worth more but never runs away. The seed
   // upgrades multiply *rate* (linear in rung count), never the haul itself --
   // a multiplicative haul is the feedback loop that inflates the economy.
-  let g = 2 * Math.sqrt(s.totalSap / need);
+  const depth = s.totalSap / need;
+  const rebuild = HAUL_REBUILD_BONUS * Math.max(0, depth - 1)
+    * Math.max(0, 1 - (depth - 1) / HAUL_REBUILD_SPAN);
+  let g = 2 * Math.sqrt(depth) + rebuild;
   if (owned(s, 'fruit')) g *= 1.5;
   // Sweet Rot and Mycorrhiza were dead rows until #829: their advertised
   // "+1x seeds per rung" was never applied to the haul. A fractional step
