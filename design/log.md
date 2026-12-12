@@ -1984,3 +1984,31 @@ Nothing shipped: docs/grove still reads the 2026-12-11 baseline 1.5823 / 59 /
 and pick the point that holds FUN>=1.5823 with <=60 harvests; then ship the
 multiplier into `seedGain`, update the rot/myc descriptions to the shipped
 step, and raise the FUN baseline on the clean tree.
+
+## 2026-12-12 (pass 11) — #863: the q x rung box is empty; the passing point is q=.26 at a 20 s rung, outside it
+
+**Target**: pass 10's next slice — 2-D sweep `q` (the gain step in
+`g *= 1+q*(seedGainMul(s)-1)`) x `RUNG_SECONDS` over .15-.30 / 17.5-18.5 for a
+build with FUN >= 1.5823 and <= 60 Harvests, then ship and raise the baseline.
+
+**Harness**: `design/gainsweep.mjs` copies `docs/grove` + `design` to a temp
+tree, patches only `RUNG_SECONDS` (and optionally `LADDER`), and runs the daily
+rulers there, so the shipped tree is never touched. A 176-point grid (q step
+.01, rung step .1) was measured; each point is 16 holds x 1200 s.
+
+**The box is empty.** Every point at or below 60 Harvests caps at FUN **1.552**
+(best 306 / median 51, idle 4); FUN 1.5833 first appears at **62** Harvests
+(q=.26, rung 18.5, best 316/53). On these two axes FUN is the Harvest count:
+the grid's outcomes are plateaus, and each +1 Harvest buys ~+0.015 FUN. Adding
+`LADDER` 2.75/3/3.25 does not decouple them either — q=.26/LADDER 3/rung 17.5
+is 1.552 at exactly 60, q=.30/LADDER 3 is 1.613 at 64. So the premise "q~.22
+with a rung~17.8 passes" is falsified: the spam gate and the FUN ratchet are
+the same constraint here.
+
+**Outside the rung box, the point exists**: q=.26, `RUNG_SECONDS = 20` reads
+**FUN 1.725, hold 5, 306/51, 60 Harvests, idle 4** — a PASS on both conditions.
+It is not monotone in the rung (q=.26: rung 19 -> 1.583/62, rung 20 ->
+1.725/60, rung 21 -> 1.528/66/edge), so 20 is a measured point, not a trend,
+and it needs the full gate stack (`sim.mjs --check`, `strategy.mjs --check` +
+README table, `playtest.mjs --check`, shop/gate/layout) before it can ship.
+Nothing in `docs/grove` was changed this pass; the baseline stays 1.5823.
