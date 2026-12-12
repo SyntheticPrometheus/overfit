@@ -64,12 +64,12 @@ a stale table behind).
 
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
-| +2 seeds (as soon as it is possible) | 6 | 13 | 16 |
-| +5 | 6 | 13 | 19 |
-| +8 | 4 | 11 | 23 |
-| +15 | 3 | 7 | 24 |
-| +25 | 3 | 6 | 22 |
-| +40 (the cap) | 4 | 6 | 19 |
+| +2 seeds (as soon as it is possible) | 6 | 13 | 18 |
+| +5 | 6 | 15 | 19 |
+| +8 | 3 | 13 | 23 |
+| +15 | 3 | 9 | 28 |
+| +25 | 3 | 6 | 29 |
+| +40 (the cap) | 4 | 6 | 25 |
 
 The same run also prints **which shop line owns each rung** (task #830). At 10 h
 the cheap lines hold about half of every row — Germinate + Thin Bark lead
@@ -78,25 +78,25 @@ it — yet capping both at 4 rungs moves no 10 h row by more than one rung (the
 is not a lever: the tail's climb is spread across six to eight lines and no
 single line carries it.
 
-- **Harvest early, go deep at the tail.** In the first hour the rung is 17.5 s of
+- **Harvest early, go deep at the tail.** In the first hour the rung is 20 s of
   your income, so a cheap Harvest costs you almost nothing and waiting is a
   tax: 13 rungs at +2 against 6 at +40 by 1 h. At the 10 h tail the ladder
   catches up — it grows 2.5x per Harvest and is no longer capped — so the same
-  shallow run is stopped at 16 rungs, +40 reaches 19, and +15 reaches 24.
+  shallow run is stopped at 18 rungs, +40 reaches 25, and +15 reaches 28.
   Harvest as soon as it pays until the ladder starts to bind, then hold for
   +15: depth is an interior choice, not a rule.
 - **Tap Rain whenever nothing is affordable.** Taps still compound the climb
   early: 0 taps reaches 3 rungs at 10 min, 4 taps/s reaches 6. At the 10 h tail
-  4 taps/s reaches 16 rungs against 12 for 0 taps, but once the ladder binds,
+  4 taps/s reaches 18 rungs against 12 for 0 taps, but once the ladder binds,
   waiting buys the rungs, not tapping. Moss fills the first minute on its own,
   so the opening no longer *needs* Rain — it just gets much further with it.
   The bot taps at most once per 0.25 s step, so 4/s is the instrument's ceiling,
   not the game's.
-- **Buy order is not a decision.** Cheapest node, dearest affordable node, and
-  Germinate-first seeds all land on the same 6 / 13 / 16 — so buy the cheapest
-  available node and spend seeds the moment you can (cheapest rung first) and
-  stop thinking about it.
-- **The ladder does not saturate.** +15 reaches 24 rungs at 10 h, more than
+- **Buy order is barely a decision.** Cheapest node, dearest affordable node,
+  and Germinate-first seeds land on the same 6 / 13 / 18, except dearest costs
+  one rung at 1 h (14 vs 13) — so buy the cheapest available node and spend
+  seeds the moment you can (cheapest rung first) and stop thinking about it.
+- **The ladder does not saturate.** +15 reaches 28 rungs at 10 h, more than
   three times its 7 at 1 h, and even the patient +40 row climbs 6 -> 19: the
   ladder and the income floor keep overtaking each other, so neither runs out
   of numbers (measured, `node strategy.mjs --check`).

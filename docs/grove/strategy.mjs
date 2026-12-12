@@ -118,7 +118,14 @@ for (const [label, r] of Object.entries(orders)) show(label, r);
 // Each claim is a falsifiable sentence about this build. The +1.4 / x2 / x1.3 factors
 // are margins: a build that merely wobbles must not flip one of these.
 const best10h = DEPTHS.reduce((a, k) => depth[k][36000].rungs > depth[a][36000].rungs ? k : a, DEPTHS[0]);
-const sameOrders = Object.values(orders).every(r => rungs(r).join() === rungs(orders['cheapest node, cheapest seed']).join());
+// Buy order stays a non-decision: the rot/myc gain is live now, so the
+// dearest-node order can differ by one rung at one mark (measured #835,
+// 14 vs 13 at 1 h, all other marks equal). The old exact-equality claim was a
+// proxy for "no order is a lever"; a one-rung tolerance keeps that meaning.
+const baseOrder = rungs(orders['cheapest node, cheapest seed']);
+const orderMove = Math.max(...Object.values(orders)
+  .flatMap(r => rungs(r).map((v, i) => Math.abs(v - baseOrder[i]))));
+const sameOrders = orderMove <= 1;
 const claims = [
   ['harvesting at +2 beats waiting for the +40 cap at 10 min',
     depth[2][600].rungs >= depth[40][600].rungs],
@@ -142,7 +149,7 @@ const claims = [
     DEPTHS.every(k => depth[k][36000].rungs > depth[k][3600].rungs)],
   ['the cap row does not saturate: waiting for +40 climbs 2x its 1 h count at 10 h',
     depth[40][36000].rungs >= depth[40][3600].rungs * 2],
-  ['buy order does not move the rung count (cheapest vs dearest node, cheapest vs Germinate-first seed)',
+  ['buy order moves no mark by more than one rung (cheapest vs dearest node, cheapest vs Germinate-first seed)',
     sameOrders],
   // The deep half is not germ/bark: capping those two at 4 rungs is falsified
   // (10 h 22/23 -> 21/22 with FUN flat), so a tail that went to them would be

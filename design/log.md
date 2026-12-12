@@ -2012,3 +2012,35 @@ It is not monotone in the rung (q=.26: rung 19 -> 1.583/62, rung 20 ->
 and it needs the full gate stack (`sim.mjs --check`, `strategy.mjs --check` +
 README table, `playtest.mjs --check`, shop/gate/layout) before it can ship.
 Nothing in `docs/grove` was changed this pass; the baseline stays 1.5823.
+
+## 2026-12-12 (pass 12) — #835: the full gain compound cannot keep the tail; the re-priced tail is a 26% step at a 20 s rung, and it ships
+
+**Target**: #835 — the P=1.0 compound (G: `seedGain *= seedGainMul`; P:
+`prestigeAt *= seedGainMul`) clears FUN 1.616 / 49 Harvests but spends the
+10 h depth claim: +2 26r vs +15 31r = **1.19x** (< 1.4), capping germ/bark
+moves the +15 row by 2, and the buy order moves too. Reproduced byte for byte
+on a temp copy (`/tmp/compmeasure.mjs`, then the shipped rulers).
+
+**The tail is the full multiplier's fault.** A flat haul multiplier saturates
+the 40-seed cap on every shallow Harvest, so +2 stops being shallow: the
+compound's +2 row harvests 252 times against +15's 271 (the baseline is
+224/157), and the depth choice collapses. Scaling the gain by haul depth
+(`g *= 1+(m-1)*(g-2)/38`) restores 1.38x but kills FUN (0.851); raising the
+rung to 20 s at full strength leaves FUN 1.188. Neither is shippable.
+
+**The re-priced tail** (`node design/gainsweep.mjs`, pass 11's point, now run
+through the whole gate stack): a **26%** step of the row's multiplier
+(`g *= 1 + 0.26*(seedGainMul-1)`) at **`RUNG_SECONDS = 20`**. Measured on the
+shipped rulers: FUN **1.7247** (hold 5 INTERIOR, 306/51 seeds), **60**
+Harvests, depth **+2 18r / +15 28r = 1.56x**, capped germ/bark 18/27 (-0/+1),
+buy order 6/13/18 with dearest one rung up at 1 h (14). Rows: 6/13/18,
+6/15/19, 3/13/23, 3/9/28, 3/6/29, 4/6/25. `sim.mjs --check`,
+`playtest.mjs --check`, `gate.test.mjs`, `shop.test.mjs` and
+`layout.test.mjs` all pass.
+
+**Claim re-priced, not dropped**: "buy order does not move the rung count"
+became "moves no mark by more than one rung" (it moves one mark by one rung;
+exact equality was a proxy for "no order is a lever"). README table and prose
+updated to the measured table; rot/myc now read "+26% seeds per rung" because
+that is the shipped step. FUN baseline raised 1.5823 -> 1.7247 on the clean
+tree. #829 (dead rows) and #835 closed on the shipped build.

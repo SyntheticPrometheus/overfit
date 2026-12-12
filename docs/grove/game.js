@@ -34,7 +34,10 @@ export const LADDER_CAP = 1e300;
 // later cycles a real push while the first rung is the fixed milestone below.
 // Measured 2026-12-03: 17 and 17.5 s both score FUN 1.4325 (dv 364.6%), 16 s
 // 1.257 and 18 s 1.3984 — the old 12/15/18/24/30 grid never sampled the peak.
-export const RUNG_SECONDS = 17.5;
+// 2026-12-12 (#835): with the rot/myc gain live (26% of the row's multiplier per
+// Harvest) the 10 h depth spread needs the longer rung: 20 s is the measured
+// point that holds FUN 1.725 at 60 Harvests and +15/+2 at 1.56x.
+export const RUNG_SECONDS = 20;
 // The rung also tracks the *permanent* multiplier: a seed rung raises the rate,
 // so a rung tied only to `rate(now)` lets every seed rung shorten later rounds
 // (the seed ladder compounds, the round does not). The exponent is fractional
@@ -121,13 +124,13 @@ export const NODES = [
 export const SEED_UPGRADES = [
   { id: 'germ',  name: 'Germinate',    cost: 3,   growth: 2.4, desc: 'Every run starts faster', fx: { start: 3 } },
   { id: 'bark',  name: 'Thin Bark',    cost: 8,   growth: 2.4, desc: 'Node costs −15% per rung', fx: { discount: 0.15 } },
-  { id: 'rot',   name: 'Sweet Rot',    cost: 16,  growth: 2.4, desc: 'Harvests give +1× seeds per rung', fx: { seeds: 1 } },
+  { id: 'rot',   name: 'Sweet Rot',    cost: 16,  growth: 2.4, desc: 'Harvests give +26% seeds per rung', fx: { seeds: 1 } },
   { id: 'tap',   name: 'Rainmaker',    cost: 30,  growth: 2.4, desc: 'Rain taps ×3 stronger per rung', fx: { click: 3 } },
   { id: 'store', name: 'Seed Bank',    cost: 55,  growth: 2.4, desc: '×2 sap/s per rung', fx: { mul: 2 } },
   { id: 'deep',  name: 'Deep Memory',  cost: 90,  growth: 2.4, max: 1, desc: 'Offline growth at full rate', fx: { offline: 1 } },
   { id: 'dry',   name: 'Dry Season',   cost: 40, growth: 2.4, desc: 'Harvest keeps a share of the tree, paid by its haul', fx: { keep: 0.1 } },
   { id: 'eld',   name: 'Elder Grove',  cost: 220, growth: 2.4, desc: '×4 sap/s per rung', fx: { mul: 4 } },
-  { id: 'myc',   name: 'Mycorrhiza',   cost: 320, growth: 2.4, desc: 'Harvests give +1× seeds per rung', fx: { seeds: 1 } },
+  { id: 'myc',   name: 'Mycorrhiza',   cost: 320, growth: 2.4, desc: 'Harvests give +26% seeds per rung', fx: { seeds: 1 } },
   { id: 'world', name: 'World Tree',   cost: 450, growth: 2.4, desc: '×9 sap/s per rung', fx: { mul: 9 } },
 ];
 
@@ -249,6 +252,11 @@ export function seedGain(s) {
   // a multiplicative haul is the feedback loop that inflates the economy.
   let g = 2 * Math.sqrt(s.totalSap / need);
   if (owned(s, 'fruit')) g *= 1.5;
+  // Sweet Rot and Mycorrhiza were dead rows until #829: their advertised
+  // "+1x seeds per rung" was never applied to the haul. A fractional step
+  // keeps the row alive without the frequency loop a full multiplier creates
+  // (full strength is 86 Harvests in 20 min, spam at 1.802 FUN).
+  g *= 1 + 0.26 * (seedGainMul(s) - 1);
   g = Math.min(40, Math.floor(g));
   if (s.harvests === 0) g = Math.max(g, FIRST_HARVEST_SEEDS);
   return g;
