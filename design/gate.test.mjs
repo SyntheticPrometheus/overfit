@@ -3,8 +3,8 @@
 // may fall while both absolute hauls rise, but never as cover for a haul falling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gateWorse, IDLE_FLOOR } from './gate.mjs';
-import { TRELLIS_WAIT } from '../docs/grove/game.js';
+import { gateWorse, IDLE_FLOOR, SPAM_ROUND_FLOOR, spamWorse, medianRound } from './gate.mjs';
+import { TRELLIS_WAIT, RUNG_SECONDS } from '../docs/grove/game.js';
 
 const base = { fun: 1.311, decisionValue: 3.4792, bestSeeds: 215, medianSeeds: 48, idleSeconds: 7 };
 const ok = (over = {}) => ({ ...base, ...over });
@@ -37,10 +37,42 @@ test('the 2026-11-30 trap (ratio up, median down) is caught by the median floor'
   assert.ok(gateWorse(trap, base).some(w => /median haul 40 seeds < 90% of baseline 48/.test(w)));
 });
 
-test('FUN, spam and idle keep their own floors', () => {
+test('FUN and idle keep their own floors', () => {
   assert.ok(gateWorse(ok({ fun: 1.2 }), base).some(w => /^fun 1.2 < baseline 1.311/.test(w)));
-  assert.ok(gateWorse(ok(), base, { harvests: 62, seconds: 1200 }).some(w => /Harvest spam/.test(w)));
   assert.ok(gateWorse(ok({ idleSeconds: 11 }), base).some(w => /idle 11s > 10s/.test(w)));
+});
+
+// The spam gate is the round, not a count in the window (2026-12-13). Fixtures
+// are the measured distributions, so a silent re-tune of the floor fails here.
+const shipped = Array.from({ length: 59 }, (_, i) => [17, 18, 19, 18.5, 17.5][i % 5]);      // median 18.0
+const drip62 = Array.from({ length: 61 }, (_, i) => [17.5, 17.75, 18][i % 3]);              // median 17.8
+const seedMult = Array.from({ length: 77 }, (_, i) => [13, 13.5, 14, 13.25][i % 4]);         // median 13.3
+const ring20 = Array.from({ length: 160 }, (_, i) => [5, 5.5, 4.5][i % 3]);                  // median 5.0
+const keypress = Array(1200).fill(1);                                                       // 1 s spam
+
+test('the round-length spam gate keeps the measured populations apart', () => {
+  assert.deepEqual(spamWorse(shipped), []);
+  assert.deepEqual(spamWorse(drip62), []);
+  assert.match(spamWorse(seedMult)[0], /median round 13\.3s < 15s/);
+  assert.match(spamWorse(ring20)[0], /median round 5\.0s < 15s/);
+  assert.match(spamWorse(keypress)[0], /median round 1\.0s < 15s/);
+  assert.equal(SPAM_ROUND_FLOOR, 0.75 * RUNG_SECONDS);
+  assert.deepEqual(gateWorse(ok(), base, { rounds: seedMult }).filter(w => /spam/.test(w)),
+    ['best policy is Harvest spam (median round 13.3s < 15s)']);
+});
+
+test('a count in the window is not a spam verdict: 148 rounds over 1 h pass', () => {
+  // The same tree reads 60 Harvests at 1200 s and 148 at 3600 s; only the
+  // window changed, so the gate must not change its mind (measured 2026-12-13).
+  const hour = Array.from({ length: 147 }, (_, i) => [17, 18, 19, 18.5][i % 4]);
+  assert.deepEqual(spamWorse(hour), []);
+  assert.equal(medianRound(hour), 18);
+});
+
+test('a bimodal run -- patient half plus keypress burst -- is refused by the share', () => {
+  const bimodal = [...Array(40).fill(22), ...Array(20).fill(1)];
+  assert.equal(medianRound(bimodal), 22);                 // the median alone would pass
+  assert.match(spamWorse(bimodal)[0], /33% of rounds under 7\.5s/);
 });
 
 test('#834: the idle floor is the game\'s own stall threshold, not a 2 s ratchet', () => {

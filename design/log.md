@@ -2196,3 +2196,48 @@ spam build. Recorded, not shipped.
 
 **Remainder filed**: the next dv lever must pay in a currency `rate(s)` cannot
 spend, or the 60 gate is re-derived from round length as a ruler pass first.
+
+## 2026-12-13 (ruler pass) — the spam gate measures the round, not a count in the window (#902)
+
+**Target**: the instrument, not the game. Pass 15 left the standing slice blocked
+by "60 Harvests", and #902 asked for the gate to be re-derived on round length
+before any lever is priced against it.
+
+**The defect, measured**: `> 60` is the window's number. On the untouched tree,
+`SECONDS=3600 node design/fun.mjs --check` read 148 Harvests and was called
+**SPAM** (`FAIL best policy is Harvest spam (148 harvests in 3600s > 60)`) — the
+same game played three times as long. A count cannot tell a longer window from a
+faster loop.
+
+**Re-derived** (`design/gate.mjs`): `spamWorse(rounds)` gates on the median gap
+between Harvests, `SPAM_ROUND_FLOOR = 0.75 x RUNG_SECONDS = 15 s`, with a burst
+guard (more than 25% of rounds under 7.5 s fails, so a patient half plus a
+keypress burst cannot hide behind the median). `fun.mjs` collects the gaps,
+prints median and mean, and records `medianRound` in the baseline; a baseline
+without that field is refused (a ruler change is never silently compared).
+`fun-baseline.json` re-recorded on the unchanged tree: fun 1.8214, medianRound 18.
+
+**Calibrated in a clean gap** (1200 s, measured today):
+
+| run | Harvests | median round | verdict |
+|---|---|---|---|
+| shipped (`hold 6`, 365 seeds) | 60 | 18.0 s | admitted |
+| seed-drip candidate (377 seeds) | 62 | 17.8 s | admitted |
+| seed multiplier at full strength | 78 | 13.3 s | SPAM |
+| Ring growth 2.2 -> 2.0 | 161 | 5.0 s | SPAM |
+| 1 s keypress run | 1200 | 1.0 s | SPAM |
+| the same shipped tree at SECONDS=3600 | 148 | 20.3 s | admitted (no spam FAIL) |
+
+**Verified**: `node --test design/gate.test.mjs` 10/10 (fixtures are the measured
+distributions above, so a silent re-tune fails); `fun.mjs --check` PASS
+(1.8214 -> 1.8214, INTERIOR, median round 18.0 s); `sim.mjs --check` 7/7. No game
+file touched, so `strategy.mjs` / `playtest.mjs` / layout are unaffected by
+construction.
+
+**What this does not do**: it does not ship the drip. The priced lever is
+`k * s.harvests` seeds/s (`k = 0.00035`), which reads 377 seeds at 62 Harvests,
+median round 17.8 s -- admissible under the new gate where it was not under the
+count -- dv 6.157 -> 6.392, FUN 1.8214 -> 1.851 (pass 15's numbers). It still
+needs a game change, the full battery and the tester/debator panel, because its
+feedback loop is the one that produced the 86-Harvest spam build; filed as the
+remainder with that gate named.

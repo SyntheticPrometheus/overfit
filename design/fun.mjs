@@ -10,7 +10,7 @@
 import { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap, rung,
          harvest, seedGain, canHarvest, seedUpgradeCost, SEED_UPGRADES,
          prestigeAt, rate } from '../docs/grove/game.js';
-import { gateWorse } from './gate.mjs';
+import { gateWorse, medianRound, spamWorse } from './gate.mjs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -23,6 +23,8 @@ const DT = 0.25;
 function play(hold) {
   const s = newGame();
   let seeds = 0, harvests = 0, idle = 0, maxIdle = 0, firstH = null, idleBuys = 0;
+  const rounds = [];   // gaps between Harvests: the loop's shape, not a count in the window
+  let lastH = null;
   let idleSample = 0, maxIdleSample = 0;   // the pre-2026-12-01 ruler, kept for comparison
   for (let t = 0; t < SECONDS; t += DT) {
     tick(s, DT);
@@ -50,10 +52,16 @@ function play(hold) {
     maxIdle = Math.max(maxIdle, idle);
     if (canHarvest(s) && seedGain(s) >= hold) {
       const g = harvest(s);
-      if (g) { seeds += g; harvests++; if (firstH === null) firstH = t; }
+      if (g) {
+        seeds += g; harvests++;
+        if (lastH !== null) rounds.push(t - lastH);
+        lastH = t;
+        if (firstH === null) firstH = t;
+      }
     }
   }
-  return { hold, seeds, harvests, rate: rate(s), maxIdle, maxIdleSample, rung: prestigeAt(s), firstH, idleBuys };
+  return { hold, seeds, harvests, rate: rate(s), maxIdle, maxIdleSample, rung: prestigeAt(s), firstH,
+           idleBuys, rounds };
 }
 
 const HOLDS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 26, 30, 34, 38, 40];
@@ -101,9 +109,15 @@ console.log(`\nFUN SCORE ${fun.toFixed(3)}   = log(1+decision_value) x (1-false_
 // Guard: a policy that Harvests dozens of times a minute is not making choices,
 // it is holding a key down. The instrument therefore refuses a run whose best
 // policy is spam -- that is what a stale, fixed ladder produces (2026-11-24).
-const spam = best.harvests > 60;
+// The ruler is the round, not a count in the window (2026-12-13): 60 Harvests
+// in 1200 s and 148 in 3600 s are the same game, and a count called the second
+// one spam. The rule and its calibration live in gate.mjs.
+const spam = spamWorse(best.rounds).length > 0;
+const meanRound = best.rounds.length ? best.rounds.reduce((a, b) => a + b, 0) / best.rounds.length : 0;
+console.log(`round: median ${medianRound(best.rounds).toFixed(1)}s, mean ${meanRound.toFixed(1)}s ` +
+  `over ${best.rounds.length} rounds (floor ${(0.75 * 20).toFixed(0)}s: 3/4 of the rung)`);
 console.log(`claim: FUN must beat the previous day's, the best policy must stay INTERIOR,` +
-  ` and it must not be Harvest spam (${best.harvests} harvests in ${SECONDS}s` +
+  ` and it must not be Harvest spam (median round ${medianRound(best.rounds).toFixed(1)}s` +
   `${spam ? ' -- SPAM' : ''}).`);
 // The ratchet. The first run records the baseline; every later run must not
 // make the game worse than the day before. The interior-rule flag is a *goal*
@@ -113,7 +127,8 @@ const state = { fun: +fun.toFixed(4), decisionValue: +decisionValue.toFixed(4),
                 falseChoice: +falseChoice.toFixed(3), interior,
                 idleSeconds: Math.round(best.maxIdle), idleFactor: +idleFactor.toFixed(3), bestHold: best.hold,
                 idleBuys: best.idleBuys,
-                bestSeeds: best.seeds, medianSeeds: median.seeds };
+                bestSeeds: best.seeds, medianSeeds: median.seeds,
+                medianRound: +medianRound(best.rounds).toFixed(2) };
 const basePath = new URL('./fun-baseline.json', import.meta.url);
 // A baseline is a promise about a tree that was pushed. A sweep that edits
 // docs/grove in place used to ratchet this file to a build nobody shipped
@@ -153,11 +168,18 @@ if (process.argv.includes('--check')) {
     console.log(`\nbaseline predates the 2026-12-01 idle ruler (no idleBuys field): re-record it`);
     process.exit(1);
   }
+  // Same rule for the 2026-12-13 spam ruler: a baseline recorded under the
+  // count gate was measured by a different instrument, so it is refused rather
+  // than silently compared (the reading itself is unchanged on this tree).
+  if (base && !('medianRound' in base)) {
+    console.log(`\nbaseline predates the 2026-12-13 round-length spam ruler (no medianRound field): re-record it`);
+    process.exit(1);
+  }
   // The rule (and why the ratio may fall while both hauls rise) lives in
   // gate.mjs, where design/gate.test.mjs pins it. The floors it keeps: FUN,
   // the best haul, the median haul (90%), idle, spam, and the ratio itself
   // whenever an absolute haul fell.
-  const worse = gateWorse(state, base, { harvests: best.harvests, seconds: SECONDS });
+  const worse = gateWorse(state, base, { rounds: best.rounds });
   for (const w of worse) console.log('FAIL  ' + w);
   if (worse.length) process.exit(1);
   console.log(`PASS  no worse than yesterday (fun ${base.fun} -> ${state.fun}; ` +

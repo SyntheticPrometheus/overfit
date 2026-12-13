@@ -1,5 +1,6 @@
 // The daily ratchet's decision, kept out of fun.mjs so the rule can be tested
 // without simulating a game (design/gate.test.mjs).
+import { RUNG_SECONDS } from '../docs/grove/game.js';
 //
 // `decision_value` is `best/median - 1`, a ratio. It falls when the median
 // rises toward the best even though both hauls rise, and a bare "the ratio may
@@ -18,10 +19,47 @@
 // ratchet is unchanged. Measured #834: the compound build's longest spell is
 // 4 s (below the floor) while it gains +52% best haul and +2% FUN.
 export const IDLE_FLOOR = 10;   // === TRELLIS_WAIT; pinned by gate.test.mjs
-export function gateWorse(state, base, { harvests = 0, seconds } = {}) {
-  const worse = [];
+
+// The spam gate measures the *round* -- the gap between Harvests -- not a count
+// in the window. A count is the window's number, not the game's: this tree
+// reads 60 Harvests over 1200 s and 148 over 3600 s (measured 2026-12-13), and
+// the old `> 60` rule called the second SPAM although it is the same game
+// played three times as long. Round length is intrinsic, so the window can
+// change without the gate changing its mind.
+//
+// The floor is three quarters of the rung the game demands: a round that closes
+// in less than that is not the push the ladder is built on. Measured 2026-12-13
+// (1200 s, `node design/fun.mjs`), the floor sits inside a clean gap between
+// the two populations: admitted builds read a median round of 18.0 s (shipped
+// 365/60) and 17.8 s (the 377/62 seed-drip candidate), while the shapes the old
+// gate refused read 13.5 s (seed multiplier at full strength, 78 Harvests) and
+// 5.0 s (Ring growth 2.2 -> 2.0, 161 Harvests); a 1 s keypress run reads 1 s.
+// A median cannot see a *bimodal* run -- a patient half plus a burst of
+// keypresses -- so more than a quarter of the rounds under half the floor is a
+// burst and fails too (the 1 s and Ring shapes are ~100% short, the admitted
+// builds 0-2%).
+export const SPAM_ROUND_FLOOR = 0.75 * RUNG_SECONDS;
+export const SPAM_BURST_SHARE = 0.25;
+export function medianRound(rounds) {
+  if (!rounds || !rounds.length) return 0;
+  const b = [...rounds].sort((x, y) => x - y), m = b.length;
+  return m % 2 ? b[(m - 1) / 2] : (b[m / 2 - 1] + b[m / 2]) / 2;
+}
+export function spamWorse(rounds) {
+  if (!rounds || rounds.length < 4) return [];   // too few rounds to shape a loop
+  const med = medianRound(rounds);
+  const short = rounds.filter(r => r < SPAM_ROUND_FLOOR / 2).length / rounds.length;
+  if (med < SPAM_ROUND_FLOOR)
+    return [`best policy is Harvest spam (median round ${med.toFixed(1)}s < ${SPAM_ROUND_FLOOR}s)`];
+  if (short > SPAM_BURST_SHARE)
+    return [`best policy is Harvest spam (${Math.round(short * 100)}% of rounds under ` +
+      `${SPAM_ROUND_FLOOR / 2}s: a patient half and a keypress burst)`];
+  return [];
+}
+
+export function gateWorse(state, base, { rounds = null } = {}) {
+  const worse = [...spamWorse(rounds)];
   const n = v => (typeof v === 'number' ? v : 0);
-  if (harvests > 60) worse.push(`best policy is Harvest spam (${harvests} harvests in ${seconds}s > 60)`);
   if (state.fun < base.fun - 1e-6) worse.push(`fun ${state.fun} < baseline ${base.fun}`);
   // The 2026-11-30 trap stays caught: that row *raised* the ratio by lowering
   // the median (48 -> 40 seeds), which is not an exemption at all.
