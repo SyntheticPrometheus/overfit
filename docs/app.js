@@ -51,7 +51,14 @@ async function boot() {
   $("next").addEventListener("click", nextRound);
   // On a phone the next button is below the fold; the result card itself is the tap target.
   $("banner").addEventListener("click", () => { if (!$("next").hidden) nextRound(); });
+  $("restart").addEventListener("click", askRestart);
+  $("ccancel").addEventListener("click", closeRestart);
+  $("cyes").addEventListener("click", doRestart);
+  $("confirm").addEventListener("click", (e) => { if (e.target === $("confirm")) closeRestart(); });
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeRestart(); return; }
+    // While the dialog is open, Enter/Space belong to the focused button.
+    if (!$("confirm").hidden) return;
     if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); nextRound(); }
   });
 
@@ -103,7 +110,8 @@ function onLr() {
 function nextRound() {
   const s = snap();
   if (s[1] === 0) return;
-  if (s[0] >= ROUNDS) { restart(); return; }
+  // The benchmark restart is the same erase as the footer control: ask first.
+  if (s[0] >= ROUNDS) { askRestart(); return; }
   W.g_next();
   $("banner").hidden = true;
   $("next").hidden = true;
@@ -112,12 +120,40 @@ function nextRound() {
   shownPhase = 0;
 }
 
+// Restart is the one control that keeps nothing — it erases the record, the
+// FLOPs and every upgrade — so it is the only one behind a confirmation. The
+// dialog is in-page: window.confirm is suppressed by some mobile browsers and
+// cannot be styled or focused from the keyboard.
+let restoreFocus = null;
+
+function askRestart() {
+  const o = $("confirm");
+  if (!o.hidden) return;
+  restoreFocus = document.activeElement;
+  o.hidden = false;
+  $("ccancel").focus();
+}
+
+function closeRestart() {
+  const o = $("confirm");
+  if (o.hidden) return;
+  o.hidden = true;
+  if (restoreFocus && restoreFocus.focus) restoreFocus.focus();
+  restoreFocus = null;
+}
+
+function doRestart() {
+  closeRestart();
+  restart();
+}
+
 function restart() {
   W.g_new();
   onLr();
   $("banner").hidden = true;
   $("next").hidden = true;
   acc = 0; shownPhase = 0;
+  draw(snap());
   $("msg").textContent = "a fresh model. the incumbent forgets you.";
 }
 

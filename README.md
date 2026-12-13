@@ -26,12 +26,22 @@ Play: https://syntheticprometheus.github.io/overfit/
 * The graph is the race: your loss and the Incumbent's, on a log scale, with its
   claim as the dashed line. Beat it before the budget runs out.
 
+**Restart** (bottom of the page) is the only control behind a confirmation: it
+erases the record, the FLOPs and every upgrade, so Cancel, Escape and the
+backdrop all keep the benchmark, and the dialog is in-page rather than
+`window.confirm` (which mobile browsers suppress and cannot be focused). The
+page ships the same phone treatment as GROVE — a portrait home-screen manifest,
+`dvh` sizing under a retracting URL bar, safe-area insets, 44 px targets and no
+double-tap zoom — and `node design/restart.test.mjs` drives it in headless
+Firefox at 390x844, 320x568 and 844x390.
+
 ## Layout
 
     src/engine.rs   the whole game: RNG, workload, net, backprop, Adam, rounds
     src/lib.rs      wasm exports — no bindgen, no dependencies
     src/sim.rs      native harness: calibrates FLOOR and plays the game as a bot
-    docs/           the site (index.html, app.js, style.css, overfit.wasm)
+    docs/           the site (index.html, app.js, style.css, overfit.wasm, and the
+                    phone page: manifest.json, icon.svg)
 
 ## Build
 

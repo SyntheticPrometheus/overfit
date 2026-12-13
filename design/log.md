@@ -2104,3 +2104,26 @@ row moved 13 -> 14 at 1 h), `playtest.mjs --check`, gate/shop 9/9, layout pass.
 the last 12 seeds sit past the spam gate. 365 at exactly 60 is the measured
 ceiling of this lever. The bonus is a plateau (0.8-0.95 x span 5-7 all read
 365/60), not a point.
+
+## 2026-12-12 (UI pass) — #662: restart behind a confirmation, phone parity with GROVE
+
+**Target**: the UI, not a FUN term. The engine is untouched, so
+`fun.mjs --check` stays 1.8214 and `sim policies --check` is unaffected by
+construction; the thing that was broken was that OVERFIT had no restart control
+at all except the silent one at the end of the 16 rounds, and no home-screen page.
+
+**Changed** (`docs/` only): a footer `restart` that opens an in-page dialog
+(`#confirm`, `role=dialog`, focus on *Keep playing*, Escape / backdrop / Cancel
+keep the benchmark, confirmation erases it and returns focus to the button);
+the end-of-benchmark "next" now calls the same `askRestart` instead of erasing
+silently. Plus GROVE's phone page: `manifest.json` (portrait, standalone,
+`icon.svg`), icon/apple-touch links, `100dvh` via `@supports`, top/right/left
+safe-area insets, `overscroll-behavior: none`, and a `pointer: coarse` block
+with 44 px dialog/footer targets.
+
+**Measured** by the new `design/restart.test.mjs`, driving the shipped page in
+headless Firefox 162 at 390x844, 320x568 and 844x390: **30/30 checks each** —
+manifest+icon 200 and portrait, dialog opens with focus on *Keep playing*, both
+buttons 44 px, card inside the viewport, each of Cancel / Escape / backdrop
+keeps a bought RAM level, confirmation leaves `run 1, flops>=12, upgrades 0,
+record 0:0, lr 0.02` and the `1 hidden layer · 8 wide` label.

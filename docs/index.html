@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>OVERFIT — a benchmark race</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -76,8 +79,21 @@
 
 <footer>
   <span id="msg">beat its claim before the step budget runs out. spend your FLOPs, and tune the slider.</span>
+  <button id="restart" title="Erase this benchmark and start over">restart</button>
   <button id="next" hidden>next run →</button>
 </footer>
+
+<div id="confirm" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ctitle">
+  <div class="card">
+    <h2 id="ctitle">Start over?</h2>
+    <p>This erases the whole benchmark: your record, the FLOPs you have earned and
+       every upgrade you bought, and trains a fresh model. There is no undo.</p>
+    <div class="row">
+      <button id="ccancel" autofocus>Keep playing</button>
+      <button id="cyes" class="danger">Erase and restart</button>
+    </div>
+  </div>
+</div>
 
 <div id="banner" hidden><div class="card"><h1 id="bh"></h1><p id="bp"></p></div></div>
 

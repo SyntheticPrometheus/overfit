@@ -1,0 +1,14 @@
+{
+  "name": "OVERFIT — a benchmark race",
+  "short_name": "OVERFIT",
+  "description": "Train a tiny net to beat the game's model: spend FLOPs on capacity and tune the learning rate.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d11",
+  "theme_color": "#0a0d11",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -19,7 +19,11 @@ html, body {
   color: var(--text);
   font: 13px/1.45 var(--mono);
   overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
 }
+/* dvh: the URL bar retracts on scroll and 100vh leaves the footer under it */
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
 
 header {
   display: flex; align-items: center; justify-content: space-between;
@@ -120,6 +124,27 @@ footer button {
   font: inherit; cursor: pointer; color: #08110c; background: var(--you);
   border: 0; border-radius: 7px; padding: 7px 14px; font-weight: 700;
 }
+/* restart is the only control behind a confirmation, so it stays quiet */
+footer #restart {
+  flex: none; color: var(--dim); background: none; border: 1px solid var(--line);
+  font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  padding: 0 10px; min-height: 30px;
+}
+footer #restart:hover, footer #restart:focus-visible { color: var(--house); border-color: var(--house); }
+
+/* restart confirmation: in-page, focusable, 44 px targets (never window.confirm) */
+#confirm { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  padding: 20px; background: #05080bcc; backdrop-filter: blur(2px); }
+#confirm[hidden] { display: none; }
+#confirm .card { width: 100%; max-width: 360px; background: #0f151d; border: 1px solid var(--line);
+  border-radius: 14px; padding: 20px; box-shadow: 0 14px 44px #000c; }
+#confirm h2 { font-size: 15px; letter-spacing: 1px; color: var(--gold); margin-bottom: 8px; }
+#confirm p { color: var(--dim); font-size: 12px; line-height: 1.5; margin-bottom: 16px; }
+#confirm .row { display: flex; flex-wrap: wrap; gap: 8px; }
+#confirm button { flex: 1 1 130px; min-height: 44px; font: inherit; font-size: 12px; cursor: pointer;
+  color: var(--you); background: #14202a; border: 1px solid var(--line); border-radius: 8px; }
+#confirm button.danger { color: var(--house); background: #221016; border-color: var(--house); }
+#confirm button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 #banner[hidden] { display: none; }
 
@@ -158,15 +183,16 @@ footer button {
     padding-bottom: env(safe-area-inset-bottom, 0px);
     -webkit-text-size-adjust: 100%;
   }
+  @supports not (height: 100dvh) { body { min-height: 100vh; } }
   header, footer, .race, .shop { grid-column: 1 / -1; }
-  header { padding: 10px 14px 8px; }
+  header { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px)); }
   .brand { font-size: 16px; letter-spacing: 4px; }
   .rec small, .mid .lbl { font-size: 9px; }
   main { display: contents; }
   .panel { margin: 10px 14px 0; padding: 10px 12px; min-height: auto; }
 
   .race { order: 1; }
-  .shop { order: 2; margin: 10px 14px 0; }
+  .shop { order: 2; margin: 10px calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px)); }
   .model { order: 3; grid-column: 1; }
   .workload { order: 4; grid-column: 2; }
   footer { order: 5; }
@@ -191,10 +217,12 @@ footer button {
   .hint { font-size: 11px; }
 
   footer {
-    position: static; margin-top: 12px; padding: 10px 14px 14px;
+    position: static; margin-top: 12px;
+    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
     flex-wrap: wrap; font-size: 12px;
   }
   footer button { min-height: 44px; padding: 10px 16px; }
+  footer #restart { min-height: 44px; padding: 0 14px; font-size: 11px; }
 
   #banner .card { width: calc(100vw - 28px); max-width: 440px; padding: 20px 18px; }
   #banner h1 { font-size: 17px; }
@@ -209,7 +237,13 @@ footer button {
 }
 
 /* touch: no 300ms tap delay, no sticky hover states, no accidental text select */
-button, input, canvas, #banner { touch-action: manipulation; }
+button, input, canvas, #banner, #confirm { touch-action: manipulation; }
+/* a hand is not a mouse: targets sized for a thumb, never hover-only */
+@media (pointer: coarse) {
+  button.buy { min-height: 52px; }
+  .lr input { height: 36px; }
+  footer button, #confirm button { min-height: 46px; }
+}
 button, .brand, .cap, .big { -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {
   button.buy:hover:not(:disabled) { border-color: var(--line); background: #121a24; }
