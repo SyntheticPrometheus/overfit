@@ -2127,3 +2127,35 @@ manifest+icon 200 and portrait, dialog opens with focus on *Keep playing*, both
 buttons 44 px, card inside the viewport, each of Cancel / Escape / backdrop
 keeps a bought RAM level, confirmation leaves `run 1, flops>=12, upgrades 0,
 record 0:0, lr 0.02` and the `1 hidden layer · 8 wide` label.
+
+## 2026-12-13 (no change shipped) — the 7 s idle is the Ring ladder, and the ladder is load-bearing
+
+**Target**: the FUN product has two movable factors. The log's standing slice
+(dv 6.16 -> 6.39, pass 13's arithmetic) is worth +2.5%; the idle factor reading
+`11/11.1` against `11/10.25` means zeroing today's 7.25 s stretch is worth +8%
+(1.8214 -> 1.968) with no economy change at all. So idle was priced first.
+
+**Where it is** (`/tmp` probe replaying hold 6): not the tail. The longest
+stretch is t=294.5-301.75 s, then 302.0-308.25 (6.25 s), 308.5-312.0, 312.25-315.5
+-- a run of consecutive waits while the only purchase on offer is the next Ring
+(3.0e62 -> 7.6e64, i.e. Ring rungs ~146-150, rate 1.1e61 -> 1.5e63).
+
+**Why it waits**: Ring is `cost 2e12, growth 2.2` for `mul 2`, so cost grows
+2.2x and rate 2x per rung -- each ring is affordable in 1.1x the previous time.
+The wait is geometric by construction, which is what bounds the session.
+
+**Tested**: `growth: 2.2 -> 2.0` (one number; cost and rate then grow together,
+so a ring is always affordable in the time the last one took). Measured on
+today's tree: FUN **0.677** (was 1.8214), best **hold 8 / 1115 seeds / 139
+harvests -- SPAM** (gate is 60), median 510, dv **118.6%** (was 615.7%), idle
+**14 s** (worse). The 1:1 ladder does not remove the wait, it removes the round:
+with nothing slowing the rebuild the policies harvest three times as often and
+decision_value collapses. `docs/grove/game.js` restored; `fun.mjs --check`
+1.8214 PASS, `sim.mjs --check` 7/7 (round medians 23.0 -> 21.0 s), gate/shop
+12/12, all on the unmodified tree.
+
+**Conclusion**: the idle term cannot be bought with the ring price, and it is
+not a gap a fixed-cost node can fill (any absolute price is either trivial or
+unreachable at rung 150 -- the reason Bough works at 4e11 and would not here).
+Remaining slice: seeds/harvest 6.08 -> 6.28 at the 60-harvest gate, i.e. the
+pass-13 target, still blocked by the same 12 seeds landing at 61 harvests.
