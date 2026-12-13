@@ -60,8 +60,10 @@ function play(hold) {
       }
     }
   }
-  return { hold, seeds, harvests, rate: rate(s), maxIdle, maxIdleSample, rung: prestigeAt(s), firstH,
-           idleBuys, rounds };
+  // The haul is what the policy *earned*, so the drip tally counts with it: a
+  // policy's seeds are its Harvests plus every whole seed the drip paid it.
+  return { hold, seeds: seeds + s.dripSeeds, harvests, rate: rate(s), maxIdle, maxIdleSample,
+           rung: prestigeAt(s), firstH, idleBuys, rounds };
 }
 
 const HOLDS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 26, 30, 34, 38, 40];

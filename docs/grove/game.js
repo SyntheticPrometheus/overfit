@@ -46,6 +46,22 @@ export const RUNG_SECONDS = 20;
 // all read 365/60.
 export const HAUL_REBUILD_BONUS = 0.85;
 export const HAUL_REBUILD_SPAN = 6;
+// Seeds also drip in at SEED_DRIP per second for every Harvest this session, so
+// the *frequent* harvester is paid in a currency `rate(s)` cannot spend: the
+// harvest threshold reads the haul, never the count, so no gain lever can pay
+// 6.28 seeds a haul (measured 2026-12-13, #900). k = 0.00035 is the measured
+// point -- k <= 0.00034 reads 365/60 (no change), k >= 0.00035 reads 378/62 at
+// a 17.8 s median round, dv 6.157 -> 6.392, FUN 1.8214 -> 1.851 (#903).
+export const SEED_DRIP = 0.00035;
+// The drip pays for a *session* harvest count, which only grows, so an unbounded
+// drip hands frequency the tail: at 10 h the +2 harvester reached 29 rungs
+// against +15's 33 and "frequency is priced" (>= 1.4x) failed (measured
+// 2026-12-13, #903). A budget keeps it an opening accelerant instead: the drip
+// stops after paying SEED_DRIP_BUDGET whole seeds, which is what k paid over the
+// 20-minute window (13) plus its rounding -- one Harvest's haul, not a second
+// economy. At 10 h the budget is spent early and the ladder prices frequency
+// again, while the 1200 s reading is unchanged.
+export const SEED_DRIP_BUDGET = 14;
 // The rung also tracks the *permanent* multiplier: a seed rung raises the rate,
 // so a rung tied only to `rate(now)` lets every seed rung shorten later rounds
 // (the seed ladder compounds, the round does not). The exponent is fractional
@@ -184,6 +200,8 @@ export const node = id => BY_ID.get(id);
 export function newGame() {
   return {
     sap: 0, totalSap: 0, seeds: 0, harvests: 0,
+    drip: 0,        // fraction of the next drip seed, carried across Harvests
+    dripSeeds: 0,   // whole seeds the drip has paid this session (a tally, never spent)
     counts: { seed: 1 },   // id -> bought count; the Seed is the tree you start with
     unlocks: {},           // mechanic name -> true
     seedUp: {},            // permanent upgrade id -> true
@@ -276,7 +294,8 @@ export function seedGain(s) {
 export function harvest(s) {
   const g = seedGain(s);
   if (!g) return 0;
-  const kept = { seeds: s.seeds + g, seedUp: s.seedUp, harvests: s.harvests + 1 };
+  const kept = { seeds: s.seeds + g, seedUp: s.seedUp, harvests: s.harvests + 1,
+                 drip: s.drip, dripSeeds: s.dripSeeds };
   const keptNodes = {};
   if (rung(s, 'dry')) for (const [id, k] of Object.entries(s.counts)) keptNodes[id] = k;
   const fresh = newGame();
@@ -335,6 +354,16 @@ export function tick(s, dt) {
     const step = Math.min(left, 1);
     const r = rate(s) * step;
     s.sap += r; s.totalSap += r; earned += r;
+    // The drip pays whole seeds as they accrue: seeds are counted, so the
+    // counter and the shop's prices stay integers and the fraction carries.
+    if (s.harvests > 0) {
+      const left = SEED_DRIP_BUDGET - s.dripSeeds - s.drip;
+      if (left > 0) {
+        s.drip += Math.min(SEED_DRIP * s.harvests * step, left);
+        const whole = Math.floor(s.drip);
+        if (whole > 0) { s.seeds += whole; s.dripSeeds += whole; s.drip -= whole; }
+      }
+    }
     s.t += step;
     left -= step;
     if (has(s, 'auto')) autoBuy(s);

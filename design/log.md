@@ -2241,3 +2241,42 @@ count -- dv 6.157 -> 6.392, FUN 1.8214 -> 1.851 (pass 15's numbers). It still
 needs a game change, the full battery and the tester/debator panel, because its
 feedback loop is the one that produced the 86-Harvest spam build; filed as the
 remainder with that gate named.
+
+## 2026-12-13 (pass 16) — the seed drip ships, bounded to a session budget (#903)
+
+**Target**: ship the priced lever from pass 15, now that #902's round-length gate
+admits 377/62: `SEED_DRIP * s.harvests` seeds/s at `k = 0.00035`, paid by
+income-producing seconds and therefore unreadable by the harvest threshold.
+
+**First measurement, unbounded** (`node design/fun.mjs`, 1200 s): best hold 6 at
+**391 seeds / 62 Harvests**, median round 17.8 s, dv 615.7% -> 651.9%, FUN
+**1.8214 -> 1.8671**, INTERIOR, no spam. The haul is 378 + a drip tally of 13, so
+the pass-15 estimate (377) was 14 seeds low: drip seeds buy seed rungs, and the
+rungs shorten the rounds that the drip then pays on.
+
+**Then the tail, and it fails**: `strategy.mjs --check` on the unbounded build
+fails two 10 h claims that pass on `add232c` -- *"frequency is priced: +15 beats
++2 by 1.4x"* (+2 reaches 29 rungs against +15's 33) and *"capping germ/bark at 4
+rungs moves no 10 h row by more than one rung"*. The cause is structural, not a
+tuning gap: the drip pays a per-second rate times a harvest count that only
+grows, so over 10 h frequency is handed the tail the ladder exists to price.
+
+**The bound**: `SEED_DRIP_BUDGET = 14` whole seeds per session, which is what
+`k` pays over the 20-minute window (13, plus rounding) -- one Harvest's haul, not
+a second economy. Paid through the same fractional accumulator, clamped so the
+tally can never exceed the budget. At 10 h the budget is spent early, so the tail
+is the shipped game again; at 1200 s nothing changes.
+
+**Battery, all on the bounded build**: `fun.mjs --check` PASS, FUN 1.8214 ->
+**1.8671** (391 seeds, 62 Harvests, median round 17.8 s, INTERIOR, 0% false
+choice); `sim.mjs --check` 7/7; `strategy.mjs --check` **13/13** (both 10 h claims
+back green); `playtest.mjs --check` PASS; `node --test gate/shop/restart/layout`
+**17/17**. README's play table moves one cell only (`+5` 10 min 7 -> 8) and is
+otherwise the shipped build's numbers, which is the budget working: at 1 h and
+10 h the drip is already spent. Long windows re-measured: 3600 s best hold 6
+(1202 seeds, 197 Harvests, median round 16.0 s, admitted) and 7200 s best hold 10
+(2168 seeds, 215 Harvests, median round 25.4 s).
+
+**Not measured / left open**: no human playtest of the new drip's visibility in
+the UI -- the seed counter ticks up on its own with no line saying why, which is
+the next pass's question, not a defect in the lever.

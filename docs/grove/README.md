@@ -65,8 +65,8 @@ a stale table behind).
 | Harvest when the haul is | 10 min | 1 h | 10 h |
 |---|---|---|---|
 | +2 seeds (as soon as it is possible) | 6 | 14 | 18 |
-| +5 | 7 | 16 | 19 |
-| +8 | 6 | 16 | 23 |
+| +5 | 8 | 16 | 19 |
+| +8 | 6 | 17 | 23 |
 | +15 | 3 | 9 | 28 |
 | +25 | 3 | 6 | 30 |
 | +40 (the cap) | 4 | 6 | 25 |
