@@ -2159,3 +2159,40 @@ not a gap a fixed-cost node can fill (any absolute price is either trivial or
 unreachable at rung 150 -- the reason Bough works at 4e11 and would not here).
 Remaining slice: seeds/harvest 6.08 -> 6.28 at the 60-harvest gate, i.e. the
 pass-13 target, still blocked by the same 12 seeds landing at 61 harvests.
+
+## 2026-12-13 (pass 15) — 377 seeds and 60 Harvests are bistable, not a tuning gap (#900)
+
+**Target**: #900's standing slice re-run on today's tree: 377 seeds at the median
+of 51 in the 60-Harvest window (6.28 seeds/haul against 6.08), FUN 1.8214.
+Both rulers re-run first, untouched tree: `fun.mjs --check` 1.8214 (hold 6,
+365/60, median 51, dv 615.7%), `sim.mjs --check` 7/7, gate/shop 9/9,
+`strategy.mjs --check` 12/12, `playtest.mjs --check`, layout 30/30 per viewport.
+
+**First, an identity the target rests on**: for a threshold policy the *paid*
+haul is its hold. The hold-6 timeline (1200 s, tick by tick) is 11 seeds at
+19.75 s and then **exactly 6, fifty-nine times, last at 1187.25 s** -- 365 =
+11 + 59x6. The policy harvests on the first tick where the log gain reads 6, so
+any monotone gain function pays 6 at that tick, no matter how it is shaped. A
+fractional 6.28/haul is therefore not reachable by a gain lever at all: it needs
+~12 rounds paying 7, or a hold of 7 sustained at 60 rounds.
+
+**Then the bistability, measured**: the only lever that pays the frequent
+harvester and not the patient one is a seed drip proportional to Harvests this
+session (a currency the harvest threshold cannot read). `k.harvests` seeds/s, 11
+values of k, 0.00030-0.00045: k <= 0.00034 reads **365/60**; k >= 0.00035 reads
+**377-378 at 62 Harvests**, median **51 held**, dv 6.157 -> 6.392, FUN
+**1.8214 -> 1.851**. A quadratic drip (k.h^2, 6e-6-2e-5) has the same cliff at
+377/62. The 12 seeds always buy the rung (germ/store/bark) that adds the two
+Harvests: 60-and-377 does not exist on this tree. The old knobs re-measured
+today agree -- FIRST=23 -> 61/median 71, bonus 1.05/span 8 -> 63/84, g=2.1.sqrt
+-> 64/61, rung 19 s -> 64/61, ladder 2.2 -> 62/51 (all SPAM).
+
+**No change shipped.** 62 Harvests in 1200 s is a 19.4 s average round, under the
+20 s rung the gate stands for (the last five gaps are 21.8 s, so the count comes
+from the earlier rounds, not a degenerate tail). Admitting it needs the
+spam gate re-derived on round length in its own pass *and* the tester/debator
+panel on a mechanic whose feedback loop is the one that produced the 86-Harvest
+spam build. Recorded, not shipped.
+
+**Remainder filed**: the next dv lever must pay in a currency `rate(s)` cannot
+spend, or the 60 gate is re-derived from round length as a ruler pass first.
