@@ -2334,3 +2334,24 @@ widths.
 terms identical -- the change cannot move them); `sim.mjs --check` 7/7;
 `strategy.mjs --check` README table matches; `layout.test.mjs` ok at 390x844
 and 844x390. `game.js` changed in one string (`Moss.desc`), no balance field.
+
+**2026-12-14 — the handoff is stated in the player's numbers (OVERFIT).** The
+same playtest finished round 1 at 0.034742 against a 0.044000 claim (21% under)
+and then read the next incumbent at 0.04200 on both readouts from step 5. That
+is not a bug in the carry: `house_loss` is `floor + max(finish - floor, 0) * e`,
+so a finish BELOW the next claim pins the opening line to the claim, and
+`floor_for(round)` is a per-round constant nobody's run moves. What was wrong
+was the copy -- "the incumbent starts where you finished" was unconditional --
+and the result screen never named the number the handoff is measured against.
+Snapshot gains index 26 (`floor_for(round + 1)`, next claim); the result card
+now prints the finish, the next claim, whether the finish was under it, and
+what carries (FLOPs, upgrades, slider, weights only with warm start; new
+workload); the mid-run line says the same truth. The brand read `OVERTFIT`
+(`OVER<span>T</span>FIT`); the coloured letter is the F.
+
+**Battery**: `cargo test` 4/4; the rebuilt `docs/overfit.wasm` plays
+bit-identically to the shipped one on indices 0..25 at lr 0.02/0.03/0.05 (a
+node harness over both binaries); headless Firefox: brand `OVERFIT`, a
+momentum win renders `0.024390 / next claim 0.042000 / carries nothing
+forward / weights start over`, and pressing next shows house 0.04200 (the
+clamp the playtest saw). `docs/overfit.wasm` rebuilt from this tree.

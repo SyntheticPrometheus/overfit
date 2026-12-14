@@ -448,7 +448,7 @@ pub struct Game {
     pub curve: Vec<f64>, // (step, mine, house)
     pub preview: Vec<f64>, // the model's current picture, N_PIX*3
     pub truth: Vec<f64>,   // the workload's pixels, filled per round
-    pub scratch: [f64; 26],
+    pub scratch: [f64; 27],
     pub diverged: u32,
     pub code: u32,
     pub wins: u32,
@@ -485,7 +485,7 @@ impl Game {
             curve: Vec::with_capacity(DEADLINE as usize * 3 + 6),
             preview: vec![0.0; N_PIX * 3],
             truth: vec![0.0; N_PIX * 3],
-            scratch: [0.0; 26],
+            scratch: [0.0; 27],
             diverged: 0,
             code: 0,
             wins: 0,
@@ -796,7 +796,7 @@ impl Game {
         self.lr = lr.clamp(0.0005, 0.5);
     }
 
-    pub fn snapshot(&self) -> [f64; 26] {
+    pub fn snapshot(&self) -> [f64; 27] {
         [
             self.round as f64,
             self.phase as f64,
@@ -824,6 +824,12 @@ impl Game {
             self.levels[4] as f64,
             self.levels[5] as f64,
             self.levels[6] as f64,
+            // 26: the claim the NEXT round will hold. The result screen has to
+            // name the number the handoff is measured against, and the handoff
+            // clamps a better-than-claim finish to the claim (engine.rs
+            // `house_loss`), so without this the screen could not say why a
+            // 17% lead produced a flat 0.042 line (2026-12-14 playtest).
+            floor_for(self.round + 1),
         ]
     }
 }

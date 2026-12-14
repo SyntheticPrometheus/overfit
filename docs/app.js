@@ -64,7 +64,7 @@ async function boot() {
 
   snap = () => {
     const p = W.g_snapshot();
-    return memF64().subarray(p >> 3, (p >> 3) + 26);
+    return memF64().subarray(p >> 3, (p >> 3) + 27);
   };
   onLr();
   // The opening state explains itself: what is in hand, and what to do with it.
@@ -115,7 +115,7 @@ function nextRound() {
   W.g_next();
   $("banner").hidden = true;
   $("next").hidden = true;
-  $("msg").textContent = "a new workload. the incumbent starts where you finished.";
+  $("msg").textContent = "a new workload. the incumbent starts at your finish, or at its claim if you finished under that.";
   acc = 0;
   shownPhase = 0;
 }
@@ -195,9 +195,10 @@ function showResult(s) {
   b.hidden = false;
   b.className = win ? "win" : "lose";
   $("bh").textContent = win ? "YOU BEAT THE INCUMBENT" : "THE INCUMBENT BEAT YOU";
-  $("bp").textContent = win
+  $("bp").textContent = (win
     ? `your loss ${fmt(s[3], 5)} against its ${fmt(s[4], 5)} — a ${margin.toFixed(1)}% margin. it has now trained on your run.`
-    : `its loss ${fmt(s[4], 5)} against your ${fmt(s[3], 5)}. it learned this workload from you. tighten the learning rate, or buy capacity.`;
+    : `its loss ${fmt(s[4], 5)} against your ${fmt(s[3], 5)}. it learned this workload from you. tighten the learning rate, or buy capacity.`)
+    + handoff(s);
   $("next").hidden = false;
   $("next").textContent = s[0] >= ROUNDS ? "see the report →" : "next run →";
   if (s[0] >= ROUNDS) {
@@ -205,6 +206,23 @@ function showResult(s) {
     $("bp").textContent = `you finished ${s[10] | 0} of ${(s[10] | 0) + (s[11] | 0)} runs ahead of the incumbent. ` +
       `press next to train a fresh model.`;
   }
+}
+
+// The handoff, in the player's numbers. The claim is a per-round constant, and
+// the incumbent's opening line is `floor + max(finish - floor, 0) * decay` -- so
+// a finish BELOW the next claim carries nothing forward: the line is flat at the
+// claim from step 0. Saying only "it starts where you finished" made a 17% lead
+// read as a bug (0.034742 finished, 0.0420 on screen at step 5).
+function handoff(s) {
+  const next = s[26] || 0;
+  const x = fmt(s[3], 5);
+  const start = s[3] < next
+    ? `you finished ${x}, already under it — a better finish carries nothing forward, so it opens at its claim`
+    : `it opens at your finish (${x}) and closes toward its claim`;
+  const carry = (s[25] | 0) > 0
+    ? "FLOPs, upgrades and the slider carry; warm start keeps your weights; the workload is new"
+    : "FLOPs, upgrades and the slider carry; the workload is new and your weights start over";
+  return ` next claim ${fmt(next, 5)} — fixed by the round, not by you. ${start}. ${carry}.`;
 }
 
 function draw(s) {
