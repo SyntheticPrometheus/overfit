@@ -2280,3 +2280,39 @@ otherwise the shipped build's numbers, which is the budget working: at 1 h and
 **Not measured / left open**: no human playtest of the new drip's visibility in
 the UI -- the seed counter ticks up on its own with no line saying why, which is
 the next pass's question, not a defect in the lever.
+
+## 2026-12-14 (pass 17) — the drip is named (no game change)
+
+**Instrument first** (today's tree, before any edit): `fun.mjs --check` PASS,
+FUN 1.8671 unchanged, decision_value 651.9%, false_choice 0%, idle 7 s,
+INTERIOR; `sim.mjs --check` 7/7, longest idle 17.0 s total / 14.0 s in the first
+5 min. The worst term is `idle`, and a one-off probe shows where it lives: the
+stretch ends at 426.3 s, i.e. it is the end-of-round wait for the next rung, the
+`the rung is still a real push (>= 10 s of income)` claim that `sim.mjs` passes
+on. Cutting it is not an improvement, it is the depression the ladder is priced
+on.
+
+**The tune that was tried and refused**: ring growth 2.2 -> 2.15 on a copy of the
+tree. It reads *better* on the fun instrument — idle 7 -> 4 s, dv 651.9% ->
+765.0%, FUN 1.867 -> 2.077 — and worse on everything that matters: best haul
+391 -> 346 seeds, median 52 -> 40, rounds 17.8 -> 21.0 s. `fun.mjs --check` fails
+it on both haul guards (346 < 391, 40 < 90% of 52) and `strategy.mjs --check`
+fails the README play table. This is the 2026-11-30 trap in mirror image: the
+ratio rose because the median starved. Reverted, nothing shipped from it.
+
+**What shipped instead**: pass 16's own open item — the seed counter ticks up on
+its own with no line saying why (`design/log.md` 2026-12-13). The header now
+reads `seeds · drip n/14` while the drip is paying, with a title naming the rate
+and the budget; it returns to `seeds` at zero and after the budget is spent. UI
+only.
+
+**Battery on the shipped tree**: `fun.mjs --check` PASS (1.8671 -> 1.8671, all
+terms identical — the change cannot move them, which is the claim); `sim.mjs
+--check` 7/7; `HOLD=15 node design/playtest.mjs --check` 3/3; `node --test
+design/gate.test.mjs design/shop.test.mjs design/restart.test.mjs
+docs/grove/layout.test.mjs` 17/17; `node --check` on the edited module.
+
+**Left open**: the end-of-round drought is now the whole of `idle`, so the only
+lever left is filling the *save* (a repeatable rung at the Ring tail, the Resin
+/ Bough pattern) rather than shortening the rung — and that needs the panel,
+because the last rung that paid on frequency produced the 86-Harvest spam build.

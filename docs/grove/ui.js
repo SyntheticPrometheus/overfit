@@ -1,6 +1,6 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
          tap, tapValue, tick, canHarvest, seedGain, harvest, buySeedUpgrade, has,
-         prestigeAt, rung, seedUpgradeCost } from './game.js';
+         prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -134,6 +134,14 @@ function draw() {
   $('sap').textContent = fmt(s.sap);
   $('rate').textContent = fmt(rate(s));
   $('seeds').textContent = fmt(s.seeds);
+  // Pass 16 shipped the drip with no line saying why the counter creeps: a
+  // number that rises on its own reads as a bug or as a gift, not as the
+  // Harvest you just took paying out. Name it, and name when it stops.
+  const sw = $('seedword');
+  sw.textContent = s.dripSeeds > 0 ? `seeds · drip ${s.dripSeeds}/${SEED_DRIP_BUDGET}` : 'seeds';
+  sw.title = s.harvests > 0
+    ? `Each Harvest pays ${SEED_DRIP} seeds/s for the rest of this session, up to ${SEED_DRIP_BUDGET}. ${s.dripSeeds} paid so far.`
+    : '';
 
   const hb = $('harvest');
   const g = seedGain(s);
