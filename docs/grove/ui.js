@@ -131,8 +131,9 @@ document.addEventListener('keydown', e => {
 
 // ---- draw ----------------------------------------------------------------
 function draw() {
+  const cur = rate(s);
   $('sap').textContent = fmt(s.sap);
-  $('rate').textContent = fmt(rate(s));
+  $('rate').textContent = fmt(cur);
   $('seeds').textContent = fmt(s.seeds);
   // Pass 16 shipped the drip with no line saying why the counter creeps: a
   // number that rises on its own reads as a bug or as a gift, not as the
@@ -159,7 +160,19 @@ function draw() {
     el.className = 'node' + (own && !n.repeat ? ' owned' : afford ? ' ready afford' : avail ? ' ready' : ' locked');
     if (own && n.repeat) el.className += ' owned';
     const small = el.querySelector('small');
-    if (own && n.repeat) small.textContent = `×${s.counts[n.id]}`;
+    if (own && n.repeat) {
+      const k = s.counts[n.id] || 0;
+      if (k >= (n.max || 1)) { small.textContent = `×${k} · max`; el.title = `${n.name} — ${n.desc}`; }
+      else {
+        // The next price and the gain it would actually give, not the base
+        // `flat` alone: every flat is multiplied by the rate's muls, so a
+        // +0.5 Moss is +0.8 with Roots and its label said +0.5 (2026-12-14).
+        const c = costOf(s, n);
+        const gain = rate({ ...s, counts: { ...s.counts, [n.id]: k + 1 } }) - cur;
+        small.innerHTML = `×${k} · ${fmt(c)}<br>+${fmt(gain)}/s`;
+        el.title = `${n.name} ×${k} · next ${fmt(c)} sap · +${fmt(gain)}/s — ${n.desc}`;
+      }
+    }
     else if (own) small.textContent = '✓';
     else small.textContent = avail ? fmt(costOf(s, n)) : '';
   }

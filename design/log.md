@@ -2316,3 +2316,21 @@ docs/grove/layout.test.mjs` 17/17; `node --check` on the edited module.
 lever left is filling the *save* (a repeatable rung at the Ring tail, the Resin
 / Bough pattern) rather than shortening the rung — and that needs the panel,
 because the last rung that paid on frequency produced the 86-Harvest spam build.
+
+**Pass 18, 2026-12-14 — an owned node names its next price and its real gain
+(UI only).** Playtest note: Moss was labelled `+0.5 sap/s`, but buying one moved
+the rate 1.60 -> 2.40, because `rate()` is `(1 + flat) * mul` -- every flat is
+multiplied, so the label is only true with no multiplier owned. Worse, `draw()`
+replaced the price with `x1` the moment the node was owned, so the cost
+vanished exactly when the next one became comparable. An owned repeat node now
+reads `xk · <next cost>` on one line and `+<actual gain>/s` on the next, with
+the full sentence and the base `desc` in `title`; the base effect stays in the
+detail text. Measured with a seeded save (Roots + one Moss, 15 sap) in headless
+Firefox at 320x568, 390x844 and 844x390: the label is two lines, 25.2 px inside
+a 40-46 px node, overflow 0 px and `scrollWidth == clientWidth` at all three
+widths.
+
+**Battery on the shipped tree**: `fun.mjs --check` PASS (1.8671 -> 1.8671, all
+terms identical -- the change cannot move them); `sim.mjs --check` 7/7;
+`strategy.mjs --check` README table matches; `layout.test.mjs` ok at 390x844
+and 844x390. `game.js` changed in one string (`Moss.desc`), no balance field.

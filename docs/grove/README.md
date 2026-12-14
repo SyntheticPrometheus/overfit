@@ -31,7 +31,10 @@ The rung tracks the *permanent* seed multiplier as well as income
 (`RUNG_SEED_TRACK`, 0.4): without it, every seed rung multiplies the rate and so
 shortens every later round; with it, later rounds cost more, not less, without
 turning the wait into dead air. Moss (`9 sap, ×1.6, max 8, +0.5 sap/s`) is the
-opening purchase between Roots and Trunk, so the first minute is choices.
+opening purchase between Roots and Trunk, so the first minute is choices. Its
+`+0.5` is a **base** flat: `rate()` is `(1 + flat) * mul`, so one Moss is
+`+0.8` with Roots owned. An owned repeat node shows its next price and that
+real gain (`×1 · 14.4` / `+0.80/s`) instead of hiding the price behind `×1`.
 
 Two controls are not the tree. **Rain** is one second of income per tap.
 **Restart** (bottom right) is the only action behind a confirmation, because it

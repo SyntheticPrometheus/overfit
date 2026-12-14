@@ -95,7 +95,7 @@ export const NODES = [
   // The opening's dead air was one purchase then a wait: nothing sat between
   // Roots (6) and Trunk (24). Moss is that purchase -- a cheap repeatable that
   // is worth buying eight times, so the first minute is choices (D3, 2026-11-29).
-  { id: 'moss',    name: 'Moss',       cost: 9, growth: 1.6, max: 8, repeat: true, parents: ['seed'], x: 12, y: 82, desc: '+0.5 sap/s each, max 8', fx: { flat: 0.5 } },
+  { id: 'moss',    name: 'Moss',       cost: 9, growth: 1.6, max: 8, repeat: true, parents: ['seed'], x: 12, y: 82, desc: '+0.5 base sap/s each, before multipliers, max 8', fx: { flat: 0.5 } },
 
   { id: 'roots1',  name: 'Roots',      cost: 6,      parents: ['seed'],  x: 33, y: 77, desc: '×1.6 sap/s', fx: { mul: 1.6 } },
   { id: 'trunk1',  name: 'Trunk',      cost: 24,     parents: ['seed'],  x: 67, y: 77, desc: '×2 sap/s', fx: { mul: 2 } },
