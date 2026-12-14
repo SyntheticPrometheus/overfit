@@ -38,6 +38,53 @@ function hint(t) { $('hint').textContent = t; }
 // ---- build the tree once -------------------------------------------------
 const svg = $('links');
 const tree = $('tree');
+const board = document.createElement('div');
+board.id = 'board';
+board.appendChild(svg);
+tree.appendChild(board);
+
+// ---- geometry ------------------------------------------------------------
+// 14 levels of 40px circles need 616px of height, which no phone board has, so
+// the raw y% used to squash rows on top of each other (y=4 and y=13 centres
+// 2.8px apart at 844x390). Rows are now slots spaced by the node size: the size
+// is fitted to the board, and only when the fit drops below FLOOR does the
+// board grow and scroll, so no two nodes can ever touch.
+const ROWS = [...new Set(NODES.map(n => n.y))].sort((a, b) => a - b);
+const RANK = new Map(ROWS.map((y, i) => [y, i]));
+const WIDEST = Math.max(...ROWS.map(y => NODES.filter(n => n.y === y).length));
+const GAP = 3, FLOOR = 24, MAX = 56;
+let size = MAX, pctX = () => 0, pctY = () => 0;
+
+function layout() {
+  const view = tree.clientHeight;
+  const W = tree.clientWidth;
+  if (!view || !W) return;
+  const rows = ROWS.length;
+  const fitH = (view - (rows - 1) * GAP) / rows;
+  const fitW = (W - (WIDEST - 1) * GAP) / WIDEST;
+  size = Math.min(MAX, fitH, fitW);
+  const scroll = size < FLOOR;
+  if (scroll) size = FLOOR;
+  const H = scroll ? rows * (size + GAP) : view;
+  const pitch = (H - size) / Math.max(1, rows - 1);
+  board.style.height = `${H}px`;
+  document.documentElement.style.setProperty('--node', `${size}px`);
+  pctX = x => ((size / 2 + (W - size) * x / 100) / W) * 100;
+  pctY = y => ((size / 2 + RANK.get(y) * pitch) / H) * 100;
+  for (const n of NODES) {
+    const el = els.get(n.id);
+    if (!el) continue;
+    el.style.left = `${pctX(n.x)}%`;
+    el.style.top = `${pctY(n.y)}%`;
+  }
+  for (const line of svg.children) {
+    const a = NODES.find(n => n.id === line.dataset.from);
+    const b = NODES.find(n => n.id === line.dataset.to);
+    line.setAttribute('x1', pctX(a.x)); line.setAttribute('y1', pctY(a.y));
+    line.setAttribute('x2', pctX(b.x)); line.setAttribute('y2', pctY(b.y));
+  }
+}
+
 for (const n of NODES) {
   for (const p of n.parents) {
     const pn = NODES.find(x => x.id === p);
@@ -49,14 +96,10 @@ for (const n of NODES) {
   }
   const b = document.createElement('button');
   b.className = 'node locked';
-  // y% is a fraction of the span the node centres may use, so the top row is
-  // half a node below the board edge instead of half a node above it
-  const axis = v => `calc(var(--node) * .5 + (100% - var(--node)) * ${v / 100})`;
-  b.style.left = axis(n.x); b.style.top = axis(n.y);
   b.dataset.id = n.id;
   b.innerHTML = `<span>${n.name}</span><small></small>`;
   b.addEventListener('click', () => click(n));
-  tree.appendChild(b);
+  board.appendChild(b);
   els.set(n.id, b);
 }
 
@@ -216,6 +259,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 draw();
+layout();
+new ResizeObserver(layout).observe(tree);
 requestAnimationFrame(frame);
 window.addEventListener('beforeunload', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

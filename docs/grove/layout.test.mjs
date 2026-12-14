@@ -1,6 +1,9 @@
 // The board is a percentage canvas: a node at y% used to sit half a node
-// above the top edge at y=4. This pins the real geometry in a real browser —
-// no node may leave #tree, and every link endpoint must land on its node.
+// above the top edge at y=4, and once rows were spaced by y% alone a 56px node
+// at y=4 and one at y=13 landed 2.8px apart at 844x390 while every other check
+// passed. This pins the real geometry in a real browser: no node leaves the
+// board, no two nodes touch, every link endpoint lands on its node, and the
+// portrait board shows the whole tree.
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer, connect } from 'node:net';
@@ -71,15 +74,26 @@ function client(url) {
   return { ws, send, ready: new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }) };
 }
 
-const MEASURE = `new Promise(r => setTimeout(() => {
-  const tree = document.getElementById('tree').getBoundingClientRect();
+const MEASURE = `new Promise(r => setTimeout(() => { try {
+  const view = document.getElementById('tree');
+  const board = document.getElementById('board').getBoundingClientRect();
   const svg = document.getElementById('links').getBoundingClientRect();
   const nodes = new Map([...document.querySelectorAll('.node')].map(n => [n.dataset.id, n.getBoundingClientRect()]));
   const bad = [];
   for (const [id, b] of nodes) {
-    if (b.top < tree.top - .25 || b.left < tree.left - .25 ||
-        b.bottom > tree.bottom + .25 || b.right > tree.right + .25) bad.push(id);
+    if (b.top < board.top - .25 || b.left < board.left - .25 ||
+        b.bottom > board.bottom + .25 || b.right > board.right + .25) bad.push(id);
   }
+  // A board whose rows collide is unplayable even though every node is inside
+  // the frame and every link lands: 56px nodes 2.8px apart passed this guard.
+  const ids = [...nodes.keys()], hits = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = nodes.get(ids[i]), b = nodes.get(ids[j]);
+    const dx = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const dy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (dx > .5 && dy > .5) hits.push(ids[i] + '~' + ids[j] + ' ' + Math.min(dx, dy).toFixed(1) + 'px');
+  }
+  hits.sort();
   const centre = id => { const b = nodes.get(id); return [b.left + b.width / 2, b.top + b.height / 2]; };
   let lineErr = 0;
   for (const l of document.querySelectorAll('#links line')) {
@@ -90,8 +104,12 @@ const MEASURE = `new Promise(r => setTimeout(() => {
     lineErr = Math.max(lineErr, Math.hypot(x1 - ax, y1 - ay), Math.hypot(x2 - bx, y2 - by));
   }
   r(JSON.stringify({ shop: !document.getElementById('seedshop').hidden,
-    tree: { h: +tree.height.toFixed(1), top: +tree.top.toFixed(1) },
-    bad, lineErr: +lineErr.toFixed(3) }));
+    board: +board.height.toFixed(1), view: view.clientHeight,
+    scroll: Math.round(board.height - view.clientHeight),
+    size: +Math.min(...[...nodes.values()].map(b => b.width)).toFixed(1),
+    bad, hits: hits.length, worst: hits.slice(0, 3),
+    lineErr: +lineErr.toFixed(3) }));
+  } catch (e) { r(JSON.stringify({ error: String(e) })); }
 }, 600))`;
 
 let failed = false;
@@ -109,9 +127,15 @@ try {
     const out = await c.send('script.evaluate', { expression: MEASURE,
       target: { context }, awaitPromise: true, resultOwnership: 'none' });
     const m = JSON.parse(out.result.value);
-    const ok = m.shop && m.tree.h > 0 && m.bad.length === 0 && m.lineErr < .5;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} tree h=${m.tree.h} ` +
-      `top=${m.tree.top} clipped=[${m.bad}] lineErr=${m.lineErr}px`);
+    if (m.error) { console.log(`FAIL ${width}x${height} measure threw: ${m.error}`); failed = true; continue; }
+    // portrait must show the whole tree; a short landscape board may scroll, but
+    // it may not pay for that with nodes smaller than a finger or overlaps
+    const fits = width < height ? m.scroll <= 1 : true;
+    const ok = m.shop && m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
+      m.size >= 24 && m.lineErr < .5 && fits;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} board=${m.board}px ` +
+      `view=${m.view} scroll=${m.scroll} node=${m.size}px clipped=[${m.bad}] ` +
+      `overlaps=${m.hits}[${m.worst.join(' ')}] lineErr=${m.lineErr}px`);
     if (!ok) failed = true;
   }
   await c.send('session.end', {});
