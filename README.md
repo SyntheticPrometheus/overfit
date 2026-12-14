@@ -59,7 +59,8 @@ floors` shows the claim is reachable by the shape a player plausibly owns, and
 it faced; rounds 3-8 put the claim in the widest break of that distribution, so
 choosing the buying order decides the round instead of every buyer clearing the
 bar alike. `sim policies --check` gates that, including the count of *contested*
-rounds (at most half the policies win), against `design/overfit-baseline.json`.
+rounds (at least one policy reaches the claim and one does not), against
+`design/overfit-baseline.json`.
 Round 1 is the deliberate exception — it is tight, because it has to be a
 decision rather than a screensaver; `sim first` prints the margins and
 `tests/grad.rs::round_one_needs_a_decision` fails if doing nothing wins it.

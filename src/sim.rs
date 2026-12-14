@@ -211,8 +211,16 @@ pub fn plan() {
 //   decision_value = best / median - 1
 //   false_choice   = share of policies within 5% of the best
 //   dead           = median longest stretch (seconds) with nothing to buy
-//   FUN            = ln(1+decision_value) x (1-false_choice) x log10(dead+10)/2
+//   FUN            = ln(1+decision_value) x (1-false_choice) x 1/(1+dead/90)
 //
+// The dead term is the penalty fun.mjs uses, not the log10 bonus this file
+// carried first: log10(dead+10)/2 *rose* with dead air, so a game where the shop
+// ran out scored better than one that kept the player choosing (2026-12-14,
+// task #937: 138 s of dead air scored 1.09x instead of 0.39x).
+//
+// Rounds defaults to the whole game (16). The instrument used to stop at 8 and
+// compare that half against an 8-round baseline, which hid the fact that rounds
+// 9-16 are where the shop runs dry.
 // `sim policies --check` gates against design/overfit-baseline.json and fails if
 // FUN falls, the best haul falls, or the median falls below 90% of baseline.
 
@@ -341,6 +349,18 @@ fn median(mut v: Vec<f64>) -> f64 {
     if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 }
 }
 
+/// The score's two judgement terms, extracted so a test can pin their signs.
+/// The dead factor is the same 1/(1+dead/90) as design/fun.mjs.
+fn fun_score(decision_value: f64, false_choice: f64, dead: f64) -> f64 {
+    (1.0 + decision_value).ln() * (1.0 - false_choice) * (1.0 / (1.0 + dead / 90.0))
+}
+
+/// A contested round has both winners and losers: the claim separates the
+/// policies. All-win is decoration, no-win is unreachable dead air.
+fn is_contested(wins: usize, policies: usize) -> bool {
+    wins > 0 && wins < policies
+}
+
 fn baseline(key: &str) -> Option<f64> {
     let s = std::fs::read_to_string("design/overfit-baseline.json").ok()?;
     let at = s.find(&format!("\"{key}\""))?;
@@ -352,7 +372,10 @@ fn baseline(key: &str) -> Option<f64> {
 }
 
 pub fn policies(check: bool, show_trace: bool) {
-    let rounds = std::env::var("ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(8u32);
+    // The game is 16 rounds; the instrument measures all of it unless asked
+    // otherwise. A baseline records the round count it was measured at, so a
+    // half-run is refused rather than silently compared (task #937).
+    let rounds = std::env::var("ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(16u32);
     let ps = pols();
     let handles: Vec<_> = ps
         .iter()
@@ -384,16 +407,18 @@ pub fn policies(check: bool, show_trace: bool) {
     let false_choice = near as f64 / outs.len() as f64;
     let dead = median(outs.iter().map(|(_, o)| o.dead).collect());
     let dv = best / med - 1.0;
-    let fun = (1.0 + dv).ln() * (1.0 - false_choice) * (dead + 10.0).log10() / 2.0;
+    let fun = fun_score(dv, false_choice, dead);
     let best_wins = outs[0].1.wins as f64;
     let med_wins = median(outs.iter().map(|(_, o)| o.wins as f64).collect());
-    // A contested round is one at most half the policies win: the claim falls
-    // between the orders that get there and the ones that do not. A claim every
-    // buyer clears makes the shop decorative however good the score looks.
+    // A contested round separates the policies: at least one reaches the claim
+    // and at least one does not. A claim every buyer clears makes the shop
+    // decorative, and a claim nobody reaches is dead air -- neither is a
+    // decision, so neither counts. The old `w * 2 <= policies` rule counted the
+    // unreachable round and missed one where 7 of 12 policies won (task #937).
     let contested = (0..rounds as usize)
         .filter(|r| {
             let w = outs.iter().filter(|(_, o)| o.trace.get(*r).map_or(false, |t| t.won)).count();
-            w * 2 <= outs.len()
+            is_contested(w, outs.len())
         })
         .count();
     println!("best {} {:.1}  median {:.1}  wins best {} median {}", outs[0].0, best, med, best_wins, med_wins);
@@ -407,6 +432,13 @@ pub fn policies(check: bool, show_trace: bool) {
     match (baseline("fun"), baseline("best_wins"), baseline("median_wins"), baseline("contested")) {
         (Some(bf), Some(bw), Some(bm), Some(bc)) => {
             let mut fails = Vec::new();
+            // A player run and a half-game run are different instruments; the
+            // baseline says which one it measured (task #937).
+            if baseline("rounds").map_or(true, |br| br != rounds as f64) {
+                println!("FAIL rounds {rounds} != baseline rounds {}: re-record it",
+                    baseline("rounds").map_or(-1.0, |r| r));
+                std::process::exit(2);
+            }
             if fun < bf - 5e-4 { fails.push(format!("FUN {fun:.7} < baseline {bf:.7}")); }
             if best_wins < bw { fails.push(format!("best wins {best_wins:.0} < baseline {bw:.0}")); }
             if med_wins < 0.9 * bm { fails.push(format!("median wins {med_wins:.0} < 90% of baseline {bm:.0}")); }
@@ -419,7 +451,7 @@ pub fn policies(check: bool, show_trace: bool) {
             }
         }
         _ => {
-            println!("no baseline: record design/overfit-baseline.json with \"fun\": {fun:.7}, \"best_wins\": {best_wins:.0}, \"median_wins\": {med_wins:.0}, \"contested\": {contested}");
+            println!("no baseline: record design/overfit-baseline.json with \"rounds\": {rounds}, \"fun\": {fun:.7}, \"best_wins\": {best_wins:.0}, \"median_wins\": {med_wins:.0}, \"contested\": {contested}");
             std::process::exit(2);
         }
     }
@@ -515,5 +547,32 @@ fn print_trace(outs: &[(&'static str, Out)], rounds: u32) {
             ends[..gi].iter().map(|e| e.1).collect::<Vec<_>>().join(","),
             ends[gi..].iter().map(|e| e.1).collect::<Vec<_>>().join(","),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Dead air is a penalty. The log10 term this replaced rose with it.
+    #[test]
+    fn dead_air_costs_score() {
+        assert!(fun_score(0.1, 0.1, 140.0) < fun_score(0.1, 0.1, 17.0));
+    }
+
+    /// The dead factor is fun.mjs's ruler: 90 s halves the score.
+    #[test]
+    fn dead_factor_matches_fun_mjs() {
+        let f = fun_score(std::f64::consts::E - 1.0, 0.0, 90.0);
+        assert!((f - 0.5).abs() < 1e-12, "dead 90 s must halve the score, got {f}");
+    }
+
+    /// A contested round needs both sides; the old half rule got both ends wrong.
+    #[test]
+    fn contested_needs_both_sides() {
+        assert!(!is_contested(0, 12), "a claim nobody reaches is dead air");
+        assert!(!is_contested(12, 12), "a claim everyone clears is decoration");
+        assert!(is_contested(7, 12), "7 of 12 won: the old rule missed it");
+        assert!(is_contested(6, 12));
     }
 }

@@ -110,7 +110,7 @@ GROVE's loop is cheap because its game is 15 KB of JS that a node process can
 drive. OVERFIT's game *is* the Rust engine, so the instrument runs there:
 `cargo run --release --bin sim -- policies --check` plays twelve policies
 (eight buying orders — balanced, width, depth, batch, warm, cheapest, dearest,
-buy nothing — plus four learning rates) for eight rounds each, in parallel, on
+buy nothing — plus four learning rates) for all sixteen rounds, in parallel, on
 the real engine.
 
 A policy's score is the **loss it removed**, which is what the game pays for.
@@ -122,10 +122,12 @@ so scoring wins first would report the shop as irrelevant without measuring it.
     decision_value = best / median - 1        (on loss removed)
     false_choice   = share of policies within 5% of the best
     dead           = median longest stretch with nothing affordable, seconds
-    FUN            = ln(1+decision_value) x (1-false_choice) x log10(dead+10)/2
+    FUN            = ln(1+decision_value) x (1-false_choice) x 1/(1+dead/90)
 
 `--check` gates against `design/overfit-baseline.json` and fails if FUN falls,
-the best policy's wins fall, or the median falls below 90% of baseline. Record a
+the best policy's wins fall, the median falls below 90% of baseline, or the run's
+round count differs from the one the baseline recorded. A contested round has at
+least one winner and one loser; all-win is decoration and no-win is dead air. Record a
 new baseline only when a *shipped* build moves it, on a plain run, as with
 `fun.mjs`.
 
