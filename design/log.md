@@ -2355,3 +2355,44 @@ node harness over both binaries); headless Firefox: brand `OVERFIT`, a
 momentum win renders `0.024390 / next claim 0.042000 / carries nothing
 forward / weights start over`, and pressing next shows house 0.04200 (the
 clamp the playtest saw). `docs/overfit.wasm` rebuilt from this tree.
+
+## 2026-12-14 (pass 19) — task #926: the Ring-tail fill is measured and rejected; it buys no harvest
+
+**Target** (the task's own gate): idle 7 s -> <=4 s on `fun.mjs` with the best
+haul still 391 seeds and the median still 52 held, `sim.mjs` 7/7.
+
+**Instrument first** (today's tree, before any edit): `node design/fun.mjs`
+PASS, FUN 1.8671, dv 651.9%, idle 7 s, best 391 seeds / 62 Harvests, median 52.
+A trace of the hold-6 run shows where the 7 s lives: from 294.5 s the only
+purchase left on the tree is Ring (count 148, next price 6.7e62 = 8.7x sap, and
+12x one round later), everything else repeat is maxed (bough 10, resin 8), and
+the spell ends on the next Ring purchase at 302 s. So the dead air is the ring
+purchase interval itself.
+
+**A new repeatable tail rung, the Resin/Bough pattern, at the Ring** (throw-away
+harness, `docs/grove/game.js` untouched, 1200 s, `fun.mjs`'s own policy family
+and dearest-first buying):
+- filler at Ring's own scale (2e12, g 2.2, x1.05/1.15, max 400): idles falls to
+  3.25 s but **best 139 seeds / 25 Harvests**, median 39 — the second ladder
+  doubles the spend per doubling and starves the rung (FUN 1.2266).
+- every cheap variant that keeps the hauls (`cost` 6e11-2e12, growth 1.6-2.2)
+  reads the same 139/25: a filler bought whenever affordable is a sap drain, not
+  a fill.
+- replacing Ring's coarse step with n sub-rungs on the same 2.2x-per-doubling
+  curve (price `R*(g-1)/1.2` so cumulative cost per doubling matches, g=2.2^(1/n),
+  mul=2^(1/n), max 400n), n = 2,3,4,5,6,8,10: idle 7 -> **3.5 s** and FUN
+  1.868 -> **1.953...2.077**, but every n loses Harvests: 58 at n=2, 57 at n=3,
+  56 at n=4-6, 55 at n=8 — best 365/359/353/346 against 391, median 48/40
+  against 52, median round 17.8 -> 19.6-21.8 s. n=2 across base 1.0-2.0e12 reads
+  365/58 at every base (med 48): the loss is the granularity, not a tuning gap.
+  Finer steps cost more per doubling (sum of a rising price over the interval vs
+  one coarse payment), so the tail binds earlier and each round is longer.
+
+**Verdict: falsified, nothing shipped.** The idle is the rung push (pass 17's
+reading), and every purchase that fills it either pays income (which raises the
+rung and lengthens the round) or drains sap. The FUN gains above are the
+#568/#647 trap in mirror image: the ratio rises because the median starves.
+`sim.mjs --check` stays 7/7 with nothing changed; README's table stays the
+shipped build's. The open question is a decision, not a rung: whether the loop
+should trade 4-8 Harvests for 3.5 s of dead air, which `design/audience` and a
+tester panel must price before any ship — filed as the remainder.
