@@ -2396,3 +2396,33 @@ rung and lengthens the round) or drains sap. The FUN gains above are the
 shipped build's. The open question is a decision, not a rung: whether the loop
 should trade 4-8 Harvests for 3.5 s of dead air, which `design/audience` and a
 tester panel must price before any ship — filed as the remainder.
+
+## 2026-12-14 (pass 20) — task #950: the Ring-tail trade is decided, and the panel cannot see it
+
+**Decision: keep the coarse Ring; granularity is not worth the Harvests.** The proof is now
+reproducible (`node design/ring-tail.mjs`, no throw-away harness): it rebuilds n sub-rungs
+from `docs/grove/game.js` at run time (base `R*(g-1)/1.2*g^i`, growth 2.2 per buy, max 400,
+mul `2^(1/n)`) and runs fun.mjs's own loop. `n=0` must reproduce `fun-baseline.json` or it
+exits 1; it does (FUN 1.8671, 391/62, median 52). Measured 1200 s, same policy family:
+n=2 FUN 1.9368, **359/57** (median 48), idle 3.5 s; n=8 FUN 2.0076, **322/51** (median 40),
+idle 3.5 s, median round 23.9 s. The FUN rise is bought by starving the median, exactly the
+#568/#647 trap; the Harvest loss is 5 at n=2 and 11 at n=8 (pass 19's 4-8 is the same trade
+under its own sub-rung indexing).
+
+**The panel question is unanswerable with the current packer, measured not assumed.** The
+audience transcript plays cheapest-first and harvests at hold 5; `--minutes 20 --seed 12345`
+never reaches the Ring at all (fine and coarse transcripts are byte-identical, 8548 B; both
+end at Bough x4 / Skyroot next). The 3.5 s tail exists only in the dearest-first hold-6 run
+that the metric plays. A rater cannot price dead air the player-facing transcript never
+shows, so dispatching a blind panel on these two packs would have measured nothing. The
+instrument fix (a transcript policy that reaches the Ring tail, `--hold/--order`) is filed
+as the remainder, not claimed as run.
+
+**Panel** (3 raters, 45-min human-cadence transcripts, `--hold 6 --order dearest`, counterbalanced
+packs, `design/audience/ring950/`): preference for the fine build **2/3**, engagement gap **+0.21**
+(ENT 0.052, 67% agreement). It fails the pre-registered gate on both counts (75%, +0.75), so the
+panel cannot feel the 3.5 s. At 20 min the two arms are byte-identical (the Ring is not reached at
+human cadence); only 45 min shows the tail, and the raters' `wanted` lines are about the two ring
+rows being unaffordable, not about dead air. **Panel verdict: not worth it; keep the coarse Ring.**
+`node design/audience.mjs score design/audience/ring950/pack-{a,b}/panel-*.json --check` exits 1
+by design (a failed measurement, reported not cited as a ship reason).

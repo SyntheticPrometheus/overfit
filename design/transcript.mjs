@@ -16,14 +16,16 @@
 //
 //   node design/transcript.mjs --variant live --minutes 8
 //   node design/transcript.mjs --variant dead --minutes 8 --seed 7
-import { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
-         canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
-         seedUpgradeCost, SEED_UPGRADES, rung } from '../docs/grove/game.js';
-
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : 'true']);
   return acc;
 }, []));
+// `--game PATH` reads a throw-away variant built by design/ring-tail.mjs. The
+// default is the shipped tree, so every existing call is unchanged.
+const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
+        canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
+        seedUpgradeCost, SEED_UPGRADES, rung } =
+  await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
 // `--narrative off` prints the screen only. It is the cue-blind arm: the panel
 // must still separate the builds without the "the game Harvested for you" line,
@@ -31,6 +33,9 @@ const VARIANT = args.variant || 'live';
 const NARRATIVE = args.narrative !== 'off';
 const MINUTES = Number(args.minutes || 10);
 const HOLD = Number(args.hold || 5);
+// `--order dearest` is the FUN policy's buying order, needed to reach the Ring
+// tail inside a transcript window; the default cheapest-first is the human reading order.
+const ORDER = args.order === 'dearest' ? -1 : 1;
 const DT = 0.25;
 
 let sd = Number(args.seed || 12345);
@@ -76,7 +81,7 @@ while (t < MINUTES * 60) {
   // shopping: cheapest-first, the order a human reads a shop in
   for (let g = 0; g < 20; g++) {
     const o = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap)
-      .sort((a, b) => costOf(s, a) - costOf(s, b));
+      .sort((a, b) => ORDER * (costOf(s, a) - costOf(s, b)));
     if (!o.length || !buy(s, o[0].id)) break;
     events.push(`bought ${o[0].name}`);
     stats.buys++;

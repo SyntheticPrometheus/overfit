@@ -1,0 +1,230 @@
+GROVE -- what the screen showed you, one block per minute (~45 min).
+Each block is the page at that minute, then what you did before the next one.
+
+Minute 1
+  Sap 0.25 (1/s)  ·  Seeds 0  ·  next Harvest at 10.0K total sap
+  Tree owned: Seed
+  Next in the tree: Roots 6 · Moss 9 · Trunk 24
+  Seed shop (kept across runs): Germinate 3 · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
+Minute 2
+  Sap 2.00K (286/s)  ·  Seeds 0  ·  next Harvest at 10.0K total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x7
+  Next in the tree: Lateral Root 859 * · Sapwood 3.20K · Heartwood 12.0K · Crown 30.0K
+  Seed shop (kept across runs): Germinate 3 · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
+Minute 3
+  Sap 72.9B (18.1B/s)  ·  Seeds 0  ·  next Harvest at 630B total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral
+  Next in the tree: Bough 340B · Skyroot 8.50T
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+Minute 4
+  Sap 54.7M (545M/s)  ·  Seeds 6  ·  next Harvest at 19.0B total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
+  Next in the tree: Spiral 8.50B
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+Minute 5
+  Sap 4.92M (4.49M/s)  ·  Seeds 4  ·  next Harvest at 196M total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit
+  Next in the tree: Second Ring 17.0M
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+Minute 6
+  Sap 256 (145/s)  ·  Seeds 10  ·  next Harvest at 391K total sap
+  Tree owned: Seed, Moss x6, Roots, Trunk
+  Next in the tree: Deep Roots 76.5 * · Moss 128 * · Cambium 221 * · Thick Trunk 595
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+Minute 7
+  Sap 4.23T (119B/s)  ·  Seeds 10  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x6
+  Next in the tree: Bough 3.87T * · Skyroot 8.50T
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+Minute 8
+  Sap 818B (48.2B/s)  ·  Seeds 0  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x3
+  Next in the tree: Bough 1.15T · Skyroot 8.50T
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+Minute 9
+  Sap 1.20T (96.0B/s)  ·  Seeds 6  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x5
+  Next in the tree: Bough 2.58T · Skyroot 8.50T
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+Minute 10
+  Sap 1.74T (106B/s)  ·  Seeds 12  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x5
+  Next in the tree: Bough 2.58T · Skyroot 8.50T
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+Minute 11
+  Sap 1.36T (91.0B/s)  ·  Seeds 0  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x5
+  Next in the tree: Bough 2.58T · Skyroot 8.50T
+  Seed shop (kept across runs): Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40
+Minute 12
+  Sap 853B (181B/s)  ·  Seeds 6  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x7
+  Next in the tree: Bough 5.81T · Skyroot 8.50T
+  Seed shop (kept across runs): Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40
+Minute 13
+  Sap 4.32T (203B/s)  ·  Seeds 13  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x7
+  Next in the tree: Bough 5.81T · Skyroot 8.50T
+  Seed shop (kept across runs): Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40
+Minute 14
+  Sap 4.62T (214B/s)  ·  Seeds 19  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x7
+  Next in the tree: Bough 5.81T · Skyroot 8.50T
+  Seed shop (kept across runs): Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40
+Minute 15
+  Sap 176B (203B/s)  ·  Seeds 5  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x8
+  Next in the tree: Skyroot 7.00T · Bough 7.18T
+  Seed shop (kept across runs): Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3)
+Minute 16
+  Sap 3.22T (228B/s)  ·  Seeds 11  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x8
+  Next in the tree: Skyroot 7.00T · Bough 7.18T
+  Seed shop (kept across runs): Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3)
+Minute 17
+  Sap 6.08T (245B/s)  ·  Seeds 18  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x8
+  Next in the tree: Skyroot 7.00T · Bough 7.18T
+  Seed shop (kept across runs): Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3)
+Minute 18
+  Sap 5.80T (254B/s)  ·  Seeds 24  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x8
+  Next in the tree: Skyroot 7.00T · Bough 7.18T
+  Seed shop (kept across runs): Rainmaker 30 · Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3)
+Minute 19
+  Sap 1.23T (181B/s)  ·  Seeds 6  ·  HARVEST ready for +4 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x7
+  Next in the tree: Bough 4.78T · Skyroot 7.00T
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3) · Thin Bark 47 (x2)
+Minute 20
+  Sap 277 (55.5/s)  ·  Seeds 25  ·  next Harvest at 909B total sap
+  Tree owned: Seed, Moss x1, Trunk
+  Next in the tree: Roots 4.20 * · Moss 10.1 * · Thick Trunk 489
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3) · Thin Bark 47 (x2)
+Minute 21
+  Sap 15.5M (1.76B/s)  ·  Seeds 37  ·  next Harvest at 5.68T total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
+  Next in the tree: Spiral 7.00B
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3) · Thin Bark 47 (x2)
+Minute 22
+  Sap 2.6144424993800827e+29Dc (3.6101012755074103e+28Dc/s)  ·  Seeds 38  ·  next Harvest at 1.8136328820644986e+30Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x149, Ring 2/2 x148
+  Next in the tree: Ring 2/2 3.989123624274936e+29Dc · Ring 1/2 5.916826517437068e+29Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Germinate 42 (x3) · Thin Bark 47 (x2)
+Minute 23
+  Sap 473B (100B/s)  ·  Seeds 2  ·  next Harvest at 14.2T total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x2
+  Next in the tree: Bough 630B · Skyroot 7.00T
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 24
+  Sap 5.055183788212123e+28Dc (8.170895638573272e+27Dc/s)  ·  Seeds 3  ·  next Harvest at 4.5590777656556374e+29Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x147, Ring 2/2 x146
+  Next in the tree: Ring 2/2 8.24199095924573e+28Dc · Ring 1/2 1.2224848176522865e+29Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 25
+  Sap 4.558307948989734e+32Dc (3.346798853559616e+31Dc/s)  ·  Seeds 3  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x159, Ring 2/2 x158
+  Next in the tree: Ring 2/2 1.0595081546618781e+33Dc · Ring 1/2 1.5715045547337882e+33Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 26
+  Sap 1.9170136216603315e+27Dc (6.095729478045147e+26Dc/s)  ·  Seeds 10  ·  next Harvest at 3.401206667921643e+28Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x143, Ring 2/2 x142
+  Next in the tree: Ring 2/2 3.5183692026013114e+27Dc · Ring 1/2 5.218584871475166e+27Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 27
+  Sap 9.575054046046062e+32Dc (2.8248189502779997e+31Dc/s)  ·  Seeds 10  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x158, Ring 2/2 x158
+  Next in the tree: Ring 1/2 7.143202521517219e+32Dc * · Ring 2/2 1.0595081546618781e+33Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 28
+  Sap 2.5625202653429864e+26Dc (1.6442910243464967e+26Dc/s)  ·  Seeds 17  ·  next Harvest at 9.174576424616047e+27Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x141, Ring 2/2 x140
+  Next in the tree: Ring 2/2 7.26935785661428e+26Dc · Ring 1/2 1.0782200147675957e+27Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 29
+  Sap 9.36653591874634e+31Dc (4.31041026286289e+31Dc/s)  ·  Seeds 17  ·  next Harvest at 2.4050601622545565e+33Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x159, Ring 2/2 x158
+  Next in the tree: Ring 2/2 1.0595081546618781e+33Dc · Ring 1/2 1.5715045547337882e+33Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 30
+  Sap 1.8596500700686947e+25Dc (1.3473247541009645e+24Dc/s)  ·  Seeds 24  ·  next Harvest at 7.517607128086775e+25Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x134, Ring 2/2 x133
+  Next in the tree: Ring 2/2 2.9143203112857694e+24Dc * · Ring 1/2 4.322635576693938e+24Dc *
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 31
+  Sap 7.720796062711273e+32Dc (2.2604358421698853e+31Dc/s)  ·  Seeds 24  ·  HARVEST ready for +5 seeds
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x158, Ring 2/2 x157
+  Next in the tree: Ring 2/2 4.815946157553992e+32Dc * · Ring 1/2 7.143202521517219e+32Dc *
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 32
+  Sap 3.580287962091777e+23Dc (4.93015559982485e+23Dc/s)  ·  Seeds 31  ·  next Harvest at 2.7508566711187164e+25Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x132, Ring 2/2 x132
+  Next in the tree: Ring 1/2 8.93106524110318e+23Dc · Ring 2/2 1.3246910505844405e+24Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 33
+  Sap 1.7708067775373357e+31Dc (3.308571416474856e+31Dc/s)  ·  Seeds 31  ·  next Harvest at 1.846068662255994e+33Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x158, Ring 2/2 x158
+  Next in the tree: Ring 1/2 7.143202521517219e+32Dc · Ring 2/2 1.0595081546618781e+33Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 34
+  Sap 9222531066748Dc (1333868243068424Dc/s)  ·  Seeds 38  ·  next Harvest at 74425244407469216Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x104, Ring 2/2 x103
+  Next in the tree: Ring 2/2 155545287668702Dc · Ring 1/2 230710945416698Dc
+  Seed shop (kept across runs): Sweet Rot 39 (x1) · Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55
+Minute 35
+  Sap 5.01 (20.0/s)  ·  Seeds 7  ·  next Harvest at 3.47Qa total sap
+  Tree owned: Seed
+  Next in the tree: Roots 4.20 * · Moss 6.30 · Trunk 16.8
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 36
+  Sap 2.156469634406464e+28Dc (6.544319454519516e+27Dc/s)  ·  Seeds 7  ·  next Harvest at 3.6515043926882495e+29Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x146, Ring 2/2 x146
+  Next in the tree: Ring 1/2 5.556749171146757e+28Dc · Ring 2/2 8.24199095924573e+28Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 37
+  Sap 246B (153B/s)  ·  Seeds 14  ·  next Harvest at 8.67Qa total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x3
+  Next in the tree: Bough 945B · Skyroot 7.00T
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 38
+  Sap 1.2442501373380107e+30Dc (2.3166602607365264e+29Dc/s)  ·  Seeds 14  ·  next Harvest at 1.292616471007345e+31Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x151, Ring 2/2 x151
+  Next in the tree: Ring 1/2 2.863744034439541e+30Dc · Ring 2/2 4.247618835127951e+30Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 39
+  Sap 19.8Oc (34.2No/s)  ·  Seeds 21  ·  next Harvest at 1.91Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x49, Ring 2/2 x48
+  Next in the tree: Ring 2/2 22.8Oc · Ring 1/2 33.9Oc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 40
+  Sap 3.5677245025279764e+30Dc (1.39607872300227e+30Dc/s)  ·  Seeds 22  ·  next Harvest at 7.789637448185464e+31Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x154, Ring 2/2 x153
+  Next in the tree: Ring 2/2 2.055847516201929e+31Dc · Ring 1/2 3.0493146478712236e+31Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 41
+  Sap 2.0987502732269354e+21Dc (1.5199073398723734e+22Dc/s)  ·  Seeds 28  ·  next Harvest at 8.480558393570291e+23Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x127, Ring 2/2 x127
+  Next in the tree: Ring 1/2 1.732965264322942e+22Dc · Ring 2/2 2.5704028742922277e+22Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 42
+  Sap 3.887549798497162e+31Dc (1.6319880794255567e+31Dc/s)  ·  Seeds 28  ·  next Harvest at 9.105930238050709e+32Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x157, Ring 2/2 x157
+  Next in the tree: Ring 1/2 3.24691023705328e+32Dc · Ring 2/2 4.815946157553992e+32Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 43
+  Sap 2.6070474739848873e+27Dc (7.227230899108557e+26Dc/s)  ·  Seeds 34  ·  next Harvest at 4.032545409567679e+28Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x143, Ring 2/2 x142
+  Next in the tree: Ring 2/2 3.5183692026013114e+27Dc · Ring 1/2 5.218584871475166e+27Dc
+  Seed shop (kept across runs): Dry Season 40 · Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1)
+Minute 44
+  Sap 12.5M (5.88M/s)  ·  Seeds 0  ·  next Harvest at 339Qa total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit
+  Next in the tree: Second Ring 14.0M
+  Seed shop (kept across runs): Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1) · Deep Memory 90
+Minute 45
+  Sap 1.57428428847751e+25Dc (1.1723742690532456e+25Dc/s)  ·  Seeds 0  ·  next Harvest at 6.541443801870316e+26Dc total sap
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x10, Skyroot, Starfall, Ring 1/2 x138, Ring 2/2 x137
+  Next in the tree: Ring 2/2 6.8269701884055955e+25Dc · Ring 1/2 1.0126033196540155e+26Dc
+  Seed shop (kept across runs): Thin Bark 47 (x2) · Seed Bank 55 · Rainmaker 72 (x1) · Deep Memory 90
+
+(end of transcript)
