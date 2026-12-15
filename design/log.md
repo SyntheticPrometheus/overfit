@@ -2463,3 +2463,43 @@ into the wait. Falsifier: first-cycle idle must fall below 10 s with the fun.mjs
 round still >= 15 s and the best policy still interior; if rounds collapse toward the
 floor, the rung is the thing holding the game up and the change is reverted. Filed as
 the remainder, not run today.
+
+## 2026-12-15 (pass 22) — the damped rung goalpost is measured and rejected: the live rate is the decision
+
+Task #960's hypothesis: bank the rate the Harvest floor reads over the round (a time
+constant, not the live value) so a purchase during the hold cannot extend the goalpost.
+Falsifier: first-cycle idle < 10 s with `fun.mjs` median round >= 15 s and the best
+policy interior. **All three clauses were measured, and the shipped build already
+satisfies the first one**: today's tree reads first-cycle idle **2.3 s**, overall idle
+7.3 s, median round 17.8 s, best hold 6 INTERIOR, FUN 1.8671, dv 651.9%. So the clause
+that was expected to be the win carried no information; the sweep below is the answer.
+
+Three de-linkings, each on today's tree, `node design/fun.mjs` for FUN/dv/interior and a
+scratch harness (`/tmp/damp.mjs`, fun.mjs's policy family plus a first-Harvest ->
+second-Harvest idle ruler) for first-cycle idle:
+
+| variant | sample | tau | FUN | dv% | median round | best hold | best seeds |
+|---|---|---|---|---|---|---|---|
+| live (shipped) | `rate(now)` | — | **1.8671** | 651.9 | 17.8 s | 6 | 391 |
+| A banked at Harvest | peak of the spent tree, no update in the round | 0 (freeze) | 0.243 | 34.3 | 15.8 s | 38 | 1143 |
+| A banked at Harvest | same, damped per round | 0.5 / 1 / 2 / 4 / inf | 0.184/0.194/0.100/0.108/0.164 | 24.9/24.0/13.2/11.9/21.6 | 16.5/19.3/16.8/9.0/1.8 s | 38/38/40/10/40 | 1140/1259/1370/1713/10134 |
+| B carried over the round | EMA of `rate(now)`, seconds, no reset | 20/40/80/200 | 0.192/0.179/0.170/0.153 | 23.9/24.8/22.6/21.8 | 1.5 s all | 26/30/40/40 | 8964/9487/10134/10134 |
+| C reset to the fresh tree | EMA of `rate(now)`, seconds | 12 | 0.1276 | — | 1.5 s (250 rounds) | — | — |
+
+**Why every variant fails, and it is one mechanism.** As soon as the goalpost stops
+tracking the live rate, income outruns it: the target becomes reachable at a depth far
+past the rung, the haul saturates at its 40-seed cap and every policy harvests at the
+same moment. `decision_value` falls 652% -> 24% (the best-vs-median choice disappears)
+and `fun.mjs` reports SPAM at a 1.5 s median round. Variant A is the mild version: it
+keeps the round length (15.8-19.3 s) but still triples the absolute haul (391 -> 1143)
+because each round digs to the cap, which is the same collapse seen from the seeds side.
+The live floor is not a side-effect to be damped; it is what makes "when do I Harvest" a
+decision, and it is also what bounds the round (pass 21: it binds at 13/13 Harvests).
+
+**Verdict: nothing shipped; `docs/grove/game.js` is unchanged and both instruments sit on
+their ratchets** (`fun.mjs --check` PASS 1.8671, dv 6.5192, hold 6 INTERIOR, median round
+17.8 s; `sim.mjs --check` 7/7 PASS, round medians 23.0 -> 22.5 s). Task #960 closed as a
+measured rejection, not deferred: the experiment it named has been run at seven time
+constants and the falsifier's own gate is what fails. The lesson filed with it: a
+falsifier whose first clause is already true on the filing tree cannot discriminate, so
+it should be measured before the task is written.
