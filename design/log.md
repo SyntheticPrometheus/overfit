@@ -2426,3 +2426,40 @@ human cadence); only 45 min shows the tail, and the raters' `wanted` lines are a
 rows being unaffordable, not about dead air. **Panel verdict: not worth it; keep the coarse Ring.**
 `node design/audience.mjs score design/audience/ring950/pack-{a,b}/panel-*.json --check` exits 1
 by design (a failed measurement, reported not cited as a ship reason).
+
+## 2026-12-15 (pass 21) — the worst term is the rung itself, measured at every Harvest
+
+Today's tree: `node design/fun.mjs --check` PASS (FUN 1.8671, decision_value 651.9%,
+false_choice 0%, idle 7 s, best policy hold 6 INTERIOR, median round 17.8 s);
+`node docs/grove/sim.mjs --check` 7/7 PASS (idle 17.0 s total / 14.0 s in the first
+5 min, round medians 23.0 s -> 22.5 s). Both instruments sit exactly on their ratchets,
+so the row's "one measured improvement" had no open term to take.
+
+**What was measured, not assumed.** Idle is the one term far from its floor, and the
+claim that it is "the rung push" is now a number, not a reading. Instrumenting
+`prestigeAt` at every Harvest of the 600 s sim prints `byHand` (10K x 2.5^h) against
+the rate floor (20 s x rate x seedMul^0.4): **the RATE floor binds at 13 of 13
+Harvests**, by 9x at h0 (10.0K vs 91.0K) and by 12-17 orders of magnitude after
+(1.23T vs 62.5K). So the goalpost is the live rate: every purchase raises the target
+and *extends* the hold by the same fraction it shortens the rebuild. Dead air is not a
+side-effect to be tuned away — at the current design it is the arithmetic of
+`RUNG_SECONDS` (20 s) minus what purchases give back, which is why the observed
+14-17 s stretch tracks the rung and not the purchase ladder.
+
+**Two candidate fixes were priced and rejected on the spot.** (1) A post-Harvest sap
+"stump" of 0, 0.6 and 1.0x the cheapest affordable node: idle 14.0 / 14.0 / 14.0 s in
+the first 5 min (total 17.0 / 16.8 / 16.8) — a node's worth of free sap moves the wall
+one node later and the hold is untouched. The greedy policy's 600 s haul is chaotic at
+that scale (77.1 sap/s vs 72.2K), so a single head-line number here is noise, which is
+the second reason not to ship it. (2) `RUNG_SECONDS` 20 -> 18 would cut idle ~2.5 s but
+fun.mjs's median round is 17.8 s against a hard 15 s floor (0.75 x 20, pinned in
+fun.mjs and gate.test.mjs) — it buys idle with the spam gate, exactly the #568/#647
+trap the last three passes rejected.
+
+**Verdict: nothing shipped.** The open experiment is the damped goalpost: sample the
+rate the floor is computed from over the round (a time constant, not the live value),
+so a purchase during the hold does not extend the goalpost and the player keeps buying
+into the wait. Falsifier: first-cycle idle must fall below 10 s with the fun.mjs median
+round still >= 15 s and the best policy still interior; if rounds collapse toward the
+floor, the rung is the thing holding the game up and the change is reverted. Filed as
+the remainder, not run today.
