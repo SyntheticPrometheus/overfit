@@ -76,13 +76,27 @@ export const RUNG_SEED_TRACK = 0.4;
 // sim.mjs's longest dead stretch fell 60.5 -> 19.0 s with the pause, and FUN
 // (1.311) and both hauls (215 / 48) were unchanged.
 export const TRELLIS_WAIT = 10;
+// A Graft is the Harvest's second axis: the deep push can be traded for a
+// permanent scion instead of seeds. The scion multiplies the *next rung* by
+// 0.6, so it is paid for by the ladder (a graft still advances it 2.5x) and
+// shortens rounds without paying the haul. It is a choice, not a constant:
+// the hold family never grafts and is bit-identical (deep.mjs measures the
+// split; a hold-18 policy that grafts at depth 18 and 36 plays 5 Harvests for
+// 91 seeds where the plain hold-18 policy plays 2 for 37). The 0.05 floor stops
+// a graft loop from making the rung free.
+export const SCION_RUNG = 0.6;
+export const SCION_FLOOR = 0.05;
+export const GRAFT_MIN_DEPTH = 2;   // below this a graft keeps nothing worth a Harvest
+export function scionMul(s) {
+  return Math.max(SCION_FLOOR, Math.pow(SCION_RUNG, s.scions || 0));
+}
 export function prestigeAt(s) {
-  const byHand = PRESTIGE_AT * Math.min(Math.pow(LADDER, s.harvests), LADDER_CAP);
+  const byHand = PRESTIGE_AT * Math.min(Math.pow(LADDER, s.harvests), LADDER_CAP) * scionMul(s);
   // The rate floor starts *after* the first Harvest. Before it, the rung is the
   // fixed 10K milestone: a player's own first-minute purchases must not move the
   // goalpost while they are still learning what a Harvest is (D5, 2026-11-24).
   const floor = s.harvests >= 1
-    ? RUNG_SECONDS * rate(s) * Math.pow(seedRateMul(s), RUNG_SEED_TRACK)
+    ? RUNG_SECONDS * rate(s) * Math.pow(seedRateMul(s), RUNG_SEED_TRACK) * scionMul(s)
     : 0;
   return Math.max(byHand, floor);
 }
@@ -199,7 +213,7 @@ export const node = id => BY_ID.get(id);
 
 export function newGame() {
   return {
-    sap: 0, totalSap: 0, seeds: 0, harvests: 0,
+    sap: 0, totalSap: 0, seeds: 0, harvests: 0, scions: 0,
     drip: 0,        // fraction of the next drip seed, carried across Harvests
     dripSeeds: 0,   // whole seeds the drip has paid this session (a tally, never spent)
     counts: { seed: 1 },   // id -> bought count; the Seed is the tree you start with
@@ -344,7 +358,7 @@ export function harvest(s) {
   const g = seedGain(s);
   if (!g) return 0;
   const kept = { seeds: s.seeds + g, seedUp: s.seedUp, harvests: s.harvests + 1,
-                 drip: s.drip, dripSeeds: s.dripSeeds };
+                 drip: s.drip, dripSeeds: s.dripSeeds, scions: s.scions || 0 };
   const keptNodes = {};
   if (rung(s, 'dry')) for (const [id, k] of Object.entries(s.counts)) keptNodes[id] = k;
   const fresh = newGame();
@@ -362,6 +376,22 @@ export function harvest(s) {
     for (const n of NODES) if (n.fx.unlock && s.counts[n.id]) s.unlocks[n.fx.unlock] = true;
   }
   return g;
+}
+
+// Graft: spend the ready Harvest on a permanent scion instead of seeds. It
+// carries the seed bank and the scions, resets the tree and advances the
+// ladder exactly as a Harvest does -- the payment is the haul it did not take.
+export function graftDepth(s) {
+  return canHarvest(s) ? s.totalSap / prestigeAt(s) : 0;
+}
+export function graft(s) {
+  const depth = graftDepth(s);
+  if (depth < GRAFT_MIN_DEPTH) return 0;
+  const kept = { seeds: s.seeds, seedUp: s.seedUp, harvests: s.harvests + 1,
+                 drip: s.drip, dripSeeds: s.dripSeeds, scions: (s.scions || 0) + 1 };
+  const fresh = newGame();
+  Object.assign(s, fresh, kept);
+  return 1;
 }
 
 export function buySeedUpgrade(s, id) {

@@ -1,5 +1,5 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
-         tap, tapValue, tick, canHarvest, seedGain, harvest, buySeedUpgrade, has,
+         tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST } from './game.js';
 
@@ -132,6 +132,13 @@ $('rain').addEventListener('click', () => {
 });
 
 $('harvest').addEventListener('click', doHarvest);
+$('graft').addEventListener('click', doGraft);
+
+function doGraft() {
+  if (!graft(s)) return;
+  hint(`grafted — the next rung is ${Math.round(scionMul(s) * 100)}% of what it was. The tree starts again, and this Harvest paid no seeds.`);
+  save(); draw(true);
+}
 
 function doHarvest() {
   const g = seedGain(s);
@@ -210,6 +217,13 @@ function draw() {
   if (has(s, 'harvest')) {
     hb.textContent = g ? `Harvest +${g}` : `Harvest at ${fmt(prestigeAt(s))} sap`;
     hb.disabled = !g;
+  }
+  const gb = $('graft');
+  const depth = graftDepth(s);
+  gb.hidden = !has(s, 'harvest') || depth < 2;
+  if (!gb.hidden) {
+    gb.textContent = `Graft · rung \u00d7${scionMul(s).toFixed(2)}`;
+    gb.disabled = depth < 2;
   }
 
   for (const n of NODES) {

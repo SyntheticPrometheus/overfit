@@ -2657,3 +2657,27 @@ hit from the other side). A deep end that pays in **rounds saved** has to be a s
 (the Harvest offering a graft/trade at depth, compared as its own policy family), not a
 lift inside the hold family. Filed as a content task with `design/deep.mjs --check` as its
 gate, so the branch closes itself when a deep policy loops and depth past the cap pays.
+
+## 2026-12-16 (pass 26) — #987: the Harvest gets a second axis, and the deep end loops at hold 26
+
+The fix #984/#985 said was content: `deep.mjs` showed no hold 18-40 played 5 Harvests
+(the deepest was hold 18 at 2), because a round past the rung is ~1000 s of saving.
+Adding depth *inside* the hold family was already measured to fail the ratchet, so the
+change is a choice at the Harvest:
+
+- **Graft** (`game.js graft`, `scionMul`): trade a ready Harvest's seeds for a permanent
+  scion, which multiplies the next rung by 0.6. It carries the seed bank and scions,
+  resets the tree and advances the ladder exactly as a Harvest does; the payment is the
+  haul it did not take. Depth < 2 is refused (a bare Harvest has nothing worth a scion).
+- **its own policy family** (`deep.mjs`): graft at depth 18x, each further scion needs
+  2x the depth, then farm the hold. Measured 1200 s, hold 26 with 3 scions reads
+  **5 takes + 3 grafts, 131 seeds** (median round 92 s); plain hold 26 is **1 Harvest,
+  26 seeds**. Best graft (131) still pays less than the hold family's best (391), so it
+  is a trade, not a free lift -- `deep.mjs` fails if it ever stops being one.
+- **ratchet unchanged, bit-identical**: `fun.mjs --check` PASS 1.8671 / dv 6.5192 /
+  hold 6 / 391 seeds INTERIOR (the hold family never grafts); `sim.mjs --check` 7/7;
+  `node --test design/*.test.mjs` PASS including the new `design/graft.test.mjs`.
+- `deep.mjs --check` now **PASSES**: a deep policy loops (5 Harvests), the graft is a
+  trade, and hold 40 still pays 46 past the old 40 cap.
+
+Open: the Pages proof (`design/pages.mjs`) has not been run for this commit yet.
