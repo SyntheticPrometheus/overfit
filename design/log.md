@@ -2503,3 +2503,40 @@ measured rejection, not deferred: the experiment it named has been run at seven 
 constants and the falsifier's own gate is what fails. The lesson filed with it: a
 falsifier whose first clause is already true on the filing tree cannot discriminate, so
 it should be measured before the task is written.
+
+## 2026-12-15 (pass 22) — audience panel on the current build `34aba3a`: VALID, 4/4, gap +0.92
+
+Blind A/B panel, same four personas (casual, gardener, optimizer, veteran), ten minutes
+each, pack rebuilt from this tree (`node design/audience.mjs pack --out
+design/audience/pack-latest`; live=A, dead=choice-poor control; `selftest` PASS before
+the pack). Raters read only `a.txt`, `b.txt` and `RUBRIC.md` — never `key.json` — and
+wrote one JSON each (`panel-<persona>-1215.json`).
+
+| rater | live | dead | pref |
+|---|---|---|---|
+| casual | 2.90 | 2.20 | live |
+| gardener | 3.60 | 2.60 | live |
+| optimizer | 3.30 | 2.20 | live |
+| veteran | 3.10 | 2.20 | live |
+
+4/4 prefer live, engagement gap **+0.92**, ENT 0.231, `score --check` exit 0 →
+**panel VALID**. Diagnostic only: `fun.mjs` still owns the FUN number (1.8671 on this
+tree); the panel may not veto `fun.mjs`.
+
+Gaps the `wanted` lines named, by minute — all four converge on **minute 6**:
+
+- minute 6 (casual): no one-tap buy-all for the early tree, so Roots..Trellis is re-bought
+  every minute by hand. Same buy-more stretch as 2026-12-01, moved earlier (minute 6, not 8).
+- minute 6 (optimizer): still no per-second gain on a node, so Bough (765B) vs Skyroot
+  (8.50T) cannot be priced against waiting. Third pass naming this; still open.
+- minute 6 (veteran): the Harvest is now a real choice (+5 seeds, player-timed) and B's
+  forced resets are gone — the remaining gap is an autobuyer *or* a reason to push past
+  Bough, i.e. the ladder past the rung has no new decision in it.
+- minute 7 (gardener): wants to keep growing toward Skyroot instead of rebuilding from
+  Roots each minute — the same complaint in growth language.
+
+Reading: the Harvest decision now registers (B's twice-a-minute auto-reset is what the
+panel is punishing, and it is exactly the defect the control was built to have), but the
+minutes *between* Harvests are still shopping. The 2026-12-01 entry called minutes 7-9
+the padding; after today the padding is minutes 6-8 and the cause is named twice: no
+price-per-second, no buy-all. No change made here — `fun.mjs` owns whether a fix helps.
