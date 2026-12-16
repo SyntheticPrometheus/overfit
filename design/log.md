@@ -2540,3 +2540,29 @@ panel is punishing, and it is exactly the defect the control was built to have),
 minutes *between* Harvests are still shopping. The 2026-12-01 entry called minutes 7-9
 the padding; after today the padding is minutes 6-8 and the cause is named twice: no
 price-per-second, no buy-all. No change made here — `fun.mjs` owns whether a fix helps.
+
+## 2026-12-16 (pass 23) — the panel's minute-6 pair is shipped as a label and a tap; the tap is not a policy
+
+Two gaps the panel named on three passes: no per-second price on a node (Bough
+765B vs Skyroot 8.50T could not be priced against waiting), and Roots..Trellis
+re-bought by hand every minute. Both are now in the page, and `fun.mjs` decided
+what shape the second one may take.
+
+- **price per second** (`game.js marginalRate`, `payback`, `secondsTo`): every
+  price now carries the payback it buys — price / the rate one more copy adds at
+  the current tree — and an owned one-off shows what it is still worth instead
+  of a bare ✓. Payback is the comparison the panel could not make by hand;
+  pinned in `docs/grove/aids.test.mjs` against the Bough/Skyroot pair.
+- **grow all** (`game.js buyAll`, `EARLY_COST` 250000 = Trellis): one tap buys
+  the affordable early tree. Order measured, not assumed: `design/buyorder.mjs
+  ORDER=cheap` reads **FUN 1.790 / 345 seeds** against dear's **1.867 / 391**,
+  so the button buys dearest-affordable-first; cheap-first would have made the
+  convenience cost 46 seeds.
+- **the button is an aid, not a policy**: `PREFIX=250000` (a hand that buys
+  only the early tree) collapses to **FUN 0.526 / 53 seeds / 106 s rounds**, so
+  the label says *grow all* and the rung shop stays the decision.
+
+Also fixed: `design/buyorder.mjs` could not run at all — it rewrote fun.mjs's
+game import but not gate.mjs's, so every ordering sweep died
+`ERR_MODULE_NOT_FOUND /tmp/docs/grove/game.js`. The shipped dear run reproduces
+FUN 1.867, which is the number that was being compared against from memory.

@@ -3,7 +3,9 @@
 // shopping policy for an alternative, so both the baseline and the compound
 // build are measured on the same policy family.
 //
-//   ORDER=dear|cheap|roi  SAVE=s  SEEDORDER=table|cheap  P=1 G=1 node design/buyorder.mjs
+//   ORDER=dear|cheap|roi  SAVE=s  SEEDORDER=table|cheap  PREFIX=cost  P=1 G=1
+//   PREFIX=250000  model the one-tap early-tree button: buy only nodes at or
+//                  under that price (docs/grove game.js EARLY_COST), nothing dearer
 //   ORDER=dear  the shipped policy (most expensive affordable node)
 //   ORDER=cheap cheapest affordable node (the game's own autoBuy order)
 //   ORDER=roi   the node with the highest log(rate gain) per sap
@@ -33,7 +35,9 @@ const block = `    let bought = 0;
       : SEED_UPGRADES;
     for (const u of seedOrder) if (s.seeds >= seedUpgradeCost(s, u) && buySeedUpgrade(s, u.id)) bought++;
     for (let guard = 0; guard < 50; guard++) {
-      const aff = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap);
+      const PREFIX = Number(process.env.PREFIX || 0);
+      const aff = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap
+        && (!PREFIX || costOf(s, n) <= PREFIX));
       if (!aff.length) break;
       const price = n => costOf(s, n);
       const r0 = rate(s);
@@ -61,5 +65,9 @@ let fun = readFileSync(join(root, 'design/fun.mjs'), 'utf8');
 const old = fun.match(/    let bought = 0;[\s\S]*?bought\+\+;\n    \}/)[0];
 fun = fun.replace(old, block).replace("from '../docs/grove/game.js';", "from './game.js';");
 writeFileSync(join(dir, 'fun.mjs'), fun);
-writeFileSync(join(dir, 'gate.mjs'), readFileSync(join(root, 'design/gate.mjs'), 'utf8'));
+// gate.mjs imports the game too, so the copy needs the same rewrite: without it
+// the run died ERR_MODULE_NOT_FOUND /tmp/docs/grove/game.js the day gate.mjs
+// gained that import (measured 2026-12-15).
+writeFileSync(join(dir, 'gate.mjs'), readFileSync(join(root, 'design/gate.mjs'), 'utf8')
+  .replace("from '../docs/grove/game.js';", "from './game.js';"));
 await import(pathToFileURL(join(dir, 'fun.mjs')).href);

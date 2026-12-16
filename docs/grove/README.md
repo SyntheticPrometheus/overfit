@@ -36,6 +36,13 @@ opening purchase between Roots and Trunk, so the first minute is choices. Its
 `+0.8` with Roots owned. An owned repeat node shows its next price and that
 real gain (`×1 · 14.4` / `+0.80/s`) instead of hiding the price behind `×1`.
 
+Every price carries a payback in seconds — the price divided by the gain one
+more copy adds at the current tree — so a Bough and a Skyroot can be compared
+against waiting, not against each other's zeros. **Grow all** buys the
+affordable early tree (everything up to Trellis) in one tap, dearest first,
+which is the order the measured-best policy buys in; it is a re-buy aid, not a
+buying policy (a hand that buys only that prefix reads FUN 0.526 against 1.867).
+
 Two controls are not the tree. **Rain** is one second of income per tap.
 **Restart** (bottom right) is the only action behind a confirmation, because it
 is the only one that keeps nothing: it erases the tree, the seeds and every seed

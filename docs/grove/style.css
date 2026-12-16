@@ -81,6 +81,13 @@ footer { display: flex; align-items: center; gap: 8px;
   color: #7d8b76; font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
   padding: 0 8px; min-height: 30px; cursor: pointer; }
 #restart:hover, #restart:focus-visible { color: #f0a08a; border-color: #a0503f; }
+/* the grow-all tap is a game action, not a settings link: it reads as one */
+#growall { flex: none; background: #1a2a1a; border: 1px solid #3f6b3a; border-radius: 6px;
+  color: var(--sap); font: inherit; font-size: 11px; letter-spacing: .04em;
+  padding: 0 10px; min-height: 30px; cursor: pointer; white-space: nowrap; }
+#growall[hidden] { display: none; }
+#growall:disabled { color: #55604f; border-color: #263024; background: none; cursor: default; }
+@media (pointer: coarse) { #growall { min-height: 44px; } }
 
 /* a hand is not a mouse: 44 px targets, and no hover-only affordance */
 @media (pointer: coarse) {

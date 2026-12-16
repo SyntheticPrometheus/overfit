@@ -269,6 +269,47 @@ export function buy(s, id, auto = false) {
 
 export function canHarvest(s) { return has(s, 'harvest') && s.totalSap >= prestigeAt(s); }
 
+// ---- pricing a node against waiting (panel, 2026-12-15, third pass) --------
+// The early tree is the stretch a player re-buys after every Harvest without a
+// decision in it: everything up to and including Trellis. `buyAll` is the
+// one-tap version of that stretch, dearest-affordable-first: that is the order
+// the measured-best policy buys in (design/fun.mjs), and cheap-first inside it
+// costs 46 seeds and 0.08 FUN (design/buyorder.mjs ORDER=cheap, 2026-12-15:
+// 1.790 vs 1.867). It buys only within `maxCost`, so it can never reach for a
+// rung the player would rather spend the same sap on -- and it must stay a
+// re-buy aid: a hand that *only* buys this prefix reads FUN 0.526.
+export const EARLY_COST = 250000;
+
+// What one more copy adds to the rate right now. Every flat is multiplied by
+// the muls and every mul multiplies what came before, so the marginal gain is
+// a function of the whole tree -- the label can no longer claim the base +0.5
+// of a Moss that is worth +0.8 with Roots.
+export function marginalRate(s, id) {
+  const counts = { ...s.counts, [id]: (s.counts[id] || 0) + 1 };
+  return rate({ ...s, counts }) - rate(s);
+}
+
+// Payback in seconds: price / gain. This is the comparison the panel could not
+// make by hand (Bough 765B vs Skyroot 8.50T): at a ×1.15 step the dear node is
+// a shorter wait than the cheap one, and a number in seconds says so.
+export function payback(s, id) {
+  const g = marginalRate(s, id);
+  return g > 0 ? costOf(s, node(id)) / g : Infinity;
+}
+
+export function secondsTo(s, n) { return costOf(s, n) / Math.max(1e-12, rate(s)); }
+
+export function buyAll(s, maxCost = EARLY_COST) {
+  let bought = 0;
+  for (let guard = 0; guard < 64; guard++) {
+    const opts = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap && costOf(s, n) <= maxCost)
+      .sort((a, b) => costOf(s, b) - costOf(s, a));
+    if (!opts.length || !buy(s, opts[0].id)) break;
+    bought++;
+  }
+  return bought;
+}
+
 export function seedGain(s) {
   if (!canHarvest(s)) return 0;
   const need = prestigeAt(s);

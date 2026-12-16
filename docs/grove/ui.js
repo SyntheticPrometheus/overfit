@@ -1,6 +1,7 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
          tap, tapValue, tick, canHarvest, seedGain, harvest, buySeedUpgrade, has,
-         prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET } from './game.js';
+         prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET,
+         buyAll, payback, marginalRate, secondsTo, EARLY_COST } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -115,6 +116,15 @@ function click(n) {
   save(); draw();
 }
 
+// One tap re-buys the early tree (Roots..Trellis), which a hand otherwise
+// re-taps every minute after a Harvest. It is the measured-best cheap-first
+// order and it never spends past EARLY_COST, so a held saving is untouched.
+$('growall').addEventListener('click', () => {
+  const n = buyAll(s);
+  hint(n ? `grew ${n} node${n === 1 ? '' : 's'} — the early tree is back` : 'nothing in reach to grow yet');
+  save(); draw();
+});
+
 $('rain').addEventListener('click', () => {
   const v = tap(s);
   hint(`rain: +${fmt(v)} sap`);
@@ -187,6 +197,13 @@ function draw() {
     ? `Each Harvest pays ${SEED_DRIP} seeds/s for the rest of this session, up to ${SEED_DRIP_BUDGET}. ${s.dripSeeds} paid so far.`
     : '';
 
+  const ga = $('growall');
+  const reach = NODES.filter(n => available(s, n) && costOf(s, n) <= EARLY_COST);
+  const afford = reach.filter(n => costOf(s, n) <= s.sap).length;
+  ga.hidden = reach.length === 0;
+  ga.disabled = afford === 0;
+  ga.textContent = afford ? `grow all ·${afford}` : 'grow all';
+
   const hb = $('harvest');
   const g = seedGain(s);
   hb.hidden = !has(s, 'harvest');
@@ -203,21 +220,35 @@ function draw() {
     el.className = 'node' + (own && !n.repeat ? ' owned' : afford ? ' ready afford' : avail ? ' ready' : ' locked');
     if (own && n.repeat) el.className += ' owned';
     const small = el.querySelector('small');
+    // Every price now carries its payback in seconds (price / the gain one more
+    // copy adds at the current tree), so two nodes of different size can be
+    // compared against waiting instead of against each other's zeros: the
+    // panel asked for this at minute 6 on three separate passes.
+    const pay = avail ? payback(s, n.id) : Infinity;
+    const payTxt = Number.isFinite(pay) ? `⏱${fmt(pay)}s` : '';
     if (own && n.repeat) {
       const k = s.counts[n.id] || 0;
       if (k >= (n.max || 1)) { small.textContent = `×${k} · max`; el.title = `${n.name} — ${n.desc}`; }
       else {
-        // The next price and the gain it would actually give, not the base
-        // `flat` alone: every flat is multiplied by the rate's muls, so a
-        // +0.5 Moss is +0.8 with Roots and its label said +0.5 (2026-12-14).
         const c = costOf(s, n);
-        const gain = rate({ ...s, counts: { ...s.counts, [n.id]: k + 1 } }) - cur;
-        small.innerHTML = `×${k} · ${fmt(c)}<br>+${fmt(gain)}/s`;
-        el.title = `${n.name} ×${k} · next ${fmt(c)} sap · +${fmt(gain)}/s — ${n.desc}`;
+        const gain = marginalRate(s, n.id);
+        small.innerHTML = `×${k} · ${fmt(c)}<br>+${fmt(gain)}/s · ${payTxt}`;
+        el.title = `${n.name} ×${k} · next ${fmt(c)} sap · +${fmt(gain)}/s ` +
+          `· pays for itself in ${fmt(pay)}s — ${n.desc}`;
       }
     }
-    else if (own) small.textContent = '✓';
-    else small.textContent = avail ? fmt(costOf(s, n)) : '';
+    else if (own) {
+      // An owned one-off keeps earning, so it shows what it is worth now rather
+      // than a tick with no number behind it.
+      small.textContent = `✓ +${fmt(marginalRate(s, n.id))}/s`;
+      el.title = `${n.name} — ${n.desc}`;
+    }
+    else if (avail) {
+      small.innerHTML = `${fmt(costOf(s, n))}<br>${payTxt}`;
+      el.title = `${n.name} — ${fmt(costOf(s, n))} sap (${fmt(secondsTo(s, n))}s of income) ` +
+        `· pays for itself in ${fmt(pay)}s — ${n.desc}`;
+    }
+    else small.textContent = '';
   }
 
   for (const line of svg.children) {
