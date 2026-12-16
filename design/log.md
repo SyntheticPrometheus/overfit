@@ -2566,3 +2566,49 @@ Also fixed: `design/buyorder.mjs` could not run at all — it rewrote fun.mjs's
 game import but not gate.mjs's, so every ordering sweep died
 `ERR_MODULE_NOT_FOUND /tmp/docs/grove/game.js`. The shipped dear run reproduces
 FUN 1.867, which is the number that was being compared against from memory.
+
+## 2026-12-16 (pass 24, 07:00) — the rung and haul constants are at a local max; every gain the grid found is paid for with the best haul, and the gate refuses it
+
+Swept on the tree #981 shipped (`7195737`), every point in a copy under `mktemp -d`
+with `design/fun.mjs` at 1200 s, so the shipped tree was never edited.
+
+**Axis 1 — `RUNG_SECONDS`** (`QS=0 node design/gainsweep.mjs`, today's tree; harvests
+are the window's count, the spam ruler is the median round):
+
+| rung | FUN | hold | best/median seeds | harvests | idle |
+|---|---|---|---|---|---|
+| 24 | **1.981** | 5 | 329/55 | 62 | 4 s |
+| 22 | 1.882 | 5 | 339/57 | 64 | 4 s |
+| 23 | 1.882 | 5 | 339/57 | 64 | 4 s |
+| **20 (shipped)** | **1.867** | 6 | **391/52** | 62 | 7 s |
+| 18 | 1.830 | 6 | 415/69 | 66 | 4 s |
+| 26 | 1.793 | 4 | 284/47 | 63 | 2 s |
+| 19 | 1.785 | 6 | 396/66 | 63 | 4 s |
+| 21 | 1.708 | 5 | 345/58 | 65 | 4 s |
+
+Rung 24 buys **+6.1% FUN (1.867 -> 1.981)** and **-3 s idle**, and it cannot ship:
+the best haul falls 391 -> 329 seeds on the same run. `design/gate.mjs` states the
+rule the number is obeying — the ratio may fall while both hauls rise, never while
+an absolute haul fell — and it is the rule that stops a knife-edged policy from
+scoring as a decision (2026-11-30, #568). 18 is the mirror case: best 415 seeds,
+FUN 1.830, refused by the FUN floor. The two axes cross between 18 and 20: FUN wants
+a longer rung, the haul wants a shorter one, and 20 is the measured point between.
+
+**Axis 2 — the haul constants**, each patched alone in the same harness
+(cap 40/50/60, `HAUL_REBUILD_SPAN` 6/8/10, `SEED_DRIP` 0.00035/0.0005/0.0007,
+`HAUL_REBUILD_BONUS` 0.7/0.85/1.0):
+
+- the **40-seed cap is inert** (50 and 60 read 391/52/1.867 identically; nothing reaches it);
+- **span 8** compresses the family (median 52 -> 62, FUN 1.704) and **span 10** does it harder (median 85, FUN 1.417) — a wider rebuild bonus pays the middle of the family, which is exactly what `false_choice` is built to punish;
+- **drip 0.0005** loses 18 seeds and 3 Harvests (373/59, FUN 1.669); **0.0007** pays the median (62) more than the best (391 unchanged) and reads 1.773;
+- **bonus 1.0 and 0.7** both read 377/52/1.833, so the shipped 0.85 is a peak, not a slope.
+
+**Verdict: nothing shipped; `docs/grove/game.js` is unchanged and both instruments sit
+on their ratchets** (`fun.mjs --check` PASS 1.8671, dv 651.9%, hold 6 INTERIOR, median
+round 17.8 s; `sim.mjs --check` 7/7 PASS, round medians 23.0 -> 22.5 s). What the
+grid says is that the economy's constants have no free improvement left: the FUN
+term and the absolute-haul term now point in opposite directions, and the gate is
+right to keep both. The next move is therefore not a constant — it is content: the
+audience panel's minute-6 gap ("no reason to push past Bough, the ladder past the rung
+has no new decision in it") filed as a design task with the falsifier that would
+retire it.
