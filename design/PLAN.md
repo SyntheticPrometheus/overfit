@@ -75,7 +75,10 @@ Pacing claims: `node docs/grove/sim.mjs --check`.
    Keep it only if the targeted term moved and no claim regressed — otherwise
    revert and record the negative result (a rejected experiment is a day's work,
    not a failure).
-5. **Commit + push + one text**, with the before/after numbers.
+5. **Commit + push + prove it is live + one text.** `node design/pages.mjs`
+   fails unless the newest Pages build's commit is HEAD and the served files
+   match the blobs at HEAD; a 200 from an old build is not a deploy (#985).
+   Then one text, with the before/after numbers.
 
 ## Backlog, in the order the instrument ranks it
 

@@ -7,7 +7,7 @@ beats two guesses across both.
 
 Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
 
-1. `cd ~/Projects/overfit && node design/fun.mjs --check && node --test design/gate.test.mjs design/shop.test.mjs && node docs/grove/sim.mjs --check && HOLD=15 node design/playtest.mjs --check && node design/restart.test.mjs`
+1. `cd ~/Projects/overfit && node design/fun.mjs --check && node --test design/gate.test.mjs design/shop.test.mjs design/pages.test.mjs && node docs/grove/sim.mjs --check && HOLD=15 node design/playtest.mjs --check && node design/restart.test.mjs`
 2. Pick the worst term; write the hypothesis + the number it must move here in
    `design/log.md` (append a dated entry; one entry per day, newest last). A task
    that quotes a number was measured on the tree of its filing: re-run that
@@ -28,9 +28,14 @@ Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
    keep it only if the targeted term moved and no claim regressed. `fun.mjs`
    raises `fun-baseline.json` on a plain run that beats it, so the ratchet cannot
    go stale (it stood at 0.5971 while 0.7033 had shipped).
-6. Commit, push to `SyntheticPrometheus/overfit` (main), verify the live file hash
-   with curl, then send the owner one text: what changed, the before/after
-   number, the URL.
+6. Commit, push to `SyntheticPrometheus/overfit` (main), then prove the push is
+   what the site serves: `node design/pages.mjs` (waits up to 5 min for the
+   Pages build of HEAD, then compares every live GROVE file's sha256 with the
+   blob at HEAD). An HTTP 200 is not the check — on 2026-12-16 the site answered
+   200 from a build 19 h old and #981 was never live (task #985). If it fails,
+   the change is not live: do not send a "shipped" text. Report the stale commit
+   and its age, and file the bug with both. Only when it passes, send the owner
+   one text: what changed, the before/after number, the URL.
 
 If the change is not ready, ship nothing and say so with the measurement — a
 weakened claim is worse than a quiet day.
