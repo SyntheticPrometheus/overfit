@@ -79,7 +79,7 @@ a stale table behind).
 | +8 | 6 | 17 | 23 |
 | +15 | 3 | 9 | 28 |
 | +25 | 3 | 6 | 30 |
-| +40 (the cap) | 4 | 6 | 25 |
+| +40 (the deepest hold) | 4 | 6 | 25 |
 
 The same run also prints **which shop line owns each rung** (task #830). At 10 h
 the cheap lines hold about half of every row — Germinate + Thin Bark lead

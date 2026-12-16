@@ -2612,3 +2612,48 @@ right to keep both. The next move is therefore not a constant — it is content:
 audience panel's minute-6 gap ("no reason to push past Bough, the ladder past the rung
 has no new decision in it") filed as a design task with the falsifier that would
 retire it.
+
+## 2026-12-16 (pass 25, 08:20) — #984: the falsifier as filed is already true; the deep end is one long round, and the cap it was blamed on was the one thing that could be fixed
+
+Task #984 asked for "a decision past Bough" with the falsifier *"at hold 18-40 the deep
+policies must not all sit at the 40-seed cap, and the best policy must stay interior with
+best seeds >= 391"*. Run on the filing tree (`469b298`) with the new probe, that reads
+**true**: holds 18-40 pay 37/22/26/62/39/39/40 seeds and only hold 40 sits at the cap, and
+the best policy is hold 6 at 391 seeds, INTERIOR. Same defect as #960's falsifier (a first
+clause already satisfied on the tree that filed it cannot discriminate), so the task is
+restated in `design/deep.mjs --check`, where the deep end has to pass two clauses that
+fail today:
+
+| hold | seeds | Harvests | hauls | depths |
+|---|---|---|---|---|
+| 18 | 37 | 2 | [19,18] | [93,36] |
+| 22 | 22 | 1 | [22] | [127] |
+| 26 | 26 | 1 | [26] | [169] |
+| 30 | 62 | 2 | [32,30] | [271,63] |
+| 34 | 39 | 1 | [39] | [394] |
+| 38 | 39 | 1 | [39] | [394] |
+| 40 | 40 | 1 | [40] | [541] |
+
+Two things the total-seed family hides:
+
+1. **the deep end is not a loop.** No hold from 18 to 40 makes more than **2** Harvests in
+   1200 s: past Bough a round is a save of 1000+ s for one node, and the "decision" is
+   whether to sit through it. Clause: some deep policy must play >= 5 Harvests. Still FAIL
+   after this pass — it is content (below), not a constant.
+2. **the cap was not inert.** Pass 24 recorded "the 40-seed cap is inert (50 and 60 read
+   391/52/1.867 identically; nothing reaches it)" — measured on the *best* policy, which
+   never gets near it. The deepest push does: hold 40 pays exactly 40 at depth 541, i.e.
+   everything past depth ~400 was thrown away. Raised the cap **40 -> 50**: hold 40 now
+   pays **46** seeds. `fun.mjs --check` PASS 1.8671 / dv 6.5192 / hold 6 / 391 seeds
+   INTERIOR (bit-identical), `sim.mjs --check` 7/7, `strategy.mjs --check` 12/12 + README
+   table match, `node --test design/*.test.mjs` 22/22 (the cap literal in shop.test.mjs
+   moved with it), `HOLD=15 playtest.mjs --check` PASS.
+
+Why not the loop clause in the same pass: the only way to give a deep policy 5 rounds is to
+hand back something that shortens its rebuild, and every version of that lifts the deep
+hauls above the 60-90 band the median sits in — median 52 -> 62-70 makes decision_value
+fall 651% -> ~460% and FUN 1.867 -> ~1.76, so `gate.mjs` refuses it (the same wall pass 24
+hit from the other side). A deep end that pays in **rounds saved** has to be a second axis
+(the Harvest offering a graft/trade at depth, compared as its own policy family), not a
+lift inside the hold family. Filed as a content task with `design/deep.mjs --check` as its
+gate, so the branch closes itself when a deep policy loops and depth past the cap pays.

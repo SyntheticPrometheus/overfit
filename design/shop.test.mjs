@@ -52,9 +52,11 @@ test('the kept share is paid for by the Harvest haul (task #832)', () => {
   d.unlocks = { harvest: true };
   d.harvests = 1;
   d.counts = { seed: 1, moss: 9, tap: 2 };
-  d.totalSap = 1e12;                   // a capped +40 haul
-  assert.equal(seedGain(d), 40);
-  assert.equal(harvest(d), 40);
+  // The cap is 50, not 40 (2026-12-16): 40 read exactly at the cap on the
+  // deepest push of design/deep.mjs, so depth past it bought nothing there.
+  d.totalSap = 1e12;                   // a capped +50 haul
+  assert.equal(seedGain(d), 50);
+  assert.equal(harvest(d), 50);
   assert.deepEqual(d.counts, { seed: 1, moss: 1 }, 'a deep haul keeps a share of the big count');
 });
 

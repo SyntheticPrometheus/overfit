@@ -87,7 +87,9 @@ const show = (label, r) =>
 
 // The thresholds the README table reports, in the order it reports them.
 const DEPTHS = [2, 5, 8, 15, 25, 40];
-const CAP_LABEL = { 2: '+2 seeds (as soon as it is possible)', 40: '+40 (the cap)' };
+// The deepest row is hold 40, not the cap: the cap is 50 (2026-12-16), so the
+// row and the ceiling are no longer the same policy.
+const CAP_LABEL = { 2: '+2 seeds (as soon as it is possible)', 40: '+40 (the deepest hold)' };
 const depth = {};
 
 console.log('Harvest depth (4 Rain taps/s):');
@@ -127,9 +129,9 @@ const orderMove = Math.max(...Object.values(orders)
   .flatMap(r => rungs(r).map((v, i) => Math.abs(v - baseOrder[i]))));
 const sameOrders = orderMove <= 1;
 const claims = [
-  ['harvesting at +2 beats waiting for the +40 cap at 10 min',
+  ['harvesting at +2 beats waiting for +40 at 10 min',
     depth[2][600].rungs >= depth[40][600].rungs],
-  ['harvesting at +2 beats waiting for the +40 cap at 1 h',
+  ['harvesting at +2 beats waiting for +40 at 1 h',
     depth[2][3600].rungs >= depth[40][3600].rungs * 1.4],
   ['at 10 h frequency is priced: waiting for +15 beats harvesting at +2 by 1.4x',
     depth[15][36000].rungs >= depth[2][36000].rungs * 1.4],
@@ -147,7 +149,7 @@ const claims = [
   // a flat row is the failure — any row, not just the patient one.
   ['no depth row saturates: at 10 h every row has bought more rungs than at 1 h',
     DEPTHS.every(k => depth[k][36000].rungs > depth[k][3600].rungs)],
-  ['the cap row does not saturate: waiting for +40 climbs 2x its 1 h count at 10 h',
+  ['the deepest row does not saturate: waiting for +40 climbs 2x its 1 h count at 10 h',
     depth[40][36000].rungs >= depth[40][3600].rungs * 2],
   ['buy order moves no mark by more than one rung (cheapest vs dearest node, cheapest vs Germinate-first seed)',
     sameOrders],

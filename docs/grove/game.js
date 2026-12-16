@@ -327,7 +327,15 @@ export function seedGain(s) {
   // keeps the row alive without the frequency loop a full multiplier creates
   // (full strength is 86 Harvests in 20 min, spam at 1.802 FUN).
   g *= 1 + 0.26 * (seedGainMul(s) - 1);
-  g = Math.min(40, Math.floor(g));
+  // The haul is capped so no single Harvest can inflate the economy, but the
+  // cap is a ceiling on *depth*, and 40 was measured wrong for the deep end:
+  // design/deep.mjs reads hold 40 at depth 541 paying exactly 40 -- at the cap,
+  // so a push past it bought nothing. 40 was called inert on 2026-12-16 by
+  // sweeping cap 50/60 on the *best* policy, which never gets near it; the
+  // deepest push does. 50 is the measured point that pays depth (hold 40 reads
+  // 46 seeds) while fun.mjs (1.8671, hold 6, 391 seeds), sim.mjs and
+  // strategy.mjs --check are all bit-identical, so nothing shallow moved.
+  g = Math.min(50, Math.floor(g));
   if (s.harvests === 0) g = Math.max(g, FIRST_HARVEST_SEEDS);
   return g;
 }
