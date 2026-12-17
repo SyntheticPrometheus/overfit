@@ -2781,3 +2781,66 @@ Verification: `cargo test --release` 4/4 (gradcheck, floors, round-one decision,
 round flow); the default-knob binary and the pre-change binary both read FUN
 0.1295015 / dv 0.1842 / 7-of-8 contested at `ROUNDS=8`, so the shipped path is
 unchanged; the sweep table is one binary, four env settings, same 52 s per run.
+
+## 2026-12-17 (panel) — the Bough change audited by 3 testers + 2 debators (1108dd8, daily-loop step 4)
+
+**Why**: task #750 — the 12-05 daily loop ran the change (commit 1108dd8) and
+skipped step 4 of `design/PLAN.md` §"The daily loop" (the tester/debator
+panel) at the wall clock. The change has been shipping for twelve days on one
+policy's numbers; this is the panel it never got.
+
+**Method**: two read-only git worktrees of this repo — BOUGH `1108dd8`, PARENT
+`a1574ef` — so every number below is a differential on the same tree state, not
+a memory. Testers: (1) greedy `sim.mjs` at 600/1200/1800/3600 s, (2) human-cadence
+`playtest.mjs` at HOLD 4/15/25 x 10/30 min, (3) harvest-depth `strategy.mjs`
+table row by row + `gate.test.mjs`/`layout.test.mjs` (the only two test files that
+exist at this commit).
+
+**Confirmed**: FUN 1.4325 -> 1.4785 and `fun.mjs --check` exit 0 on both;
+decision_value 364.6% identical, false_choice 0, best hold 4 INTERIOR, 55
+harvests, bestSeeds 223 / median 48 all identical; `sim.mjs --check` 7/7 both;
+`strategy.mjs --check` 0 both; the +8 row at 10 h 21 -> 22 reproduced; the 30-min
+stalls improve 43.3 -> 33.8 s and 57.8 -> 56.0 s. No claim the change makes is
+false, and no test passes on PARENT and fails on BOUGH.
+
+**Costs the change paid, measured (these are now the record)**:
+| differential | PARENT | BOUGH |
+|---|---|---|
+| 0 tap/s, 10 min rungs | 3r | 2r |
+| greedy harvests in 600 s | 11 | 9 (last at 448 s vs 568 s) |
+| greedy worst stall, 600 s | 18.5 s | 20.5 s |
+| HOLD=4 playtest, 10 min | 9 harvests (58.8 s gap) | 8 harvests (69.9 s gap), 15 seeds unbanked at the end |
+| HOLD=4 choices/min | 12.4 | 10.9 |
+The 600-s rows are the same numbers the README re-measured (9 Harvests, 20.5 s
+stall), so the cost is disclosed in the docs, not hidden — but it is a cost, and
+the entry above only claimed the gain.
+
+**Debator 1 (NOISE)**: sustained the case that the whole delta is the idle factor
+(sensitivity: 7 -> 0 s is +0.1108 FUN at dv 3.6458, so 7 -> 4 s buys +0.0455 of
+the +0.1108 available; `maxIdleSample` even worsens 52 -> 55 s), and set the
+decision rule "keep only if decision_value >= +10 pp or choices/min rises". Its
+own flip condition fired: removing the bough returns FUN 1.4325 / idle 7 s and no
+decision metric moves >5%, and no gap-filler can be asked to move decision_value
+without becoming a decision change. **Verdict: NOISE is not sustained as a ground
+for revert.**
+
+**Debator 2 (TOO_SMALL)**: measured its own alternatives. A second gap node (Limb
+3e12, x1.15, max 6) FAILS `fun.mjs --check` (FUN 1.399, idle 5 s, 211 seeds); the
+commit's own "Next" lever — halving Roots/Trunk/Deep Roots to 3/12/45 — leaves FUN
+1.4785 and idle 4 s (no gain at all), and cutting them 6x (1/4/15) buys
+decision_value 3.6458 -> 3.7292 (FUN 1.4956) while idle stays 4 s. So the
+"first three prices" lever is real but worth +0.017 and cannot pay the idle term;
+bough is not superseded by a better available change. **Verdict: TOO_SMALL is a
+statement about the remaining headroom (+0.0575 FUN at idle 0), not a defect in
+this change.**
+
+**Panel fold**: 5/5 arms returned numbers, all folded `pass` (`pi-delegate
+verdict`). Kept: 1108dd8 stands, with the three costs above written down. Open:
+idle 4 s = +0.0575 FUN left in the idle term, and the next lever is a currency
+`rate(s)` cannot spend (the dv lever), not another gap node.
+
+**Test-quality findings (pre-existing, not bough)**: `sim.mjs`'s "Harvest
+unlocked and taken under 5 min" claim survives `PRESTIGE_AT = 1e9` (first harvest
+only moves 26.3 -> 45.0 s, still < 300 s — the claim is near-vacuous);
+`playtest.mjs` never prints the final minute row (MINUTES=10 prints 1-9) and divides
+the decisions/min figure by MINUTES. Filed for the next ruler pass.
