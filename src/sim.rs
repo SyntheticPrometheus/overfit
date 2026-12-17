@@ -224,6 +224,10 @@ pub fn plan() {
 // `sim policies --check` gates against design/overfit-baseline.json and fails if
 // FUN falls, the best haul falls, or the median falls below 90% of baseline.
 
+fn knob(name: &str, default: f64) -> f64 {
+    std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
+}
+
 struct Pol {
     name: &'static str,
     lr: f64,
@@ -281,6 +285,8 @@ struct Trace {
 fn play(p: &Pol, rounds: u32) -> Out {
     let mut g = Game::new();
     g.set_lr(p.lr);
+    g.win_scale = knob("WIN_SCALE", 1.0);
+    g.win_compound = knob("WIN_COMPOUND", 0.0);
     let mut dead_steps = 0u32;
     let mut max_dead = 0u32;
     let mut removed = 0.0;

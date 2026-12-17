@@ -457,6 +457,11 @@ pub struct Game {
     pub last_end: f64,
     pub run_steps: u64,
     pub paused: bool,
+    /// Win-payout knobs, set only by the measurement harness (`sim policies`):
+    /// a win pays `WIN_PAYOUT * (win_scale + win_compound * wins_banked)`.
+    /// The shipped game leaves them at 1.0 and 0.0, i.e. the flat payout.
+    pub win_scale: f64,
+    pub win_compound: f64,
 }
 
 impl Game {
@@ -494,6 +499,8 @@ impl Game {
             last_end: f64::NAN,
             run_steps: 0,
             paused: false,
+            win_scale: 1.0,
+            win_compound: 0.0,
         };
         g.begin_round(true);
         g
@@ -704,8 +711,10 @@ impl Game {
         self.best_ever = self.best_ever.min(self.loss);
         if self.loss < h {
             self.phase = PHASE_WIN;
+            let banked = self.wins;
             self.wins += 1;
-            self.compute += WIN_PAYOUT;
+            let payout = WIN_PAYOUT * (self.win_scale + self.win_compound * banked as f64);
+            self.compute += payout;
             self.code = 1;
         } else {
             self.phase = PHASE_LOSS;

@@ -2733,3 +2733,51 @@ The live target is the one the 12-16 panel named and today re-confirmed: minutes
 floor, plus the gardener's away-line/intact-tree want. That is a `prestigeAt`
 balance change (floor fixed per round instead of per tick) or a new Harvest
 choice, and it needs the panel before it ships — filed as a task, not guessed.
+
+## 2026-12-17 (overfit, task #728) — a win that compounds makes the shop empty, not FUN; measured and rejected
+
+#705 left one lever open: a round win pays `WIN_PAYOUT` 16 FLOPs against ~210
+earned in 8 rounds (7.6%), so the claim can decide who wins and still not move
+`removed`. Task #728 asked for a win that *compounds* instead of another claim
+calibration. `Game` now carries two measurement knobs, default-inert
+(`win_scale` 1.0, `win_compound` 0.0): a win pays
+`WIN_PAYOUT * (win_scale + win_compound * wins_banked)`. `sim policies` reads
+`WIN_SCALE` / `WIN_COMPOUND`. Nothing else changed; at defaults the payout is
+arithmetic-identical to the shipped `+16.0`.
+
+Hypothesis (before the sweep): if the win's FLOPs are large enough to buy in the
+parent shop, early wins compound into later rounds and `removed` rises more than
+the dead term falls.
+
+Measured, `ROUNDS=8 target/release/sim policies` (8 rounds is the comparative
+instrument here; the gated instrument is the 16-round one, baseline FUN 0.0293718):
+
+| variant | FUN | best removed | dv | false_choice | dead | wins best/med | contested |
+|---|---|---|---|---|---|---|---|
+| flat 16 (HEAD) | 0.1295015 | 0.422 | 18.42% | 8.3% | 17.7 s | 7 / 6 | 7/8 |
+| flat 64 (`WIN_SCALE=4`) | 0.0638462 | 0.500 | 18.56% | 33.3% | 70.0 s | 8 / 6 | 7/8 |
+| flat 128 (`WIN_SCALE=8`) | 0.0313500 | 0.474 | 9.09% | 25.0% | 97.3 s | 8 / 8 | 8/8 |
+| compound 0.5 | 0.0634320 | 0.434 | 16.30% | 41.7% | 35.0 s | 8 / 7 | 7/8 |
+| compound 1.0 | 0.1060954 | 0.421 | 28.65% | 33.3% | 52.5 s | 8 / 5.5 | 7/8 |
+
+**The lever is real money and it loses FUN.** Scale 8 pays 1,234 FLOPs in 8
+rounds against a shop whose 16 upgrades cost 334 in total: the whole shop is
+bought out early in the round, then nothing is affordable for the rest of it, so
+the longest dead stretch per round goes 17.7 s -> 97.3 s. FUN multiplies by
+`1/(1+dead/90)`, 0.83 -> 0.48, while `removed` moves 0.422 -> 0.474. Compounding
+is worse for a second reason: it pays the policies that already win, so best
+wins 8/8 while median wins drop to 5.5 and false_choice jumps to 42% — every
+buyer converges on the saturated shop (the 2026-12-03 "all buyers win" symptom,
+with the cause reversed).
+
+Verdict: **rejected, nothing shipped**; the knobs stay default-inert as the seam
+that reproduces the table. The mispricing is not the payout, it is the shop:
+extra FLOPs have nowhere to go once 334 is spent. A payout fix without new
+upgrades past `U_WARM` cannot steer FUN, and the contested-rounds guard held at
+7-8/8 across every variant, so the claim is still the only thing separating
+buying orders.
+
+Verification: `cargo test --release` 4/4 (gradcheck, floors, round-one decision,
+round flow); the default-knob binary and the pre-change binary both read FUN
+0.1295015 / dv 0.1842 / 7-of-8 contested at `ROUNDS=8`, so the shipped path is
+unchanged; the sweep table is one binary, four env settings, same 52 s per run.
