@@ -1,7 +1,8 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET,
-         buyAll, payback, marginalRate, secondsTo, EARLY_COST } from './game.js';
+         buyAll, payback, marginalRate, secondsTo, EARLY_COST,
+         contribution, secondsToHarvest } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -215,7 +216,11 @@ function draw() {
   const g = seedGain(s);
   hb.hidden = !has(s, 'harvest');
   if (has(s, 'harvest')) {
-    hb.textContent = g ? `Harvest +${g}` : `Harvest at ${fmt(prestigeAt(s))} sap`;
+    // The wait is priced in seconds as well as sap: the panel could compare two
+    // purchases but not a purchase against waiting (task #684).
+    hb.textContent = g
+      ? `Harvest +${g}`
+      : `Harvest at ${fmt(prestigeAt(s))} sap \u00b7 ${fmt(secondsToHarvest(s))}s`;
     hb.disabled = !g;
   }
   const gb = $('graft');
@@ -254,7 +259,7 @@ function draw() {
     else if (own) {
       // An owned one-off keeps earning, so it shows what it is worth now rather
       // than a tick with no number behind it.
-      small.textContent = `✓ +${fmt(marginalRate(s, n.id))}/s`;
+      small.textContent = `✓ +${fmt(contribution(s, n.id))}/s`;
       el.title = `${n.name} — ${n.desc}`;
     }
     else if (avail) {

@@ -311,6 +311,24 @@ export function payback(s, id) {
   return g > 0 ? costOf(s, node(id)) / g : Infinity;
 }
 
+// What a node you already hold is worth *now*: the rate you would lose if it
+// were gone. `marginalRate` prices the next copy, which is correct for a repeat
+// and a phantom for a one-off (a second Heartwood cannot be bought), so the page
+// read "\u2713 +90/s" for a single Heartwood worth +20/s \u2014 the number the
+// optimizer asked for at minute 8 (task #684, 2026-12-16).
+export function contribution(s, id) {
+  const counts = { ...s.counts };
+  delete counts[id];
+  return rate(s) - rate({ ...s, counts });
+}
+
+// Seconds of current income until the next Harvest is legal, so a purchase's
+// payback and the wait for a Harvest are one comparison (0 when it is ready).
+export function secondsToHarvest(s) {
+  if (canHarvest(s)) return 0;
+  return Math.max(0, (prestigeAt(s) - s.totalSap) / Math.max(1e-12, rate(s)));
+}
+
 export function secondsTo(s, n) { return costOf(s, n) / Math.max(1e-12, rate(s)); }
 
 export function buyAll(s, maxCost = EARLY_COST) {

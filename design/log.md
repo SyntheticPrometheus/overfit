@@ -2681,3 +2681,30 @@ change is a choice at the Harvest:
   trade, and hold 40 still pays 46 past the old 40 cap.
 
 Open: the Pages proof (`design/pages.mjs`) has not been run for this commit yet.
+
+## 2026-12-16 (pass 27) — task #684: the owned node's value was 0, and the Harvest wait is now seconds
+
+The 12-15 panel's minute-8 gaps, re-measured on today's tree (`transcript.mjs
+--variant live --minutes 10 --hold 5`): minutes 7-9 still name no new node
+(`Bough 765B · Skyroot 8.50T` for three minutes), so the padding is real. Two of
+the three gaps the panel named were missing *numbers*, not missing content:
+
+- **owned nodes read `✓ +0/s`**. `marginalRate` prices the *next copy*, and a
+  non-repeat's effect never scales with its count (`rate()` uses `k` only for
+  `repeat`), so every owned one-off — Heartwood II, Spiral, Skyroot — showed the
+  phantom's 0. `game.js contribution(s,id)` is the rate you would lose if the
+  node were gone, and the page shows that. Measured on a deep tree: Heartwood
+  reads **+1.2M/s** where the page said 0, and the next-copy number is exactly 0.
+- **the Harvest wait had no duration**. `game.js secondsToHarvest` prices the
+  rest of the rung in seconds of current income, and the Harvest button reads
+  `Harvest at 1.63T sap · 42.5s`. The transcript now prints payback on `Next in
+  the tree` and the ETA on the rung, so the panel can see the comparison next
+  time: at minute 8 **Bough ⏱60.6s, Skyroot ⏱1.14s, Harvest ⏱42.5s away** —
+  buying Skyroot beats waiting, buying Bough does not, and that is now readable
+  off the screen instead of inferred.
+
+Both are labels over pure functions (`docs/grove/aids.test.mjs`, 8 pass, incl.
+contribution != next-copy and the ETA arithmetic); `fun.mjs --check` 1.8671 ->
+1.8671, `sim.mjs --check` PASS, gate/shop/pages/aids/layout tests pass. The
+balance half — why minutes 6-8 are shopping, and the gardener's away-line /
+intact-tree want — is still open and filed; the label does not add content.

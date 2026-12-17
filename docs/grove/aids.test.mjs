@@ -7,7 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
-         marginalRate, payback, secondsTo, rate } from './game.js';
+         marginalRate, payback, secondsTo, rate, contribution, secondsToHarvest,
+         prestigeAt } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
 // A tree deep enough that Bough (4e11) and Skyroot (1e13) are both on offer:
@@ -89,3 +90,33 @@ test('buy buys at most what the sap allows, and buyAll stops without sap', () =>
   assert.equal(s.sap, 0);
   assert.ok(buy(s, 'roots1') === false, 'unaffordable');
 });
+
+// The 2026-12-15 panel's minute-8 optimizer line: a sap/s figure for each node
+// already owned, to compare it with waiting for the next Harvest (task #684).
+test('an owned one-off is worth what removing it costs, not a phantom second copy', () => {
+  const s = deep();
+  s.counts.heart = 1;
+  const real = contribution(s, 'heart');
+  const phantom = marginalRate(s, 'heart');
+  assert.ok(real > 0, 'a Heartwood adds rate');
+  assert.ok(Math.abs(real - (rate(s) - rate({ ...s, counts: { ...s.counts, heart: 0 } }))) < 1e-9);
+  // A non-repeat's effect never scales with its count, so the next-copy number
+  // is exactly 0: the page used to read "✓ +0/s" on every owned one-off.
+  assert.equal(phantom, 0);
+  assert.ok(real > 1, `real ${real}`);
+  const on = { ...s, counts: { ...s.counts, heart: 0 } };
+  assert.ok(Math.abs(rate(s) / rate(on) - 3.5) < 1e-9, 'removing the heart divides the rate by 3.5');
+});
+
+test('the wait for a Harvest is seconds of current income, 0 when it is ready', () => {
+  const s = deep();
+  s.totalSap = prestigeAt(s) * 0.5;
+  assert.ok(canHarvestSeconds(s) > 0);
+  assert.ok(Math.abs(secondsToHarvest(s) - (prestigeAt(s) - s.totalSap) / rate(s)) < 1e-9);
+  s.totalSap = prestigeAt(s);
+  assert.equal(secondsToHarvest(s), 0);
+});
+
+function canHarvestSeconds(s) {
+  return Math.max(0, (prestigeAt(s) - s.totalSap) / rate(s));
+}
