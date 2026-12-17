@@ -2708,3 +2708,28 @@ contribution != next-copy and the ETA arithmetic); `fun.mjs --check` 1.8671 ->
 1.8671, `sim.mjs --check` PASS, gate/shop/pages/aids/layout tests pass. The
 balance half — why minutes 6-8 are shopping, and the gardener's away-line /
 intact-tree want — is still open and filed; the label does not add content.
+
+## 2026-12-17 (pass 28) — the repeatable-cap lane is exhausted, measured; nothing shipped
+
+Today's worst term is `idle` (7 s) against dv 651% and false_choice 0%; the rest of
+the board is saturated. The new instrumentation from 12-16 made the shape visible:
+digging a 10-minute greedy run into idle stretches ≥2 s puts every one of them on
+a 10-14 s cadence (t=186 13.3 s, t=225 14.0 s, t=368 14.0 s) after the last
+repeatable in the lane maxes out — Moss 8, Lateral 10, Shoot 10, Resin 8. The
+hypothesis was that raising those caps turns saving-waits into purchases.
+
+**Hypothesis falsified, and hard**: caps 8/10/10/8 -> 12/14/14/12 measured
+`fun.mjs --check` **FUN 1.0353** (baseline 1.8671), decision_value **2.2778**
+(baseline 6.5192), best haul **177 seeds** (baseline 391), round median 17.8 ->
+54.8 s. The reason is the rung floor: `prestigeAt` prices the next Harvest at
+`RUNG_SECONDS x rate(now)`, so every extra repeatable raises the goal by what it
+earns and the round lengthens instead of the wait shortening — 61 rounds became
+27. Reverted to the 8/10/10/8 caps; `fun.mjs --check` back to 1.8671 INTERIOR and
+`sim.mjs --check` 7/7 PASS.
+
+So a cap bump is not the lever, and neither is more content in the cheap lanes.
+The live target is the one the 12-16 panel named and today re-confirmed: minutes
+6-8 are shopping because a purchase near the rung is net-negative against the
+floor, plus the gardener's away-line/intact-tree want. That is a `prestigeAt`
+balance change (floor fixed per round instead of per tick) or a new Harvest
+choice, and it needs the panel before it ships — filed as a task, not guessed.
