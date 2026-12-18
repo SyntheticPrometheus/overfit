@@ -2844,3 +2844,34 @@ unlocked and taken under 5 min" claim survives `PRESTIGE_AT = 1e9` (first harves
 only moves 26.3 -> 45.0 s, still < 300 s — the claim is near-vacuous);
 `playtest.mjs` never prints the final minute row (MINUTES=10 prints 1-9) and divides
 the decisions/min figure by MINUTES. Filed for the next ruler pass.
+
+## 2026-12-18 (pass 29) — the round-locked rung, the one lever pass 28 left open, is a spam machine; measured and rejected
+
+Pass 28 closed with one open lever: "a `prestigeAt` balance change (floor fixed
+per round instead of per tick)". Measured today, both at full strength and at
+half, on a copy of the shipped tree (1200 s, `fun.mjs --check`):
+
+1. **Locked floor**: the rung's rate floor is computed once at the start of a
+   round (`s.rungFloor` set in `harvest()` after the reset) instead of per tick,
+   so a purchase made while saving cannot move the goalpost it is saving for.
+   Reads **FUN 0.1546** (baseline 1.8671), best haul **12,647** seeds, median
+   **10,495**, false_choice **13%**, idle 5 s, best hold 6 -- and **260 rounds at
+   a 1.5 s median**: `FAIL best policy is Harvest spam (median round 1.5 s < 15 s)`.
+2. **Half-locked floor** (geometric mean of start-of-round and current rate,
+   `sqrt(rungStartRate/rate)`): **FUN 0.1746**, 259 rounds, **median 1.3 s**, same
+   SPAM FAIL.
+
+The mechanism is the floor itself: in the mid-game the floor (`RUNG_SECONDS x
+rate`) is what binds, not `LADDER^harvests`, so freezing it stops the rung from
+growing with the tree that must climb it. Income keeps compounding inside the
+round, the round collapses to two seconds, and the harvest family floods. This is
+the same shape pass 28 measured from the other side (raising repeatable caps
+lengthened rounds to 54.8 s and read FUN 1.0353): the floor is the only thing
+keeping the round near 20 s, and it has to track the tree.
+
+**Verdict: rejected, nothing shipped.** `docs/grove/game.js` restored byte-for-byte
+to HEAD (`git checkout`); `fun.mjs --check` back to PASS 1.8671 / dv 6.5192 /
+hold 6 INTERIOR / median round 17.8 s, `sim.mjs --check` PASS 7/7. So pass 28's
+open lever is now closed by measurement: the minutes-6-8 "shopping" gap is not a
+goalpost bug, and the only remaining move there is content (a new Harvest choice),
+which is what the 12-16 panel already asked for.
