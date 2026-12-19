@@ -2943,3 +2943,46 @@ rather than committed. State: `fun.mjs --check` PASS 1.8671, `sim.mjs --check` P
 7/7, layout/aids PASS. Remaining work filed as a task: re-run the blind audience
 panel on HEAD first (the debator's flip condition), and only then a Harvest payout
 whose price makes a ring pay back inside a 20-minute session.
+
+## 2026-12-19 (pass 32) — the blind panel still does not ask for a Harvest choice (4/4 live, +0.85); the payout stays unbuilt and the instrument is fixed and in-tree
+
+Task #1049, in the order it asked: re-run the blind panel on HEAD, then design a
+ring price from payback. Nothing shipped to `docs/grove/`; `git status` on it is clean.
+
+1. **Panel re-run (pack8, live=A, 10 min, 4 personas).** `audience.mjs pack` on
+   HEAD, four blind raters given only `a.txt`, `b.txt` and `RUBRIC.md`: **4/4
+   preferred live**, engagement **3.10/3.50/3.30/3.60** vs dead **2.40/2.70/2.40/2.60**,
+   gap **+0.85**, ENT 0.212, `score --check` **exit 0 (VALID)**. The instrument is
+   intact on today's tree, so the 12-16 result is not a stale reading.
+2. **The flip condition fails.** Minutes 6-8 wanted lines: casual "minute 6: whether
+   waiting for the 8.50T Skyroot was worth it"; veteran "minute 6: whether stacking
+   Bough beat saving for Skyroot at 8.50T — both were just next node, more sap";
+   gardener "minute 5: keep tending the tree"; optimizer "minute 8: a harvest-timing
+   tradeoff" — but that sentence is about the *control's* auto-harvest dropping sap
+   from 368B to 151, not the live build. **No rater names a missing Harvest choice
+   in the live build**; three of four name the same shop-cost comparison (Bough 765B
+   at 79 s vs Skyroot 8.50T at 0.66 s, a cost line with no payback). The debator's
+   2026-12-19 rule therefore forbids more Harvest content, and the second half of
+   #1049 (a ring price) is not built on a panel that did not ask for it.
+3. **Instrument fixed and committed** (`design/slice.mjs`, runs at HEAD, exit 0):
+   it patches a temp copy of the shipped `game.js` with the candidate mechanic, so
+   the tree carries no dead mechanic. Fixed: the seed-drop on a too-small slice, an
+   empty sample read as median 0 (now Infinity, and a policy needs >= 2 rounds),
+   the `ringMul` column printing `rate()`, `graft()`/`harvest()` dropping `rings`,
+   and idle as a printed column. The pass 31 verdict rule ("+1 rung or +1.0 s") also
+   rewarded Harvest spam; a win now needs median round >= 15 s.
+4. **Payback measured on the fixed instrument, 5 price/bonus configs** (base 1-2
+   seeds, ladder x1.6-x2.2, +10%/+35% per ring, 1200 s, 6 holds x 5 slice budgets):
+   at the shipped hand (hold 6) every k>0 hand is **118-175 seeds behind and 1-3
+   rungs down** (e.g. pass 31's price: 272 seeds / 11 rungs vs 391 / 12); the seed
+   cost is never earned back inside the window at any price. The only nominal wins
+   are **lattice rows at hold 2/4/10** (+5..+16 seeds, median 15-130 s), the same
+   0.05-step artifact pass 30 named — a couple of extra Harvests falling inside the
+   1200 s window, not a payback. The pass 31 number (310/11) also moved to 272/11
+   once the dropped-seed bug was fixed, so it was not even the right measurement.
+5. Note for the next pass: `design/log.md`'s "`sim.mjs --check` PASS 7/7" (passes
+   28/30/31) names a file that does not exist in `design/`; the real suite is
+   `node --test design/*.test.mjs` (25/25 pass here).
+
+**Verdict: rejected on the pre-registered condition, nothing shipped.** Next lever
+is the panel's actual ask — a payback line per shop node — filed as its own task.

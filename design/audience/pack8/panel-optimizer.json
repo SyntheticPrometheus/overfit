@@ -1,0 +1,7 @@
+{"persona":"optimizer",
+ "a":{"engagement":[3,4,4,3,4,3,3,2,3,4]},
+ "b":{"engagement":[2,3,3,3,1,3,3,1,2,3]},
+ "more_fun":"a",
+ "wanted":"minute 8: a harvest-timing tradeoff I could optimise, or a line telling me why my sap and rate had just dropped by orders of magnitude",
+ "why":"A let me decide when to bank seeds and its rate climbed steadily from 1/s to 91.2B/s, while B auto-harvested for me and in minutes 5 and 8 dropped me from 368B to 151 and from 770B to 250K with no accounting.",
+ "confidence":0.72}
