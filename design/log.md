@@ -2875,3 +2875,30 @@ hold 6 INTERIOR / median round 17.8 s, `sim.mjs --check` PASS 7/7. So pass 28's
 open lever is now closed by measurement: the minutes-6-8 "shopping" gap is not a
 goalpost bug, and the only remaining move there is content (a new Harvest choice),
 which is what the 12-16 panel already asked for.
+
+## 2026-12-19 (pass 30) — the rung is still at 20 and the seed-ladder peak is a knife-edge; nothing shipped
+
+Two sweeps on a copy of the shipped tree (1200 s, `design/fun.mjs`, baseline
+1.8671), no edits to `docs/grove/`:
+
+1. **RUNG_SECONDS** 18.5, 19, 19.5, 20, 20.5, 21, 21.5 (`QS=0 node
+   design/gainsweep.mjs`): **20 reads 1.867** (hold 6, 62 harvests, idle 7 s,
+   median round 17.8 s); the neighbours read 1.865 / 1.816 / 1.785 / 1.716 /
+   1.777, so pass 24's local max holds on today's tree. No move here.
+2. **The seed ladder's growth** (`SEED_UPGRADES`, 10 rows at 2.4), swept
+   2.1-2.8 on a `/tmp` copy: 2.1 **1.629**, 2.2 **1.622**, 2.3 **1.612**,
+   2.4 **1.867**, 2.5 **1.814**, 2.55 **1.884**, **2.6 1.944** (dv 661.5%,
+   seeds 396, 63 harvests, idle 4 s, median 17.8 s), 2.65 **1.716**,
+   2.7 **1.746**, 2.8 **1.732**.
+
+**Verdict: rejected, nothing shipped.** 2.6 is an island, not a slope: +0.05
+either side reads 1.884 and 1.716, below or at the shipped 1.8671. The gain is
+a lattice effect -- one seed rung falls out of reach inside the 20-min window
+and the policy spread widens -- not a pacing improvement, and the move *removes*
+seed-shop content while the 12-16 panel asked for more of it. Tuning to a
+threshold that a 0.05 step collapses is the anti-pattern pass 24 already named.
+
+State at HEAD (`68211bb`): `fun.mjs --check` PASS 1.8671 (dv 6.5192, hold 6
+INTERIOR, idle 7 s, median 17.8 s), `sim.mjs --check` PASS 7/7, and the 21
+gate/shop/pages tests pass. The remaining lever is still content: a new Harvest
+choice at minutes 6-8 (the panel's minute-6 gap), which needs its own panel.
