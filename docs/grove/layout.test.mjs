@@ -43,18 +43,34 @@ const freePort = await new Promise(r => {
 });
 const profile = await mkdtemp(join(tmpdir(), 'grove-layout-'));
 const browser = spawn('firefox', ['--headless', '--no-remote', '--profile', profile,
-  '--remote-debugging-port', String(freePort), 'about:blank'], { stdio: 'ignore' });
+  '--remote-debugging-port', String(freePort), 'about:blank'],
+{ stdio: ['ignore', 'ignore', 'pipe'] });
+
+// A firefox that dies must be named at once, and a firefox that is merely slow must get more
+// than the 20 s this used to allow: on 2026-12-18 23:30Z the box was busy, the poll ran out, and
+// the only trace was `layout.test.mjs:57` — the throw site, not the cause. At rest firefox
+// listens in ~0.5 s (measured, 3/3), so a 90 s ceiling costs a passing run nothing.
+let why = 'still starting';
+let errTail = '';
+browser.stderr.setEncoding('utf8');
+browser.stderr.on('data', d => { errTail = (errTail + d).slice(-400); });
+browser.on('exit', (code, sig) => {
+  const last = errTail.trim().split('\n').filter(Boolean).pop();
+  why = `exited ${code ?? sig}${last ? `: ${last}` : ''}`;
+});
 
 async function waitPort(port) {
-  for (let i = 0; i < 200; i++) {
+  const deadline = Date.now() + 90000;
+  while (Date.now() < deadline) {
     if (await new Promise(r => {
       const s = connect(port, '127.0.0.1');
       s.once('connect', () => { s.destroy(); r(true); });
       s.once('error', () => r(false));
     })) return;
+    if (browser.exitCode !== null) throw new Error(`firefox never listened on ${port}: ${why}`);
     await new Promise(r => setTimeout(r, 100));
   }
-  throw new Error(`firefox never listened on ${port}`);
+  throw new Error(`firefox never listened on ${port} in 90s (${why})`);
 }
 
 function client(url) {
