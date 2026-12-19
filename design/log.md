@@ -2902,3 +2902,44 @@ State at HEAD (`68211bb`): `fun.mjs --check` PASS 1.8671 (dv 6.5192, hold 6
 INTERIOR, idle 7 s, median 17.8 s), `sim.mjs --check` PASS 7/7, and the 21
 gate/shop/pages tests pass. The remaining lever is still content: a new Harvest
 choice at minutes 6-8 (the panel's minute-6 gap), which needs its own panel.
+
+## 2026-12-19 (pass 31) — the Harvest gets a second payout (Slice: haul -> rings); the payout is a trap at 20 min and still a trap at 1 h, so nothing shipped
+
+Task #1048, the lever pass 30 left open ("the remaining move is content: a new
+Harvest choice"). Built on a working copy and measured, then reverted:
+
+1. **`slice()`**: a ready Harvest could be spent as seeds or cut into *rings*
+   (permanent income, `ringMul` in `rate()`). First price: 2 seeds forgone per
+   ring, +10% each, flat. `design/slice.mjs` (12 holds x 7 slice budgets, 1200 s):
+   a hand that sliced every Harvest reached **125 rings, 1 shop rung, 8 seeds** —
+   a ratchet: rings raise income, income raises the rung, the rung raises the
+   haul, so slicing paid itself forever and bought nothing. The flat price is the
+   bug; a ring must cost more as the stack grows, like every row in the shop.
+2. **Laddered price** (2 seeds, x1.6 per ring): rings cap at 0-6 in 20 min and
+   the always-slicer starves (3 rungs, 1 seed). Best non-zero k at 1200 s: hold 6
+   k=1 = **310 seeds, 11 rungs, 2 rings, 19.8 s** against never-slice hold 6 =
+   **391 seeds, 12 rungs, 17.8 s**. Slicing loses a rung and 21% of the seeds.
+3. Two stronger prices (x1.6 income per ring at ladder 2.2; +35%/ring at 1.5) move
+   the frontier but never the verdict: at 3600 s hold 6 k=1 is **1166 seeds / 19
+   rungs** against **1202 / 20**, and the one nominal win (hold 2 k=1, 825 vs 812)
+   came from a **seed-accounting bug in the harness** (a Harvest taken while
+   `sliced < k` but too small to ring fell through to `harvest()` and its seeds
+   were dropped), so it is not a win.
+
+**Tester panel + 2 debators (4 subagents, 2026-12-19):** testers found `graft()`
+dropped `rings` (my reset helper kept them, graft's copy did not), the first-harvest
+11-seed floor minting rings from a haul the tree did not earn, and four defects in
+`design/slice.mjs` itself (seed drop above; `medianRound([]) = 0` making
+1-harvest policies undominated and faking a frontier; the "ringMul" column printing
+`rate()`; idle never measured). The two debators split: one rules **reject** with
+the rule "ship when some k>0 beats k=0 by >=1 rung or >=1.0 s at 1200 s", which
+nothing did; the other argues the minute-6 lines were already answered by passes
+23/26/27 (grow-all, payback, secondsToHarvest, graft) and that #1048's premise
+needs a re-run of the blind panel before more content is built.
+
+**Verdict: rejected, nothing shipped.** `docs/grove/` restored to HEAD (`git
+checkout`); the lying instrument moved out of the tree (`/tmp/slice-measured.mjs`)
+rather than committed. State: `fun.mjs --check` PASS 1.8671, `sim.mjs --check` PASS
+7/7, layout/aids PASS. Remaining work filed as a task: re-run the blind audience
+panel on HEAD first (the debator's flip condition), and only then a Harvest payout
+whose price makes a ring pay back inside a 20-minute session.
