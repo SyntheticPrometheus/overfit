@@ -1,6 +1,6 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, buySeedUpgrade, has,
-         prestigeAt, rung, seedUpgradeCost, SEED_DRIP, SEED_DRIP_BUDGET,
+         prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
          contribution, secondsToHarvest } from './game.js';
 
@@ -334,7 +334,10 @@ function draw() {
       const c = seedUpgradeCost(s, u);
       const row = document.createElement('div');
       row.className = 'up' + (maxed ? ' done' : '');
-      row.innerHTML = `<b>${maxed ? '✓' : fmt(c)}</b><span>${u.name}${L ? ` ×${L}` : ''} — ${u.desc}</span>`;
+      const gain = maxed ? { text: '' } : seedRungGain(s, u);
+      const pay = Number.isFinite(gain.payback) ? ` · pays back in ${Math.ceil(gain.payback)} Harvest(s)` : '';
+      row.innerHTML = `<b>${maxed ? '✓' : fmt(c)}</b><span>${u.name}${L ? ` ×${L}` : ''} — ${u.desc}` +
+        (gain.text ? `<em>next ${gain.text}${pay}</em>` : '') + '</span>';
       if (!maxed) {
         const b = document.createElement('button');
         b.textContent = 'buy';

@@ -70,6 +70,7 @@ main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .up button { background: #1a2a1a; color: var(--sap); border: 1px solid #3f6b3a; border-radius: 6px;
   font: inherit; font-size: 11px; padding: 3px 8px; cursor: pointer; }
 .up button { min-width: 52px; min-height: 32px; }
+.up span em { display: block; font-style: normal; color: #7f9479; margin-top: 2px; }
 .up button:disabled { color: #55604f; border-color: #263024; background: none; cursor: default; }
 .up.done { opacity: .55; }
 .up.done span { text-decoration: line-through; }

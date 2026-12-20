@@ -8,7 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, secondsTo, rate, contribution, secondsToHarvest,
-         prestigeAt } from './game.js';
+         prestigeAt, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
+         SEED_GAIN_STEP } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
 // A tree deep enough that Bough (4e11) and Skyroot (1e13) are both on offer:
@@ -120,3 +121,37 @@ test('the wait for a Harvest is seconds of current income, 0 when it is ready', 
 function canHarvestSeconds(s) {
   return Math.max(0, (prestigeAt(s) - s.totalSap) / rate(s));
 }
+
+// Pass 32 (2026-12-20) named the shop's cost line: three of four raters could
+// price a node but not a seed rung. The line must come from the table -- the
+// 2026-12-07 bug was the shop restating five of these as literals, so an edit to
+// a row changed nothing.
+test('every seed row names what one more rung buys, out of its own table row', () => {
+  const s = deep();
+  s.unlocks.harvest = true;
+  s.totalSap = prestigeAt(s);
+  s.harvests = 3;
+  s.seedUp = { germ: 2, bark: 1, rot: 1, tap: 1, store: 1, dry: 1, eld: 0, myc: 0, world: 0 };
+  for (const u of SEED_UPGRADES) {
+    const { text } = seedRungGain(s, u);
+    assert.ok(text.length > 0, u.id + ' must name its next rung');
+    const fx = u.fx;
+    const n = fx.mul ? String(fx.mul) : fx.start ? String(fx.start) : fx.click ? String(fx.click)
+      : fx.discount ? String(Math.round(fx.discount * 100)) : fx.keep ? String(Math.round(fx.keep * 100))
+      : fx.seeds ? String(Math.round(SEED_GAIN_STEP * 100)) : '';
+    if (n) assert.ok(text.includes(n), `${u.id}: "${text}" must carry the table's ${n}`);
+  }
+});
+
+test('a seed rung pays back in Harvests: cost / the haul one more rung adds', () => {
+  const s = deep();
+  s.unlocks.harvest = true;
+  s.totalSap = prestigeAt(s);
+  s.harvests = 3;
+  s.seedUp = { rot: 1 };
+  s.totalSap = 30 * prestigeAt(s);   // a haul deep enough for +26% to be a whole seed
+  const u = SEED_UPGRADES.find(x => x.id === 'rot');
+  const more = seedGain({ ...s, seedUp: { ...s.seedUp, rot: 2 } }) - seedGain(s);
+  assert.ok(more > 0, 'the +26% rung adds seeds at this tree');
+  assert.equal(seedRungGain(s, u).payback, seedUpgradeCost(s, u) / more);
+});

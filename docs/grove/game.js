@@ -208,6 +208,32 @@ export function seedKeep(s) { return Math.min(0.75, 0.15 + seedFx('dry', 'keep',
 export function seedKeepFor(s, haul) { return Math.min(0.75, seedKeep(s) * haul / 75); }
 export function seedClick(s) { return 1 + seedFx('tap', 'click', 3) * rung(s, 'tap'); }
 
+// What one more rung of a seed row buys, and what it pays back. The shop
+// printed a price and a sentence and the ladder's real fact -- a rung costs
+// 2.4x the last for the same step -- was nowhere, so a 40-seed rung and a
+// 220-seed one could not be compared (pass 32 panel, 2026-12-20: three of four
+// raters named the shop's cost line and none could say what a rung bought).
+// The number comes from the table and the live tree, never a restated literal:
+// the 2026-12-07 bug was five of these written as constants.
+export const SEED_GAIN_STEP = 0.26;
+export function seedRungGain(s, u) {
+  const fx = u.fx || {};
+  const pct = v => Math.round(v * 100);
+  if (fx.mul) return { text: `\u00d7${fx.mul} sap/s now \u2192 ${fmt(rate(s) * (fx.mul - 1))}/s more` };
+  if (fx.start) return { text: `+${fx.start} sap/s from the first second` };
+  if (fx.discount) return { text: `\u2212${pct(fx.discount)}% on every node price` };
+  if (fx.seeds) {
+    const next = { ...s, seedUp: { ...s.seedUp, [u.id]: rung(s, u.id) + 1 } };
+    const more = seedGain(next) - seedGain(s);
+    return { text: `+${pct(SEED_GAIN_STEP)}% haul` + (more > 0 ? ` \u2014 ${more} more seeds at this tree` : ''),
+             payback: more > 0 ? seedUpgradeCost(s, u) / more : Infinity };
+  }
+  if (fx.click) return { text: `rain \u00d7${fx.click}` };
+  if (fx.keep) return { text: `keeps ${pct(fx.keep)}% more of the tree` };
+  if (fx.offline) return { text: 'full rate while away' };
+  return { text: '' };
+}
+
 const BY_ID = new Map(NODES.map(n => [n.id, n]));
 export const node = id => BY_ID.get(id);
 
@@ -358,7 +384,7 @@ export function seedGain(s) {
   // "+1x seeds per rung" was never applied to the haul. A fractional step
   // keeps the row alive without the frequency loop a full multiplier creates
   // (full strength is 86 Harvests in 20 min, spam at 1.802 FUN).
-  g *= 1 + 0.26 * (seedGainMul(s) - 1);
+  g *= 1 + SEED_GAIN_STEP * (seedGainMul(s) - 1);
   // The haul is capped so no single Harvest can inflate the economy, but the
   // cap is a ceiling on *depth*, and 40 was measured wrong for the deep end:
   // design/deep.mjs reads hold 40 at depth 541 paying exactly 40 -- at the cap,

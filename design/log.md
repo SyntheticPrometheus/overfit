@@ -2986,3 +2986,24 @@ ring price from payback. Nothing shipped to `docs/grove/`; `git status` on it is
 
 **Verdict: rejected on the pre-registered condition, nothing shipped.** Next lever
 is the panel's actual ask — a payback line per shop node — filed as its own task.
+
+## 2026-12-20 — the seed shop names what a rung buys
+
+Pass 32 forbade more Harvest content, so the lever is the one the panel named on
+three of four sheets: the shop's cost line ("Bough 765B at 79 s vs Skyroot 8.50T
+at 0.66 s, a cost line with no payback" — the tree got that number on 12-17, the
+seed rows never did).
+
+Shipped: `seedRungGain(s, u)` in `game.js` derives each row's gain line from its
+own `fx` table row plus the live tree — "×2 sap/s now → 88.2K/s more",
+"+26% haul — 3 more seeds at this tree", "−15% on every node price" — and, where
+the gain is a whole number of seeds, a payback in Harvests
+(`cost / the haul one more rung adds`). The 0.26 haul step moved to
+`SEED_GAIN_STEP` so the table and the label cannot drift (the 2026-12-07 bug was
+five such numbers restated as literals). Two tests in `docs/grove/aids.test.mjs`
+pin all ten rows to their table value and pin the payback identity.
+
+Measured: `node design/fun.mjs --check` **1.8671** (unchanged: a label, no
+economy), `docs/grove/sim.mjs --check` PASS 7/7, 36/36 tests across
+`design/*.test.mjs` + `docs/grove/*.test.mjs`. At a shallow haul the +26% rung
+adds 0 whole seeds, so the row shows no payback rather than a fake one.
