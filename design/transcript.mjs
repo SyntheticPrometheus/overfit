@@ -24,7 +24,8 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 // default is the shipped tree, so every existing call is unchanged.
 const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
         canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
-        seedUpgradeCost, SEED_UPGRADES, rung, payback, secondsToHarvest } =
+        seedUpgradeCost, SEED_UPGRADES, rung, payback, secondsToHarvest,
+        graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has } =
   await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
 // `--narrative off` prints the screen only. It is the cue-blind arm: the panel
@@ -58,11 +59,25 @@ function screen() {
     .map(u => ({ u, c: seedUpgradeCost(s, u), r: rung(s, u.id) }))
     .sort((a, b) => a.c - b.c).slice(0, 4)
     .map(x => `${x.u.name} ${x.c}${x.r ? ' (x' + x.r + ')' : ''}${s.seeds >= x.c ? ' *' : ''}`);
+  // The Harvest is a choice the page names while you are still holding: seeds
+  // and a fresh tree, or a Graft and a shallower rung (and no seeds). Showing
+  // only a countdown left minutes 6-8 with nothing to weigh between purchases.
+  const graft = has(s, 'harvest');
+  const plan = !has(s, 'harvest') ? null
+    : canHarvest(s)
+      ? `Harvest +${seedGain(s)} seeds (tree starts again) · or Graft: no seeds, next rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}`
+      : `Harvest in ${fmt(secondsToHarvest(s))}s, then seeds and a fresh tree` +
+        (graft ? ` · or Graft there: no seeds, rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}` : '');
+  const away = has(s, 'offline')
+    ? `Away: the tree keeps growing at ${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s while you are gone`
+    : null;
   return [
     `Sap ${fmt(s.sap)} (${fmt(rate(s))}/s)  ·  Seeds ${s.seeds}  ·  ` +
       (canHarvest(s) ? `HARVEST ready for +${seedGain(s)} seeds`
                      : `next Harvest at ${fmt(prestigeAt(s))} total sap (⏱${fmt(secondsToHarvest(s))}s away)`),
     `Tree owned: ${owned.join(', ') || 'just the Seed'}`,
+    ...(plan ? [`${canHarvest(s) ? 'Choice' : 'Decision ahead'}: ${plan} · holding keeps the tree intact`] : []),
+    ...(away ? [away] : []),
     `Next in the tree: ${next.join(' · ') || 'nothing new visible'}`,
     `Seed shop (kept across runs): ${shop.join(' · ')}`,
   ];

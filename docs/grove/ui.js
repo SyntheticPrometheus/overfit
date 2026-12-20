@@ -1,5 +1,5 @@
 import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy,
-         tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, buySeedUpgrade, has,
+         tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
          contribution, secondsToHarvest } from './game.js';
@@ -266,12 +266,33 @@ function draw() {
       : `Harvest at ${fmt(prestigeAt(s))} sap \u00b7 ${fmt(secondsToHarvest(s))}s`;
     hb.disabled = !g;
   }
+  // The Graft is the Harvest's other half, so the page names it for the whole
+  // round instead of hiding it until a Harvest is ready (task #1011): the wait
+  // is where the choice is weighed, and a button that appears at the decision
+  // point reads as a reward, not as a tradeoff.
   const gb = $('graft');
   const depth = graftDepth(s);
-  gb.hidden = !has(s, 'harvest') || depth < 2;
+  gb.hidden = !has(s, 'harvest');
   if (!gb.hidden) {
-    gb.textContent = `Graft · rung \u00d7${scionMul(s).toFixed(2)}`;
+    const price = scionMul(s) * SCION_RUNG;
+    gb.textContent = `Graft \u00d7${price.toFixed(2)}`;
     gb.disabled = depth < 2;
+    gb.title = `Trade this Harvest's seeds for a permanent scion: the next rung is ` +
+      `${Math.round((1 - price) * 100)}% shallower, and this Harvest pays no seeds` +
+      (depth < 2 ? ` (needs depth 2\u00d7)` : '');
+  }
+
+  // One line naming the decision that is coming and the tree it costs, so the
+  // stretch between Harvests is not only shopping (task #1011). The away line is
+  // the same number the return-from-away toast pays, visible before you leave.
+  const plan = $('plan');
+  if (!has(s, 'harvest')) plan.textContent = '';
+  else {
+    const pct = (scionMul(s) * SCION_RUNG).toFixed(2);
+    plan.textContent = g
+      ? `Harvest +${g} seeds: tree starts again \u00b7 Graft: no seeds, rung \u00d7${pct}`
+      : `Hold for Harvest in ${fmt(secondsToHarvest(s))}s \u00b7 tree intact \u00b7 then seeds or Graft (no seeds, rung \u00d7${pct})`;
+    if (has(s, 'offline')) plan.textContent += ` \u00b7 away: +${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s`;
   }
 
   for (const n of NODES) {
