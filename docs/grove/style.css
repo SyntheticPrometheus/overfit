@@ -86,6 +86,9 @@ footer { display: flex; align-items: center; gap: 8px;
   color: var(--sap); font: inherit; font-size: 11px; letter-spacing: .04em;
   padding: 0 10px; min-height: 30px; cursor: pointer; white-space: nowrap; }
 #growall[hidden] { display: none; }
+/* the seed drawer only exists on a short landscape board (see the media query
+   below); in portrait the shop is already on screen under the tree */
+#shopbtn { display: none; }
 #growall:disabled { color: #55604f; border-color: #263024; background: none; cursor: default; }
 @media (pointer: coarse) { #growall { min-height: 44px; } }
 
@@ -105,6 +108,25 @@ footer { display: flex; align-items: center; gap: 8px;
   :root { --node: 40px; }
   #tree { bottom: 64px; }
   .node { font-size: 8px; }
+}
+
+/* landscape turns the tree on its side (ui.js transposes the levels), so the
+   board wants the whole width — and the shop becomes a drawer over the tree
+   instead of a band under it. In the flow it took 38% of a 390px screen and left
+   87px for 14 levels; a drawer costs the board nothing (task #942). */
+@media (max-height: 520px) and (orientation: landscape) {
+  #app { max-width: none; position: relative; }
+  .node { font-size: 9px; }
+  #shopbtn { display: flex; align-items: center; justify-content: center; flex: none;
+    background: #16241a; border: 1px solid #3f6b3a; border-radius: 6px; color: var(--sap);
+    font: inherit; font-size: 11px; padding: 0 10px; min-height: 30px; cursor: pointer;
+    white-space: nowrap; }
+  #shopbtn[hidden] { display: none; }
+  #shopbtn.afford { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px #f0d67a44; }
+  #seedshop { position: absolute; top: 0; right: 0; bottom: var(--foot, 46px); width: min(380px, 48%);
+    max-height: none; z-index: 6; display: none; border-left: 1px solid #2b3b2b;
+    box-shadow: -12px 0 30px #000a; background: #0c120d; }
+  #app.shopopen #seedshop:not([hidden]) { display: block; }
 }
 
 .overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;

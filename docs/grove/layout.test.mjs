@@ -2,8 +2,10 @@
 // above the top edge at y=4, and once rows were spaced by y% alone a 56px node
 // at y=4 and one at y=13 landed 2.8px apart at 844x390 while every other check
 // passed. This pins the real geometry in a real browser: no node leaves the
-// board, no two nodes touch, every link endpoint lands on its node, and the
-// portrait board shows the whole tree.
+// board, no two nodes touch, every link endpoint lands on its node, and both
+// orientations show the whole tree. Since task #942 the landscape board is the
+// portrait one transposed — 14 columns of at most 4 — so a board that scrolls,
+// or one whose levels are rows again, is a failure here.
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer, connect } from 'node:net';
@@ -92,6 +94,8 @@ function client(url) {
 
 const MEASURE = `new Promise(r => setTimeout(() => { try {
   const view = document.getElementById('tree');
+  const shop = document.getElementById('seedshop');
+  const btn = document.getElementById('shopbtn');
   const board = document.getElementById('board').getBoundingClientRect();
   const svg = document.getElementById('links').getBoundingClientRect();
   const nodes = new Map([...document.querySelectorAll('.node')].map(n => [n.dataset.id, n.getBoundingClientRect()]));
@@ -111,6 +115,7 @@ const MEASURE = `new Promise(r => setTimeout(() => { try {
   }
   hits.sort();
   const centre = id => { const b = nodes.get(id); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  const painted = el => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
   let lineErr = 0;
   for (const l of document.querySelectorAll('#links line')) {
     const pt = (x, y) => [svg.left + x / 100 * svg.width, svg.top + y / 100 * svg.height];
@@ -119,10 +124,14 @@ const MEASURE = `new Promise(r => setTimeout(() => { try {
     const [ax, ay] = centre(l.dataset.from), [bx, by] = centre(l.dataset.to);
     lineErr = Math.max(lineErr, Math.hypot(x1 - ax, y1 - ay), Math.hypot(x2 - bx, y2 - by));
   }
-  r(JSON.stringify({ shop: !document.getElementById('seedshop').hidden,
+  r(JSON.stringify({ shop: painted(shop), btn: painted(btn),
+    open: document.getElementById('app').classList.contains('shopopen'),
     board: +board.height.toFixed(1), view: view.clientHeight,
     scroll: Math.round(board.height - view.clientHeight),
     size: +Math.min(...[...nodes.values()].map(b => b.width)).toFixed(1),
+    // levels are columns when the board is wide: distinct centre-x values
+    cols: new Set([...nodes.values()].map(b => Math.round(b.left + b.width / 2))).size,
+    rows: new Set([...nodes.values()].map(b => Math.round(b.top + b.height / 2))).size,
     bad, hits: hits.length, worst: hits.slice(0, 3),
     lineErr: +lineErr.toFixed(3) }));
   } catch (e) { r(JSON.stringify({ error: String(e) })); }
@@ -138,21 +147,40 @@ try {
   await c.send('browsingContext.navigate', { context, url: `${base}/seed`, wait: 'complete' });
 
   for (const [width, height] of [[390, 844], [844, 390]]) {
+    const portrait = width < height;
     await c.send('browsingContext.setViewport', { context, viewport: { width, height } });
     await c.send('browsingContext.navigate', { context, url: `${base}/index.html`, wait: 'complete' });
-    const out = await c.send('script.evaluate', { expression: MEASURE,
-      target: { context }, awaitPromise: true, resultOwnership: 'none' });
-    const m = JSON.parse(out.result.value);
+    const read = async () => {
+      const out = await c.send('script.evaluate', { expression: MEASURE,
+        target: { context }, awaitPromise: true, resultOwnership: 'none' });
+      return JSON.parse(out.result.value);
+    };
+    const m = await read();
     if (m.error) { console.log(`FAIL ${width}x${height} measure threw: ${m.error}`); failed = true; continue; }
-    // portrait must show the whole tree; a short landscape board may scroll, but
-    // it may not pay for that with nodes smaller than a finger or overlaps
-    const fits = width < height ? m.scroll <= 1 : true;
-    const ok = m.shop && m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
-      m.size >= 24 && m.lineErr < .5 && fits;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} board=${m.board}px ` +
-      `view=${m.view} scroll=${m.scroll} node=${m.size}px clipped=[${m.bad}] ` +
+    // the whole tree is on the board in both orientations now: 844x390 used to
+    // scroll 291px of a 378px board inside an 87px window (task #942), so a
+    // landscape board that scrolls is the defect this pins, not a licence
+    const fits = m.scroll <= 1;
+    const ok = m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
+      m.size >= 24 && m.lineErr < .5 && fits &&
+      (portrait ? m.shop && !m.btn && m.cols > 1 && m.rows === 14 : m.cols === 14 && m.rows < m.cols && m.btn);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} btn=${m.btn} ` +
+      `board=${m.board}px view=${m.view} scroll=${m.scroll} node=${m.size}px ` +
+      `cols=${m.cols} rows=${m.rows} clipped=[${m.bad}] ` +
       `overlaps=${m.hits}[${m.worst.join(' ')}] lineErr=${m.lineErr}px`);
     if (!ok) failed = true;
+    // the drawer is the only shop in landscape, and opening it must not take an
+    // inch back from the tree: a fixed-height band did exactly that
+    if (!portrait) {
+      await c.send('script.evaluate', { expression: `document.getElementById('shopbtn').click()`,
+        target: { context }, awaitPromise: false, resultOwnership: 'none' });
+      const o = await read();
+      const okOpen = !o.error && o.open && o.shop && o.scroll === m.scroll && o.board === m.board &&
+        o.bad.length === 0 && o.hits === 0 && o.cols === 14;
+      console.log(`${okOpen ? 'ok  ' : 'FAIL'} ${width}x${height} shop open: board=${o.board}px ` +
+        `view=${o.view} scroll=${o.scroll} node=${o.size}px overlaps=${o.hits}`);
+      if (!okOpen) failed = true;
+    }
   }
   await c.send('session.end', {});
   c.ws.close();

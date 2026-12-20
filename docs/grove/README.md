@@ -12,6 +12,15 @@ climb, not a flat +40 every 20 seconds.
   `dvh` layout that survives a retracting URL bar, safe-area insets, 44 px touch
   targets, no double-tap zoom, and a portrait home-screen manifest.
 
+The board is portrait by default: 14 levels as rows, the node size fitted to the
+box, and the board grows and scrolls rather than draw a node under a finger.
+A board wider than it is tall has no height to spend on 14 rows, so landscape
+transposes the tree — a level is a column, the 4-wide level is the tall one — and
+the seed shop becomes a drawer behind the `seeds` button instead of a band under
+the tree. At 844x390 that is 56 px nodes and zero scroll, where rows were a
+378 px board inside a 235 px window (task #942); `layout.test.mjs` fails if a
+landscape board scrolls or its levels are rows again.
+
     node sim.mjs          # pacing table
     node sim.mjs --check  # exits 1 if the pacing claims fail
 

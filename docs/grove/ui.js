@@ -53,37 +53,71 @@ tree.appendChild(board);
 // board grow and scroll, so no two nodes can ever touch.
 const ROWS = [...new Set(NODES.map(n => n.y))].sort((a, b) => a - b);
 const RANK = new Map(ROWS.map((y, i) => [y, i]));
-const WIDEST = Math.max(...ROWS.map(y => NODES.filter(n => n.y === y).length));
+// One level, ordered left to right, is one slot of the transposed landscape
+// board: the node that sat left of its sibling in a row sits above it in a
+// column, so the tree keeps its reading order when it turns on its side.
+const LEVELS = ROWS.map(y => NODES.filter(n => n.y === y).sort((a, b) => a.x - b.x));
+const WIDEST = Math.max(...LEVELS.map(l => l.length));
 const GAP = 3, FLOOR = 24, MAX = 56;
-let size = MAX, pctX = () => 0, pctY = () => 0;
+let size = MAX, at = new Map(), pctX = () => 0, pctY = () => 0;
 
 function layout() {
   const view = tree.clientHeight;
   const W = tree.clientWidth;
   if (!view || !W) return;
-  const rows = ROWS.length;
-  const fitH = (view - (rows - 1) * GAP) / rows;
-  const fitW = (W - (WIDEST - 1) * GAP) / WIDEST;
-  size = Math.min(MAX, fitH, fitW);
-  const scroll = size < FLOOR;
+  // A board wider than it is tall has no height to spend on 14 rows: at 844x390
+  // the rows fitted to 24px (FLOOR) and the board grew to 378px inside an 87px
+  // window, so Skyroot was ~4 screens of scroll (task #942). Landscape
+  // transposes the tree — the 14 levels spend the long axis and the widest level
+  // (4 nodes) the short one — and the fit, FLOOR and the growth stay as they are.
+  const land = W > view * 1.1;
+  const across = land ? ROWS.length : WIDEST;   // slots along the long axis
+  const down = land ? WIDEST : ROWS.length;     // slots along the short axis
+  const fitLong = ((land ? W : view) - (across - 1) * GAP) / across;
+  const fitShort = ((land ? view : W) - (down - 1) * GAP) / down;
+  size = Math.min(MAX, fitLong, fitShort);
+  // Portrait grows the board and scrolls rather than draw a node under a finger.
+  // Landscape cannot scroll sideways, so there the long axis caps the size
+  // outright and only the 4-slot short axis is allowed to overflow.
+  const scroll = !land && size < FLOOR;
   if (scroll) size = FLOOR;
-  const H = scroll ? rows * (size + GAP) : view;
-  const pitch = (H - size) / Math.max(1, rows - 1);
+  const H = land || scroll ? Math.max(view, down * size + (down - 1) * GAP) : view;
   board.style.height = `${H}px`;
   document.documentElement.style.setProperty('--node', `${size}px`);
-  pctX = x => ((size / 2 + (W - size) * x / 100) / W) * 100;
-  pctY = y => ((size / 2 + RANK.get(y) * pitch) / H) * 100;
+  const app = $('app'), foot = document.querySelector('footer');
+  if (app && foot) app.style.setProperty('--foot', `${foot.offsetHeight}px`);
+  at = new Map();
+  if (land) {
+    const pitch = (W - size) / Math.max(1, across - 1);
+    // Turn the portrait board clockwise, not anticlockwise: the Seed leaves the
+    // bottom edge for the left one, so the tree grows rightwards and the node you
+    // tap is the one you read first.
+    LEVELS.forEach((list, c) => {
+      const tall = list.length * size + (list.length - 1) * GAP;
+      const first = (H - tall) / 2 + size / 2;
+      list.forEach((n, i) => at.set(n.id, [
+        (size / 2 + (across - 1 - c) * pitch) / W * 100,
+        (first + i * (size + GAP)) / H * 100,
+      ]));
+    });
+  } else {
+    const pitch = (H - size) / Math.max(1, down - 1);
+    for (const n of NODES) at.set(n.id, [
+      (size / 2 + (W - size) * n.x / 100) / W * 100,
+      (size / 2 + RANK.get(n.y) * pitch) / H * 100,
+    ]);
+  }
+  pctX = id => at.get(id)[0];
+  pctY = id => at.get(id)[1];
   for (const n of NODES) {
     const el = els.get(n.id);
     if (!el) continue;
-    el.style.left = `${pctX(n.x)}%`;
-    el.style.top = `${pctY(n.y)}%`;
+    el.style.left = `${pctX(n.id)}%`;
+    el.style.top = `${pctY(n.id)}%`;
   }
   for (const line of svg.children) {
-    const a = NODES.find(n => n.id === line.dataset.from);
-    const b = NODES.find(n => n.id === line.dataset.to);
-    line.setAttribute('x1', pctX(a.x)); line.setAttribute('y1', pctY(a.y));
-    line.setAttribute('x2', pctX(b.x)); line.setAttribute('y2', pctY(b.y));
+    line.setAttribute('x1', pctX(line.dataset.from)); line.setAttribute('y1', pctY(line.dataset.from));
+    line.setAttribute('x2', pctX(line.dataset.to)); line.setAttribute('y2', pctY(line.dataset.to));
   }
 }
 
@@ -124,6 +158,15 @@ $('growall').addEventListener('click', () => {
   const n = buyAll(s);
   hint(n ? `grew ${n} node${n === 1 ? '' : 's'} — the early tree is back` : 'nothing in reach to grow yet');
   save(); draw();
+});
+
+// A short landscape board opens the shop over the tree instead of under it
+// (task #942): in the flow it left 87px of height for 14 levels, so the shop is
+// a drawer there and this button is the way in and out of it.
+const shopbtn = $('shopbtn');
+shopbtn.addEventListener('click', () => {
+  const open = $('app').classList.toggle('shopopen');
+  shopbtn.setAttribute('aria-expanded', String(open));
 });
 
 $('rain').addEventListener('click', () => {
@@ -276,6 +319,12 @@ function draw() {
 
   const shop = $('seedshop');
   shop.hidden = !(has(s, 'harvest') || s.seeds > 0 || s.harvests > 0);
+  if (shop.hidden) { $('app').classList.remove('shopopen'); shopbtn.setAttribute('aria-expanded', 'false'); }
+  const canBuy = SEED_UPGRADES.filter(u => !(u.max && rung(s, u.id) >= u.max) &&
+    s.seeds >= seedUpgradeCost(s, u)).length;
+  shopbtn.hidden = shop.hidden;
+  shopbtn.textContent = canBuy ? `seeds ·${canBuy}` : 'seeds';
+  shopbtn.classList.toggle('afford', canBuy > 0);
   if (!shop.hidden) {
     const list = $('seedlist');
     list.innerHTML = '';
