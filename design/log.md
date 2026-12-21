@@ -3007,3 +3007,22 @@ Measured: `node design/fun.mjs --check` **1.8671** (unchanged: a label, no
 economy), `docs/grove/sim.mjs --check` PASS 7/7, 36/36 tests across
 `design/*.test.mjs` + `docs/grove/*.test.mjs`. At a shallow haul the +26% rung
 adds 0 whole seeds, so the row shows no payback rather than a fake one.
+
+## 2026-12-21 — the ruler can fail: the opening claim now catches a 1e5 milestone change
+
+Pass 33's own note filed #1023: `sim.mjs`'s "Harvest under 5 min" claim survived
+`PRESTIGE_AT = 1e9`, so it measured the growth curve, not the milestone; and
+`playtest.mjs` never printed its final minute (MINUTES=10 printed 1-9) while the
+choices/min figure divided the 9-min count by 10.
+
+Shipped: the Harvast claim is now "taken in the opening (under 35s)" (1.3x today's
+26.3 s), and `playtest.mjs` takes the end-of-run snapshot and divides by the minute
+its last row is stamped with. Measured: at `PRESTIGE_AT = 1e9` (temp copy, shipped
+tree untouched) the first Harvest moves 26.3 -> 43.5 s and the claim now **FAILS**;
+on the shipped tree it passes at 26.3 s. Playtest 10-min run prints rows 1-10 and
+reads 2.7/min (was 2.4/min for the same 24 choices). `fun.mjs --check` 1.8671
+(unchanged, no game file touched), `sim.mjs --check` PASS 7/7, 35/36 tests.
+
+Open (filed as a bug, unrelated to this ruler pass): `docs/grove/layout.test.mjs`
+fails on today's tree at 390x844 — shop open on load (shop=true) with no toggle
+button (btn=false); 844x390 passes.

@@ -52,6 +52,16 @@ while (t < MINUTES * 60) {
   }
   lastRate = rate(s);
 }
+// The loop ends at exactly MINUTES*60, so the boundary snapshot for the last
+// minute was never taken: MINUTES=10 printed rows 1-9 and then divided the
+// 9-min choice count by 10 (task #1023). Take it here, once.
+if (rows.length < MINUTES) {
+  rows.push({ min: rows.length + 1, rate: rate(s), sap: s.sap, seeds: s.seeds,
+              harvests, decisions, pops, rung: prestigeAt(s),
+              nextHarvest: Math.max(0, prestigeAt(s) - s.totalSap),
+              affordable: NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap).length,
+              sinceHarvest: lastHarvest === null ? null : t - lastHarvest });
+}
 console.log(`human-cadence playtest, ${MINUTES} min, policy: Harvest at a ${HOLD}-seed haul\n`);
 console.log('min  sap/s     seeds  harvests  choices  buys  rung       next Harvest needs');
 for (const r of rows) {
@@ -59,7 +69,10 @@ for (const r of rows) {
 }
 const idleMin = [];
 for (let i = 1; i < rows.length; i++) if (rows[i].pops === rows[i - 1].pops) idleMin.push(rows[i].min);
-console.log(`\nchose between 2+ affordable things ${rows.at(-1).decisions} times in ${MINUTES} min (${(rows.at(-1).decisions / MINUTES).toFixed(1)}/min)`);
+// Denominator is the minute the last row is stamped with, not the requested
+// MINUTES: the two differed by one row and the rate read 2.4/min for 2.7/min.
+const mins = rows.at(-1).min;
+console.log(`\nchose between 2+ affordable things ${rows.at(-1).decisions} times in ${mins} min (${(rows.at(-1).decisions / mins).toFixed(1)}/min)`);
 console.log(`minutes with no purchase at all: ${idleMin.length ? idleMin.join(', ') : 'none'}`);
 console.log(`harvests: ${harvests}; first at ${firstHarvest === null ? 'never' : firstHarvest.toFixed(0) + 's'}; seeds at the end: ${s.seeds}; seed rungs: ` +
   SEED_UPGRADES.map(u => `${u.id}×${rung(s, u.id)}`).join(' '));
@@ -68,7 +81,7 @@ console.log(`harvests: ${harvests}; first at ${firstHarvest === null ? 'never' :
 // minutes away has no choices to make in the opening, however good its 20-min
 // haul. Run with HOLD=15 to pin the patient case.
 if (process.argv.includes('--check')) {
-  const perMin = rows.at(-1).decisions / MINUTES;
+  const perMin = rows.at(-1).decisions / rows.at(-1).min;
   const claims = [
     ['a patient hold gets its first Harvest under 4.5 min', firstHarvest !== null && firstHarvest < 270],
     ['a patient hold gets at least one Harvest in 10 min', harvests >= 1],

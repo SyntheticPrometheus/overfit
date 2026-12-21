@@ -108,7 +108,10 @@ const { medianFirst, medianLast, roundRatio, third } = pacing(rounds);
 console.log(`round medians: first third ${medianFirst.toFixed(1)}s, last third ${medianLast.toFixed(1)}s (${roundRatio.toFixed(2)}x, ${third} rounds each)`);
 const claims = [
   ['first purchase under 10s', r.firstBuy !== null && r.firstBuy < 10],
-  ['Harvest unlocked and taken under 5min', r.firstHarvest !== null && r.firstHarvest < 300],
+  // A 5-min bound measured the growth curve, not the 10K milestone: with
+  // PRESTIGE_AT=1e9 the first Harvest moved only 26.3 -> 45.0 s and still
+  // passed (task #1023). 35 s is 1.3x today's 26.3 s and fails that mutant.
+  ['Harvest unlocked and taken in the opening (under 35s)', r.firstHarvest !== null && r.firstHarvest < 35],
   ['at least 2 harvests in 10min', r.harvests.length >= 2],
   ['no dead stretch over 45s before 5min', r.maxIdleEarly < 45],
   ['the rung climbs (last >= 10x first)', lastRung >= firstRung * 10],
