@@ -13,13 +13,20 @@ climb, not a flat +40 every 20 seconds.
   targets, no double-tap zoom, and a portrait home-screen manifest.
 
 The board is portrait by default: 14 levels as rows, the node size fitted to the
-box, and the board grows and scrolls rather than draw a node under a finger.
+box (14 slots on the long axis, the 4-wide level on the short one), and the board
+grows and scrolls rather than draw a node under a finger.
 A board wider than it is tall has no height to spend on 14 rows, so landscape
-transposes the tree — a level is a column, the 4-wide level is the tall one — and
-the seed shop becomes a drawer behind the `seeds` button instead of a band under
-the tree. At 844x390 that is 56 px nodes and zero scroll, where rows were a
-378 px board inside a 235 px window (task #942); `layout.test.mjs` fails if a
-landscape board scrolls or its levels are rows again.
+transposes the tree — a level is a column, the 4-wide level is the tall one. At
+844x390 that is 51 px nodes and zero scroll, where rows were a 378 px board
+inside a 235 px window (task #942).
+
+On every phone board the seed shop is a drawer behind the `seeds` button, closed
+on load, instead of a band under the tree: in the flow it cost the tree 38% of a
+landscape screen and 254 px of a 390x844 portrait one, and the 390x339 box that
+left was read as landscape, so a portrait phone opened on a transposed board of
+25 px nodes with no way to close the shop (task #1090). `layout.test.mjs` fails
+if a landscape board scrolls or its levels are rows again, if a portrait board is
+not 14 rows, or if the drawer moves the board or will not close.
 
     node sim.mjs          # pacing table
     node sim.mjs --check  # exits 1 if the pacing claims fail

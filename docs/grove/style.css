@@ -87,8 +87,8 @@ footer { display: flex; align-items: center; gap: 8px;
   color: var(--sap); font: inherit; font-size: 11px; letter-spacing: .04em;
   padding: 0 10px; min-height: 30px; cursor: pointer; white-space: nowrap; }
 #growall[hidden] { display: none; }
-/* the seed drawer only exists on a short landscape board (see the media query
-   below); in portrait the shop is already on screen under the tree */
+/* the seed drawer exists on a phone board (see the media queries below); on a
+   wide screen the shop is a band under the tree */
 #shopbtn { display: none; }
 #growall:disabled { color: #55604f; border-color: #263024; background: none; cursor: default; }
 @media (pointer: coarse) { #growall { min-height: 44px; } }
@@ -111,23 +111,37 @@ footer { display: flex; align-items: center; gap: 8px;
   .node { font-size: 8px; }
 }
 
-/* landscape turns the tree on its side (ui.js transposes the levels), so the
-   board wants the whole width — and the shop becomes a drawer over the tree
-   instead of a band under it. In the flow it took 38% of a 390px screen and left
-   87px for 14 levels; a drawer costs the board nothing (task #942). */
-@media (max-height: 520px) and (orientation: landscape) {
-  #app { max-width: none; position: relative; }
-  .node { font-size: 9px; }
+/* On a phone board the shop is a drawer opened from the footer, never a band in
+   the flow: in the flow it took 38% of a 390px landscape screen and left 87px for
+   14 levels (task #942), and on a 390x844 portrait phone it left a 390x339 tree,
+   which ui.js then read as landscape and transposed to 14 columns of 5 at 25px a
+   node with no way to close it (task #1090). A drawer costs the board nothing. */
+@media (max-width: 560px), (max-height: 520px) and (orientation: landscape) {
+  #app { position: relative; }
   #shopbtn { display: flex; align-items: center; justify-content: center; flex: none;
     background: #16241a; border: 1px solid #3f6b3a; border-radius: 6px; color: var(--sap);
     font: inherit; font-size: 11px; padding: 0 10px; min-height: 30px; cursor: pointer;
     white-space: nowrap; }
   #shopbtn[hidden] { display: none; }
   #shopbtn.afford { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px #f0d67a44; }
-  #seedshop { position: absolute; top: 0; right: 0; bottom: var(--foot, 46px); width: min(380px, 48%);
-    max-height: none; z-index: 6; display: none; border-left: 1px solid #2b3b2b;
-    box-shadow: -12px 0 30px #000a; background: #0c120d; }
+  #seedshop { position: absolute; z-index: 6; display: none; max-height: none;
+    border-top: 1px solid #2b3b2b; background: #0c120d; }
   #app.shopopen #seedshop:not([hidden]) { display: block; }
+}
+/* portrait: a sheet across the bottom, above the footer so the toggle stays
+   reachable; a right-hand column of 48% of 390px is too narrow for the seed rows */
+@media (max-width: 560px) and (orientation: portrait) {
+  #seedshop { left: 0; right: 0; bottom: var(--foot, 46px); max-height: 52%;
+    box-shadow: 0 -12px 30px #000a; }
+}
+
+/* landscape turns the tree on its side (ui.js transposes the levels), so the
+   board wants the whole width and the drawer takes the right-hand side. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #app { max-width: none; }
+  .node { font-size: 9px; }
+  #seedshop { top: 0; right: 0; bottom: var(--foot, 46px); width: min(380px, 48%);
+    border-left: 1px solid #2b3b2b; box-shadow: -12px 0 30px #000a; }
 }
 
 .overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;

@@ -70,18 +70,29 @@ function layout() {
   // window, so Skyroot was ~4 screens of scroll (task #942). Landscape
   // transposes the tree — the 14 levels spend the long axis and the widest level
   // (4 nodes) the short one — and the fit, FLOOR and the growth stay as they are.
+  // The shop is a drawer on every phone board (style.css), so this box is the
+  // whole screen there: with the shop inline a 390x844 phone had a 390x339 tree,
+  // which read as landscape and transposed the portrait board (task #1090).
   const land = W > view * 1.1;
-  const across = land ? ROWS.length : WIDEST;   // slots along the long axis
-  const down = land ? WIDEST : ROWS.length;     // slots along the short axis
+  // The 14 levels spend the long axis in both orientations (columns when the
+  // board is landscape, rows when it is portrait) and the widest level (WIDEST
+  // nodes) the short one, so the long axis is fitted to 14 slots and the short
+  // one to WIDEST. Portrait used to fit its SHORT axis to the level count, which
+  // asked 14 rows to share the 390px width and drew 25px nodes on a 390x844
+  // phone (task #1090).
+  const across = ROWS.length;                   // slots along the long axis
   const fitLong = ((land ? W : view) - (across - 1) * GAP) / across;
-  const fitShort = ((land ? view : W) - (down - 1) * GAP) / down;
+  const fitShort = ((land ? view : W) - (WIDEST - 1) * GAP) / WIDEST;
   size = Math.min(MAX, fitLong, fitShort);
   // Portrait grows the board and scrolls rather than draw a node under a finger.
   // Landscape cannot scroll sideways, so there the long axis caps the size
-  // outright and only the 4-slot short axis is allowed to overflow.
+  // outright and only the WIDEST-slot short axis is allowed to overflow.
   const scroll = !land && size < FLOOR;
   if (scroll) size = FLOOR;
-  const H = land || scroll ? Math.max(view, down * size + (down - 1) * GAP) : view;
+  // the height holds WIDEST slots when the board is landscape and all 14 rows
+  // when it is portrait
+  const tall = land ? WIDEST : across;
+  const H = land || scroll ? Math.max(view, tall * size + (tall - 1) * GAP) : view;
   board.style.height = `${H}px`;
   document.documentElement.style.setProperty('--node', `${size}px`);
   const app = $('app'), foot = document.querySelector('footer');
@@ -101,7 +112,7 @@ function layout() {
       ]));
     });
   } else {
-    const pitch = (H - size) / Math.max(1, down - 1);
+    const pitch = (H - size) / Math.max(1, across - 1);
     for (const n of NODES) at.set(n.id, [
       (size / 2 + (W - size) * n.x / 100) / W * 100,
       (size / 2 + RANK.get(n.y) * pitch) / H * 100,

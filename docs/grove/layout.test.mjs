@@ -161,26 +161,38 @@ try {
     // scroll 291px of a 378px board inside an 87px window (task #942), so a
     // landscape board that scrolls is the defect this pins, not a licence
     const fits = m.scroll <= 1;
+    // the shop is a drawer on a phone board in both orientations now: on a
+    // 390x844 phone it used to sit in the flow (and its 505px left a 390x339
+    // tree, which ui.js transposed to 14 columns of 5 at 25px a node), so it
+    // opened on load with no way to close it (task #1090). Closed by default,
+    // a footer toggle, and the tree keeps its rows.
     const ok = m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
-      m.size >= 24 && m.lineErr < .5 && fits &&
-      (portrait ? m.shop && !m.btn && m.cols > 1 && m.rows === 14 : m.cols === 14 && m.rows < m.cols && m.btn);
+      m.size >= 24 && m.lineErr < .5 && fits && !m.shop && m.btn &&
+      (portrait ? m.rows === 14 && m.cols > 1 : m.cols === 14 && m.rows < m.cols);
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} btn=${m.btn} ` +
       `board=${m.board}px view=${m.view} scroll=${m.scroll} node=${m.size}px ` +
       `cols=${m.cols} rows=${m.rows} clipped=[${m.bad}] ` +
       `overlaps=${m.hits}[${m.worst.join(' ')}] lineErr=${m.lineErr}px`);
     if (!ok) failed = true;
-    // the drawer is the only shop in landscape, and opening it must not take an
-    // inch back from the tree: a fixed-height band did exactly that
-    if (!portrait) {
-      await c.send('script.evaluate', { expression: `document.getElementById('shopbtn').click()`,
-        target: { context }, awaitPromise: false, resultOwnership: 'none' });
-      const o = await read();
-      const okOpen = !o.error && o.open && o.shop && o.scroll === m.scroll && o.board === m.board &&
-        o.bad.length === 0 && o.hits === 0 && o.cols === 14;
-      console.log(`${okOpen ? 'ok  ' : 'FAIL'} ${width}x${height} shop open: board=${o.board}px ` +
-        `view=${o.view} scroll=${o.scroll} node=${o.size}px overlaps=${o.hits}`);
-      if (!okOpen) failed = true;
-    }
+    // the drawer is the only shop, and opening it must not take an inch back
+    // from the tree (a fixed-height band did exactly that), nor may it trap the
+    // player: a second tap closes it again
+    const click = () => c.send('script.evaluate', {
+      expression: `document.getElementById('shopbtn').click()`,
+      target: { context }, awaitPromise: false, resultOwnership: 'none' });
+    await click();
+    const o = await read();
+    const okOpen = !o.error && o.open && o.shop && o.scroll === m.scroll && o.board === m.board &&
+      o.bad.length === 0 && o.hits === 0 && o.rows === m.rows && o.cols === m.cols;
+    console.log(`${okOpen ? 'ok  ' : 'FAIL'} ${width}x${height} shop open: board=${o.board}px ` +
+      `view=${o.view} scroll=${o.scroll} node=${o.size}px overlaps=${o.hits}`);
+    if (!okOpen) failed = true;
+    await click();
+    const z = await read();
+    const okClose = !z.error && !z.open && !z.shop && z.board === m.board && z.rows === m.rows;
+    console.log(`${okClose ? 'ok  ' : 'FAIL'} ${width}x${height} shop closed again: ` +
+      `board=${z.board}px rows=${z.rows}`);
+    if (!okClose) failed = true;
   }
   await c.send('session.end', {});
   c.ws.close();
