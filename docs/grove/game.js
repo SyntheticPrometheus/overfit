@@ -498,7 +498,11 @@ const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'
 export function fmt(v) {
   if (!isFinite(v)) return '∞';
   if (v < 1000) return Number.isInteger(v) ? String(v) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v).toString();
+  const raw = v;
   let i = 0;
   while (v >= 1000 && i < SUFFIX.length - 1) { v /= 1000; i++; }
+  // Past Dc the loop has no suffix left to spend, and toFixed(0) on the
+  // clamped mantissa printed a 24-digit number glued to "Dc".
+  if (v >= 1000) return raw.toExponential(2).replace(/\.?0+e/, 'e').replace('e+', 'e');
   return v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + SUFFIX[i];
 }

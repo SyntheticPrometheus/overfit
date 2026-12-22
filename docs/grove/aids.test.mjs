@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, secondsTo, rate, contribution, secondsToHarvest,
          prestigeAt, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
-         SEED_GAIN_STEP } from './game.js';
+         SEED_GAIN_STEP, fmt } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
 // A tree deep enough that Bough (4e11) and Skyroot (1e13) are both on offer:
@@ -141,6 +141,13 @@ test('every seed row names what one more rung buys, out of its own table row', (
       : fx.seeds ? String(Math.round(SEED_GAIN_STEP * 100)) : '';
     if (n) assert.ok(text.includes(n), `${u.id}: "${text}" must carry the table's ${n}`);
   }
+});
+
+test('a number past Dc reads as an exponent, not a 24-digit mantissa glued to "Dc"', () => {
+  assert.equal(fmt(1e63), '1e63');
+  assert.equal(fmt(3.0779478531028424e63), '3.08e63');
+  assert.equal(fmt(1.2345e12), '1.23T');
+  assert.equal(fmt(1.2e33), '1.20Dc');
 });
 
 test('a seed rung pays back in Harvests: cost / the haul one more rung adds', () => {
