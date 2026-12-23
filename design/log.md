@@ -3108,3 +3108,44 @@ seeds on purpose, and the depth term is the only lever it may carry. The
 remaining ask -- a payout that grows with waiting -- needs the seed shop priced
 against the session as well, so a bigger haul cannot buy more rungs; filed as
 its own task rather than attempted here.
+
+## 2026-12-23 — the session-priced shop makes waiting pay, and cannot cash it (measured, nothing shipped)
+
+Follow-up to #1122's own last line: "a payout that grows with waiting needs the
+seed shop priced against the session as well." Built on a working copy with two
+free parameters in `docs/grove/game.js` (`TUNING = {waitK, shopK, basis}`; zero
+tuning is bit-identical, FUN 1.8671 / hold 6 / 391:52 / 17.8 s), swept 1200 s
+through `design/fun.mjs`'s own policy family (16 holds), and reverted.
+
+- **Payout grows with waiting** (`waitK * log10(1 + seconds since last Harvest)`,
+  added before the 50 cap): k=1 FUN **1.800** (439/68, hold 6, 70 Harvests,
+  16.5 s round) — the mid rows rise, the deep rows do not (+15 and +40 stay at
+  46 seeds; the cap and the rebuild term bind there), so it buys frequency
+  headroom and no depth.
+- **Shop priced against the session, payout untouched** (`seedUpgradeCost` times
+  `1 + shopK*log10(1 + sessionSap/PRESTIGE_AT)`: monotone down, FUN **1.348** at
+  0.5, 1.330 at 1, 1.175 at 2, 0.533 at 4, best hold still 6. Indexed against
+  the session's *seeds* earned instead: 1.586/1.726/1.704/1.376, best hold 5-6.
+  Pricing alone never makes a wait the decision.
+- **Both together** — the claim's own build. Sap basis: the deep row finally
+  moves (+15 46 -> **60** seeds, best hold **8**, 22.1 s round) and FUN falls to
+  **1.122**; at 1 h hold 8, 60 Harvests, 82.0 s median round (a dead-feeling
+  tail), FUN 0.792 against shipped 0.992. Seeds basis: FUN 1.476 (k1 w1) and
+  1.512 (k2 w1), best hold 6, 18.3/20.3 s rounds — the wait is priced back into
+  the shop, so it buys nothing.
+
+**What the sweep says.** Best cell of the 36 is 1.573 at 1 h (session-seed shop,
+no payout change, hold 6, 181 Harvests) against shipped 0.992 — a shop-price
+shape that lengthens the tail, not the claim. At the daily 20-minute window the
+shipped build wins every cell: 1.867 against 1.512 (best combined) and 1.573.
+The mechanism in the sentence is real — waiting only pays when the shop is
+priced against the session, +15 row 46 -> 60 seeds, best hold 6 -> 8 — and the
+reason it is not a lever is the one #1122 measured from the other side: the shop
+that prices the session raises the price as the session earns, so the seeds a
+long wait wins are spent at the higher price. The wait becomes the decision and
+the purchase it was for disappears.
+
+**Verdict: rejected, nothing shipped.** `docs/grove/` clean at `4d767b1`,
+`fun.mjs --check` PASS 1.8671, `sim.mjs` untouched. A payout that grows with
+waiting needs a currency the session price cannot eat; the Graft's scion is
+still the only one in this tree, and its ring price is measured inert (#1048).
