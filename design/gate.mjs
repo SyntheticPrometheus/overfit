@@ -40,6 +40,32 @@ export const IDLE_FLOOR = 10;   // === TRELLIS_WAIT; pinned by gate.test.mjs
 // builds 0-2%).
 export const SPAM_ROUND_FLOOR = 0.75 * RUNG_SECONDS;
 export const SPAM_BURST_SHARE = 0.25;
+// A floor is a constant, and a constant cannot tell *why* a round is short. The
+// shape can: the ladder prices frequency (#641), so as the run grows each
+// Harvest must not take less time than the third before it. A track that ties
+// the rung to the permanent multiplier too loosely buys rounds instead of seeds
+// -- measured 2026-12-23, RUNG_SEED_TRACK 0.3 reads FUN 1.951 / 463 seeds but
+// its thirds are 15.1/18.5/15.5 s and the haul per Harvest is 6.3 seeds, the
+// same as the shipped 0.4's 6.3 over 12 more rounds: the gain is frequency, so
+// the floor admitted it while the loop had stopped pricing it. Three thirds is
+// the smallest split that sees a tail leave its middle, and a run needs nine
+// rounds before a third is more than a single round.
+export const SPAM_THIRDS_MIN = 9;
+export function roundThirds(rounds) {
+  const n = rounds.length;
+  return [0, 1, 2].map(i => medianRound(rounds.slice(Math.floor(i * n / 3), Math.floor((i + 1) * n / 3))));
+}
+export function shapeWorse(rounds) {
+  if (!rounds || rounds.length < SPAM_THIRDS_MIN) return [];
+  const thirds = roundThirds(rounds);
+  for (let i = 1; i < thirds.length; i++) {
+    if (thirds[i] + 1e-9 < thirds[i - 1]) {
+      return [`the loop accelerates (median round ${thirds[i].toFixed(1)}s in third ${i + 1} ` +
+        `< ${thirds[i - 1].toFixed(1)}s in third ${i}: the tail buys frequency)`];
+    }
+  }
+  return [];
+}
 export function medianRound(rounds) {
   if (!rounds || !rounds.length) return 0;
   const b = [...rounds].sort((x, y) => x - y), m = b.length;
@@ -54,7 +80,7 @@ export function spamWorse(rounds) {
   if (short > SPAM_BURST_SHARE)
     return [`best policy is Harvest spam (${Math.round(short * 100)}% of rounds under ` +
       `${SPAM_ROUND_FLOOR / 2}s: a patient half and a keypress burst)`];
-  return [];
+  return shapeWorse(rounds);
 }
 
 export function gateWorse(state, base, { rounds = null } = {}) {

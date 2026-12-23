@@ -3171,3 +3171,32 @@ seeds / 62 median but the median round falls to 15.9 s (floor 15) and the
 than one rung" is falsified (the +25 row moves 3 rungs), so the cheaper early
 seed rungs become the deep lever — the compounding the 0.4 value guards. That
 needs a design answer, not a constant move; filed as the remainder.
+
+## 2026-12-23 (night) — RUNG_SEED_TRACK 0.3 answers with a rule: the round's shape (#1131)
+
+`RUNG_SEED_TRACK` 0.3 is a large win on the scoreboard and is refused, because
+the rule that decides it is the loop's shape and not the number:
+
+| build | FUN | best haul | harvests | seeds/Harvest | median round | thirds (3) |
+|---|---|---|---|---|---|---|
+| 0.4 (shipped) | 1.8718 | 393 | 62 | 6.34 | 17.8 s | 17.1 / 17.8 / 18.5 |
+| 0.3 | 1.951 | 463 | 74 | 6.26 | 15.8 s | 15.1 / 18.5 / 15.5 |
+
+The +70 seeds are twelve more Harvests at the same 6.3 seeds each: frequency,
+not depth, which is the one purchase the ladder exists to price (#641, #1122).
+The constant floor (15 s = 3/4 of the rung) admits it at 15.8 s; the shape does
+not — the last third is shorter than the middle. So the gate gained a rule:
+`shapeWorse` in `design/gate.mjs` refuses a run whose third-over-third median
+round falls, `roundThirds` is printed by `fun.mjs` beside the floor, and
+`design/gate.test.mjs` pins the two measured fixtures (17.1/17.8/18.5 passes,
+15.1/18.5/15.5 fails as "the tail buys frequency").
+
+The germ/bark cap claim is replaced by the ownership rule it was a proxy for.
+At 0.3 the +25 row reads 34 rungs against 31 capped at 4, while the pair's share
+of that row is 38% — flat against 0.4's 37% — because a cap removes nominal
+rungs from a taller row and freed seeds cannot buy back the dearer next ones.
+Ownership is the share band (1/3 to 1/2) and the lines that climb (10/10 at +25):
+the strategy table now prints the pair's 1 h -> 10 h share per row and there is
+no cap claim left to move with a price ladder. Instruments: `fun.mjs --check`
+PASS 1.8718, `strategy.mjs --check` 11 PASS 0 FAIL, `sim.mjs --check` 7/7, 38/38
+unit tests. No shipped constant moved; baseline held.

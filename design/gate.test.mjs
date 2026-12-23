@@ -3,7 +3,7 @@
 // may fall while both absolute hauls rise, but never as cover for a haul falling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gateWorse, IDLE_FLOOR, SPAM_ROUND_FLOOR, spamWorse, medianRound } from './gate.mjs';
+import { gateWorse, IDLE_FLOOR, SPAM_ROUND_FLOOR, spamWorse, medianRound, roundThirds, shapeWorse } from './gate.mjs';
 import { TRELLIS_WAIT, RUNG_SECONDS } from '../docs/grove/game.js';
 
 const base = { fun: 1.311, decisionValue: 3.4792, bestSeeds: 215, medianSeeds: 48, idleSeconds: 7 };
@@ -73,6 +73,25 @@ test('a bimodal run -- patient half plus keypress burst -- is refused by the sha
   const bimodal = [...Array(40).fill(22), ...Array(20).fill(1)];
   assert.equal(medianRound(bimodal), 22);                 // the median alone would pass
   assert.match(spamWorse(bimodal)[0], /33% of rounds under 7\.5s/);
+});
+
+// The floor is a constant, so it cannot say why a round is short. These two
+// fixtures are the 2026-12-23 seed-track measurement: the shipped 0.4 build's
+// rounds rise third over third (17.1/17.8/18.5 s), and the refused 0.3 reads
+// 15.1/18.5/15.5 -- above the 15 s floor, haul per Harvest flat at 6.3 seeds,
+// and the tail shorter than its middle. That is the frequency purchase the
+// ladder exists to price, so the shape has to refuse it.
+const track04 = [...Array(21).fill(17.1), ...Array(21).fill(17.8), ...Array(21).fill(18.5)];
+const track03 = [...Array(24).fill(15.1), ...Array(25).fill(18.5), ...Array(24).fill(15.5)];
+
+test('the loop may not accelerate: the tail\'s round may not undercut the third before it', () => {
+  assert.ok(medianRound(track03) >= SPAM_ROUND_FLOOR);          // the floor alone admits it
+  assert.equal(spamWorse(track03).length, 1);
+  assert.match(spamWorse(track03)[0], /the loop accelerates \(median round 15\.5s in third 3 < 18\.5s in third 2/);
+  assert.deepEqual(spamWorse(track04), []);
+  assert.deepEqual(roundThirds(track04), [17.1, 17.8, 18.5]);
+  // Too few rounds for a third to be more than one round: no verdict, only the ground.
+  assert.deepEqual(shapeWorse([20, 20, 5, 5]), []);
 });
 
 test('#834: the idle floor is the game\'s own stall threshold, not a 2 s ratchet', () => {

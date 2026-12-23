@@ -75,12 +75,13 @@ const lineTable = (label, r) => {
     console.log(`  ${`${m / 60}m`.padEnd(5)}${LINE_IDS.map(id => String(lines[id]).padStart(6)).join('')}  = ${r[m].rungs}r`);
   }
 };
-// The tail's own number: the share of 10 h rungs that went to lines still
+// The tail's own number: the share of a mark's rungs that went to lines still
 // climbing between 1 h and 10 h, and the share held by the two cheapest lines.
-const share10h = (r, ids) => {
-  const total = r[36000].rungs || 1;
-  return ids.reduce((a, id) => a + r[36000].lines[id], 0) / total;
+const shareAt = (r, ids, mark) => {
+  const total = r[mark].rungs || 1;
+  return ids.reduce((a, id) => a + r[mark].lines[id], 0) / total;
 };
+const share10h = (r, ids) => shareAt(r, ids, 36000);
 const tailLines = r => LINE_IDS.filter(id => r[36000].lines[id] > r[3600].lines[id]);
 const show = (label, r) =>
   console.log(`${label.padEnd(26)} 10m ${String(r[600].rungs).padStart(3)}r  1h ${String(r[3600].rungs).padStart(3)}r  10h ${String(r[36000].rungs).padStart(3)}r  harvests ${r[36000].harvests}`);
@@ -95,13 +96,16 @@ const depth = {};
 console.log('Harvest depth (4 Rain taps/s):');
 for (const k of DEPTHS) { depth[k] = play({ harvestAt: k }); show(`Harvest at +${k}`, depth[k]); }
 
-// The falsified lever, re-run in-tree: the 2026-12-10 pass capped the two
-// cheapest lines at 4 rungs and moved 10 h from 22/23 to 21/22 with FUN flat,
-// so a high rung share for a line is not a lever. This keeps that measurement
-// in the build rather than in a commit message.
-const capped = {};
-for (const k of DEPTHS) capped[k] = play({ harvestAt: k, caps: { germ: 4, bark: 4 } });
-
+// The falsified lever, re-run in-tree as a *share* rule rather than a constant
+// cap. The 2026-12-10 pass capped the two cheapest lines at 4 rungs and read
+// 22/23 -> 21/22 with FUN flat; 2026-12-23 RUNG_SEED_TRACK 0.3 broke that
+// diagnostic (the +25 row 34 -> 31) while the cheap pair's share of the same
+// row stayed 37-38%, because a cap removes *nominal* rungs and a taller row's
+// freed seeds cannot buy back the dearer next rungs. A cap is a constant on a
+// price ladder, so it cannot say whether the tail is owned by the opening's
+// lines; the share can, in the tree's own terms: the cheap pair must hold a
+// smaller share of every 10 h row than it held at 1 h, i.e. the tail's climb is
+// bought by lines that only become affordable late.
 console.log('\nSeed rung distribution (owning line per mark):');
 for (const k of DEPTHS) lineTable(`Harvest at +${k}`, depth[k]);
 
@@ -161,8 +165,14 @@ const claims = [
   ['the cheap lines hold at least 1/3 of every 10 h row, none holds half',
     DEPTHS.every(k => share10h(depth[k], ['germ', 'bark']) >= 1 / 3
       && Math.max(...LINE_IDS.map(id => depth[k][36000].lines[id])) < depth[k][36000].rungs / 2)],
-  ['capping germ/bark at 4 rungs moves no 10 h row by more than one rung (falsified as the deep lever)',
-    DEPTHS.every(k => Math.abs(capped[k][36000].rungs - depth[k][36000].rungs) <= 1)],
+  // No cap claim here on purpose: a cap is a constant on a price ladder.
+  // Capping germ/bark at 4 removes 3 nominal rungs from the +25 row and cost
+  // nothing on 2026-12-23's build; the next night RUNG_SEED_TRACK 0.3 read
+  // 34 -> 31 with the pair's *share* of that row flat at 37-38%, because the
+  // delta scales with the row's height. So it measures the shop's prices, not
+  // who owns the tail. Ownership is the two claims above -- a share band and
+  // the number of lines that climb -- and the band is printed per row, 1 h
+  // against 10 h, so a pair that starts owning the depth is visible.
 ];
 let bad = 0;
 for (const [name, ok] of claims) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) bad++; }
@@ -170,7 +180,9 @@ for (const [name, ok] of claims) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}
 console.log('\nThe tail, per depth row (10 h rungs by line, lines that climbed since 1 h):');
 for (const k of DEPTHS) {
   const r = depth[k];
-  console.log(`  +${String(k).padEnd(2)} 10h ${String(r[36000].rungs).padStart(2)}r  capped ${capped[k][36000].rungs}r  germ+bark ${(share10h(r, ['germ', 'bark']) * 100).toFixed(0).padStart(3)}%  climbers ${tailLines(r).length}/10  ${tailLines(r).join(' ')}`);
+  console.log(`  +${String(k).padEnd(2)} 10h ${String(r[36000].rungs).padStart(2)}r  ` +
+    `germ+bark ${(shareAt(r, ['germ', 'bark'], 3600) * 100).toFixed(0)}% at 1h ` +
+    `-> ${(share10h(r, ['germ', 'bark']) * 100).toFixed(0).padStart(3)}% at 10h  climbers ${tailLines(r).length}/10  ${tailLines(r).join(' ')}`);
 }
 
 // The README table is not prose to be trusted: it is this build's output. A

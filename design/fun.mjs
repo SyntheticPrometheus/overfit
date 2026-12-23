@@ -10,7 +10,7 @@
 import { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap, rung,
          harvest, seedGain, canHarvest, seedUpgradeCost, SEED_UPGRADES,
          prestigeAt, rate } from '../docs/grove/game.js';
-import { gateWorse, medianRound, spamWorse } from './gate.mjs';
+import { gateWorse, medianRound, spamWorse, roundThirds } from './gate.mjs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -118,6 +118,11 @@ const spam = spamWorse(best.rounds).length > 0;
 const meanRound = best.rounds.length ? best.rounds.reduce((a, b) => a + b, 0) / best.rounds.length : 0;
 console.log(`round: median ${medianRound(best.rounds).toFixed(1)}s, mean ${meanRound.toFixed(1)}s ` +
   `over ${best.rounds.length} rounds (floor ${(0.75 * 20).toFixed(0)}s: 3/4 of the rung)`);
+// The floor is a constant, so the shape is printed beside it: the ladder prices
+// frequency, and a run whose last third is shorter than its middle bought
+// rounds rather than seeds (design/gate.mjs shapeWorse, 2026-12-23).
+const thirds = roundThirds(best.rounds).map(t => t.toFixed(1));
+console.log(`round thirds: ${thirds.join(' / ')}s (the tail must not undercut the third before it)`);
 console.log(`claim: FUN must beat the previous day's, the best policy must stay INTERIOR,` +
   ` and it must not be Harvest spam (median round ${medianRound(best.rounds).toFixed(1)}s` +
   `${spam ? ' -- SPAM' : ''}).`);

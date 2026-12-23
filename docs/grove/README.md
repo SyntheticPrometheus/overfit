@@ -97,12 +97,17 @@ a stale table behind).
 | +25 | 3 | 6 | 30 |
 | +40 (the deepest hold) | 4 | 6 | 25 |
 
-The same run also prints **which shop line owns each rung** (task #830). At 10 h
-the cheap lines hold about half of every row — Germinate + Thin Bark lead
-it — yet capping both at 4 rungs moves no 10 h row by more than one rung (the
-`capped` column), because the freed seeds buy the next line. So the rung count
-is not a lever: the tail's climb is spread across six to eight lines and no
-single line carries it.
+The same run also prints **which shop line owns each rung** (task #830), and
+the two cheapest lines' share of each row at 1 h against 10 h. At 10 h those
+two hold about half of a shallow row and 37% of +25's 30 rungs, against 83% at
+1 h: the opening's lines lead the early climb and are then paid off, while the
+tail's climb names ten lines. Ownership is that share (the band is 1/3 to 1/2)
+and the number of lines that climb, not a cap on a line's rungs. A cap is a
+constant on a price ladder: capping Germinate + Thin Bark at 4 rungs read 34 ->
+31 on the 2026-12-23 night's track-0.3 candidate while the pair's share of the
+same row stayed 38%, because removing nominal rungs and freeing seeds does not
+buy back the dearer next ones. (The candidate was refused on the round, not on
+the cap -- see below.)
 
 - **Harvest early, go deep at the tail.** In the first hour the rung is 20 s of
   your income, so a cheap Harvest costs you almost nothing and waiting is a
