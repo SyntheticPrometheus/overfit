@@ -42,9 +42,11 @@ export const RUNG_SECONDS = 20;
 // rung and at 1 + HAUL_REBUILD_SPAN rungs. Without it a shallow push paid 5 seeds
 // and the best policy sat at hold 5 (306 seeds, exactly 60 harvests -- the spam
 // gate); with it a 6-seed push wins at the same 60 (365, FUN 1.7247 -> 1.8214,
-// median 51 held, #885). 0.85 and 6 are a plateau, not a point: 0.8-0.95 x 5-7
-// all read 365/60.
-export const HAUL_REBUILD_BONUS = 0.85;
+// median 51 held, #885). The 0.85 value was a plateau on the 365-seed tree; on
+// the 391-seed tree (2026-12-23) 0.9 reads 393/62 and FUN 1.8718 against 0.85's
+// 391/62 and 1.8671, while 0.95 falls back to 391. 6 spans stay flat (5-7 all
+// read 391).
+export const HAUL_REBUILD_BONUS = 0.9;
 export const HAUL_REBUILD_SPAN = 6;
 // Seeds also drip in at SEED_DRIP per second for every Harvest this session, so
 // the *frequent* harvester is paid in a currency `rate(s)` cannot spend: the
