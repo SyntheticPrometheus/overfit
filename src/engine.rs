@@ -381,7 +381,20 @@ pub const U_DATA: usize = 3;
 pub const U_OPT: usize = 4;
 pub const U_CORES: usize = 5;
 pub const U_WARM: usize = 6;
-pub const U_MAX: usize = 7;
+/// The post-`U_WARM` tier: mixed precision, repeatable. It exists so a round
+/// win paid at a bigger scale has somewhere to go after the 16-upgrade shop
+/// (334 FLOPs in total) is bought out; a jackpot that cannot be spent lengthens
+/// the dead stretch instead of shortening the rebuild (design/log.md
+/// 2026-12-17, task #728/#1019).
+pub const U_MIX: usize = 7;
+pub const U_MAX: usize = 8;
+pub const MIX_MAX: u32 = 3;
+/// Price of mixed-precision level `l` (0-based). The ladder starts above the
+/// ~300 FLOPs a shipped-economy player has left after the base shop, so the
+/// default game is unchanged; it is a sink for win money, not a ladder step.
+pub fn mix_cost(l: u32) -> f64 {
+    240.0 * 1.7f64.powi(l as i32)
+}
 
 pub const DEADLINE: u32 = 420;
 pub const STEPS_PER_SEC: f64 = 24.0;
@@ -669,7 +682,23 @@ impl Game {
             ys.push(self.train_y[k * 3 + 2]);
         }
         let (lr, opt) = (self.lr, self.opt());
-        self.net.train_batch(&xs, &ys, 2, 3, lr, opt);
+        // Mixed precision trains the same step on more samples: one extra
+        // gradient pass per level, each on its own draw from the dataset.
+        for _pass in 0..=self.levels[U_MIX] {
+            self.net.train_batch(&xs, &ys, 2, 3, lr, opt);
+            if _pass < self.levels[U_MIX] {
+                xs.clear();
+                ys.clear();
+                for _ in 0..b {
+                    let k = (self.rng.unit() * n as f64) as usize % n;
+                    xs.push(self.train_x[k * 2]);
+                    xs.push(self.train_x[k * 2 + 1]);
+                    ys.push(self.train_y[k * 3]);
+                    ys.push(self.train_y[k * 3 + 1]);
+                    ys.push(self.train_y[k * 3 + 2]);
+                }
+            }
+        }
         self.run_steps += 1;
 
         if !self.net.finite() {
@@ -768,6 +797,7 @@ impl Game {
             U_OPT => [10.0, 26.0][l.min(1)],
             U_CORES => [9.0, 22.0][l.min(1)],
             U_WARM => 48.0,
+            U_MIX => mix_cost(self.levels[U_MIX]),
             _ => f64::INFINITY,
         }
     }
@@ -779,6 +809,7 @@ impl Game {
             U_DEPTH => l >= 2,
             U_OPT | U_CORES => l >= 2,
             U_WARM => l >= 1,
+            U_MIX => l >= MIX_MAX as usize,
             _ => true,
         }
     }

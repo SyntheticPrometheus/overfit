@@ -3231,3 +3231,32 @@ The lever that is left is a *bounded* rise, not none: cap how far one round's
 purchases may lift the goal (e.g. `rate_now <= rate_at_trade x LADDER`), so a
 purchase is only free of the goal once the round has already doubled — that needs
 a swept constant and the audience panel, so #1018 stays open with these numbers.
+
+## 2026-12-23 (task #1019) — a 3-level post-WARM tier: default-inert, +9% FUN at a big win, not a sink big enough
+
+#728's verdict was that the mispricing is the shop, not the payout. This adds the tier it
+named: `U_MIX` (mixed precision), repeatable 3 levels at `mix_cost(l) = 240 x 1.7^l`
+(240/408/694), `U_MAX` 7 -> 8. Each level trains one extra gradient pass per step on a fresh
+draw from the dataset, so the purchase is real capacity, not a counter.
+
+Measured, `ROUNDS=8 target/release/sim policies` (the comparative instrument #728 used):
+
+| variant | FUN | dv | false_choice | dead | contested |
+|---|---|---|---|---|---|
+| default, HEAD row (#728) | 0.1295015 | 0.1842 | 8.3% | 17.7 s | 7/8 |
+| default, with the tier | 0.1295015 | 0.1842 | 8.3% | 17.7 s | 7/8 |
+| `WIN_SCALE=8`, no tier | 0.0313500 | 0.0949 | 25.0% | 97.3 s | 8/8 |
+| `WIN_SCALE=8`, with the tier | 0.0341974 | 0.1121 | 33.3% | 96.5 s | 8/8 |
+
+The shipped economy is bit-identical: at 210 FLOPs earned in 8 rounds (334 buys the whole base
+shop) level 1 at 240 is out of reach, which is what `tests/grad.rs::
+tier_prices_above_the_shipped_economy` pins. At `WIN_SCALE=8` the tier buys twice out of a
+1,234-FLOP windfall and the longest dead stretch moves 97.3 s -> 96.5 s: two purchases cannot
+cover eight rounds, so FUN gains +9% and `false_choice` rises 25% -> 33% (buyers split by who
+can afford level 2). **Verdict: the tier is a seam, not a fix.** The dead stretch is set by the
+*gap between purchases*, so the sink has to grow with the windfall -- a repeatable ladder
+(8+ levels, doubling) priced off a much cheaper level 1, not a fixed three.
+
+Not measured: the 16-round gated instrument at either knob (each run exceeded 8 min on this
+4-core host under load against the 52 s/8-round figure); `docs/app.js` / the snapshot slot for
+a 17th shop row are not wired either. Filed as the remainder.

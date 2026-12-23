@@ -134,3 +134,32 @@ fn round_one_needs_a_decision() {
     assert!(bought < claim, "the opening purchase cannot reach the claim ({bought:.5})");
     assert_eq!(START_FLOPS, 12.0, "the opening stipend is what the shop is priced for");
 }
+
+/// The 16-upgrade shop is what the whole economy is priced against, and the
+/// post-`U_WARM` tier is a sink for win money rather than a ladder step. This
+/// pins both halves: the base ladder still costs 334 FLOPs in total (a round
+/// win is 16 against ~210 earned in 8 rounds), and the tier's first level costs
+/// more than a shipped-economy player has left at the end of round 8, so the
+/// default game cannot buy it (design/log.md 2026-12-17, task #1019).
+#[test]
+fn tier_prices_above_the_shipped_economy() {
+    let mut g = Game::new();
+    g.compute = 1e6; // price the ladder, not the stipend
+    let mut base = 0.0;
+    for id in 0..U_MIX {
+        while !g.maxed(id) {
+            base += g.cost(id);
+            assert!(g.buy(id));
+        }
+    }
+    assert_eq!(base, 334.0, "the base shop is the number the payouts were sized against");
+    assert!(!g.maxed(U_MIX), "the tier starts unbought");
+    assert_eq!(g.cost(U_MIX), 240.0, "tier level 1 is priced above the ~210 earned in 8 rounds");
+    assert!(g.cost(U_MIX) > 16.0 * 8.0, "a whole game of flat wins must not buy the tier");
+    let mut levels = 0;
+    while g.buy(U_MIX) {
+        levels += 1;
+    }
+    assert_eq!(levels, MIX_MAX, "the tier is repeatable, then maxed");
+    assert!(g.maxed(U_MIX));
+}
