@@ -3026,3 +3026,43 @@ reads 2.7/min (was 2.4/min for the same 24 choices). `fun.mjs --check` 1.8671
 Open (filed as a bug, unrelated to this ruler pass): `docs/grove/layout.test.mjs`
 fails on today's tree at 390x844 — shop open on load (shop=true) with no toggle
 button (btn=false); 844x390 passes.
+
+## 2026-12-22 — audience panel on today's build: VALID, 4/4, gap +0.88, minute 7 is dead air
+
+Blind A/B panel, the same four personas (casual, gardener, optimizer, veteran), ten
+minutes each. `selftest` PASS before the pack (the gate still rejects a yes-man panel
+and still reads the human/phone shapes), pack rebuilt from this tree into
+`design/audience/pack-latest` (live=A, dead=choice-poor control, made
+2026-12-23T01:30:35Z); the 12-16 pack it replaced is kept whole at
+`design/audience/pack-1226-1215/` so its `panel-*-1215.json` files still sit beside
+the key they were scored against. Raters read only `a.txt`, `b.txt` and `RUBRIC.md`,
+never `key.json`, the source or this file; one JSON each
+(`panel-<persona>-1223.json`).
+
+| rater | live | dead | pref |
+|---|---|---|---|
+| casual | 3.30 | 2.90 | live |
+| gardener | 3.70 | 2.50 | live |
+| optimizer | 3.90 | 2.60 | live |
+| veteran | 3.10 | 2.50 | live |
+
+4/4 prefer live, engagement gap **+0.88**, ENT 0.219, agreement 100%, no rater
+contradicting its own series, `score --check` exit 0 → **panel VALID**. Diagnostic
+only: `fun.mjs` still owns the FUN number and the panel may not veto it.
+
+Gaps the `wanted` lines named, by minute — the convergence has moved later:
+
+- minute 8 (casual): after the tree falls back, the screen never says why it is tiny
+  again or what to buy first — the reset is visible, its reason is not.
+- minute 6 (gardener): nothing survives a Harvest. The owned list replays Seed/Moss/
+  Roots/Trunk every cycle; asked for a best-tree or plot history.
+- minute 4 (optimizer): still no cost-vs-+sap/s row per node, so the buy order is
+  still guessed rather than ranked.
+- minute 7 (veteran): the tenth Harvest pays the same +5 seeds as the second, so the
+  prestige payout does not scale with the run built — no reason to wait rather than
+  cash in. This is the one minute the panel rated dead air that the choice-poor build
+  scored higher on.
+
+The three older complaints (minute 6 buy-all, minute 6 payback on shop rows, minute
+10 reset reason) are unchanged from the 12-15 run; `seedRungGain` on 12-20 answered
+the shop-row one for seeds and the panel does not see that as enough.

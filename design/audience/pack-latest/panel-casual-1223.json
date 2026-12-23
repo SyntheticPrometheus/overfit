@@ -1,0 +1,13 @@
+{
+  "persona": "casual",
+  "a": {
+    "engagement": [3, 4, 4, 4, 3, 3, 3, 2, 3, 4]
+  },
+  "b": {
+    "engagement": [3, 4, 3, 3, 2, 3, 3, 2, 3, 3]
+  },
+  "more_fun": "a",
+  "wanted": "minute 8: I wanted the screen to tell me why my tree was tiny again and what to buy first after the reset",
+  "why": "A put the Harvest-or-Graft choice on the screen and waited for me to take it and told me at minute 10 that a harvest was ready, while B kept harvesting for me and dropped my totals from 770B to 250K with no explanation, so more of B's minutes had nothing aimed at me.",
+  "confidence": 0.62
+}

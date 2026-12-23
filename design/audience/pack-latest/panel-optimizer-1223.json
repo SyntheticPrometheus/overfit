@@ -1,0 +1,13 @@
+{
+  "persona": "optimizer",
+  "a": {
+    "engagement": [3, 4, 5, 4, 4, 4, 3, 3, 4, 5]
+  },
+  "b": {
+    "engagement": [3, 4, 3, 2, 1, 2, 3, 2, 3, 3]
+  },
+  "more_fun": "a",
+  "wanted": "minute 4: a cost-vs-+sap/s row for each shop item so I could rank the next purchase instead of buying the list in order",
+  "why": "A kept the harvest-or-graft lever in my hands with a live seed count and timer so I could compute the payback of waiting, while B harvested for me and reset the tree mid-run twice, voiding the buy order I had just worked out.",
+  "confidence": 0.72
+}

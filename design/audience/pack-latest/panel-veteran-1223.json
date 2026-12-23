@@ -1,0 +1,13 @@
+{
+  "persona": "veteran",
+  "a": {
+    "engagement": [3, 4, 4, 3, 3, 3, 2, 2, 3, 4]
+  },
+  "b": {
+    "engagement": [3, 4, 3, 3, 1, 3, 3, 1, 2, 2]
+  },
+  "more_fun": "a",
+  "wanted": "minute 7: I wanted the prestige payout to scale with the run I'd built — the tenth Harvest paid the same +5 seeds as the second, so there was never a reason to wait rather than cash in.",
+  "why": "A put the Harvest / Graft x0.60 / hold fork in my hands every minute and made it the final screen, while B printed the same fork and then harvested for me, wiping my tree from 368B to 151 sap at minute 5 (next Harvest 4.9Ks away) and from 770B to 250K at minute 8 with no choice involved.",
+  "confidence": 0.72
+}
