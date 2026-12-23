@@ -3149,3 +3149,25 @@ the purchase it was for disappears.
 `fun.mjs --check` PASS 1.8671, `sim.mjs` untouched. A payout that grows with
 waiting needs a currency the session price cannot eat; the Graft's scion is
 still the only one in this tree, and its ring price is measured inert (#1048).
+
+## 2026-12-23 — the rebuild bonus is a point at 0.9 on today's tree (shipped)
+
+Follow-up sweep to #1018/#1122: the rung constants were re-measured on the
+current 391-seed tree (`node design/fun.mjs`, 1200 s, 16 holds). `RUNG_SECONDS`
+18/19/19.5/20/20.5/21/22/24/26/30 reads 1.830/1.785/1.716/1.867/1.865/1.708/
+1.882/1.894/1.770/1.783 — every cell above 1.867 loses the absolute haul
+(339-329 at 22-24 against 391), so the ratchet refuses them. `LADDER`
+2.4/2.6 reads 1.848 (383 seeds); 2.5 stays. `TRELLIS_WAIT` 8-12 is flat.
+`HAUL_REBUILD_BONUS` 0.75/0.8/0.85/0.9/0.95 reads 1.865/1.865/1.867/**1.8718**/
+1.867 (390/390/391/**393**/391 seeds, all 62-Harvest hold 6); span 5-7 is flat.
+
+`0.9 x 6` shipped: best haul 391 -> 393, median 52, FUN 1.8671 -> 1.8718, idle 7 s,
+median round 17.8 s. Instruments: `fun.mjs --check` PASS, `sim.mjs --check`
+7/7, `strategy.mjs --check` 13 PASS 0 FAIL, 37/37 unit tests. Baseline raised.
+
+Also measured and NOT shipped: `RUNG_SEED_TRACK` 0.3 reads FUN 1.938 / 457
+seeds / 62 median but the median round falls to 15.9 s (floor 15) and the
+`strategy.mjs` claim "capping germ/bark at 4 rungs moves no 10 h row by more
+than one rung" is falsified (the +25 row moves 3 rungs), so the cheaper early
+seed rungs become the deep lever — the compounding the 0.4 value guards. That
+needs a design answer, not a constant move; filed as the remainder.
