@@ -3200,3 +3200,34 @@ the strategy table now prints the pair's 1 h -> 10 h share per row and there is
 no cap claim left to move with a price ladder. Instruments: `fun.mjs --check`
 PASS 1.8718, `strategy.mjs --check` 11 PASS 0 FAIL, `sim.mjs --check` 7/7, 38/38
 unit tests. No shipped constant moved; baseline held.
+
+## 2026-12-23 (pass) — the rung floor cannot be latched per round as-is; measured and refused (task #1018)
+
+Hypothesis (the 12-17 pass's own words): `prestigeAt` prices the rung at
+`RUNG_SECONDS x rate(now)` every tick, so a purchase near the Harvest raises the
+goal by what it earns — buying before the rung is net-negative (the tree resets,
+so the sap spent is gone *and* the goal moved). Fix: latch the floor at the trade.
+
+Implemented (`rungFloor(s)`, latched in `harvest`/`graft` to the traded tree's
+rate, `prestigeAt` = max(ladder, latch); old saves fall back to the live ruler for
+one round). Arithmetic says the latch is the only way a pre-rung purchase can pay:
+with a live floor, a purchase of Δr raises the wait by 20Δr/(r+Δr) and can never
+shorten it. Measured, `node design/fun.mjs --check` (1200 s):
+
+| build | FUN | best / median | rounds | median round | thirds | idle |
+|---|---|---|---|---|---|---|
+| shipped (live floor) | 1.872 | 393 / 52 | 62 | 17.8 s | 17.1/17.8/18.5 | 7 s |
+| latched per round | 0.248 | 1240 / 916 | 28 | 14.0 s | 8.3/11.3/95.8 | 13 s |
+
+FAIL x3 (fun, spam 14.0 s < 15 s, idle 13 s > 10 s). The live floor is
+load-bearing, not a leak: it holds every round at ~18 s *whatever* the tree's
+rate is, and that is what prices Harvest depth. A stale latch lets the rebuilt
+tree overshoot the goal in 8 s while the 2.5x ladder still binds at the tail (96 s
+third), so every policy converges (dv 656% -> 35%, false_choice 6%) and the loop
+stops paying for patience. Reverted; `fun.mjs --check` 1.872 PASS INTERIOR,
+`sim.mjs --check` 7/7 PASS, tree clean.
+
+The lever that is left is a *bounded* rise, not none: cap how far one round's
+purchases may lift the goal (e.g. `rate_now <= rate_at_trade x LADDER`), so a
+purchase is only free of the goal once the round has already doubled — that needs
+a swept constant and the audience panel, so #1018 stays open with these numbers.
