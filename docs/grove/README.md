@@ -111,6 +111,19 @@ single line carries it.
   shallow run is stopped at 18 rungs, +40 reaches 25, and +15 reaches 28.
   Harvest as soon as it pays until the ladder starts to bind, then hold for
   +15: depth is an interior choice, not a rule.
+- **The haul is denominated in seeds, and seeds are the run.** The 12-22
+  audience panel asked for the Harvest payout to scale with the run built
+  (minute 7: the tenth Harvest paid the same +5 seeds as the second). Measured
+  2026-12-23, it cannot: a session-scaled haul multiplies the payment in the
+  same currency that buys the rungs which build the next run. Because a policy
+  Harvests at a fixed seed threshold, the scaled payment is reached at a
+  shallower depth, so the loop becomes a frequency loop -- FUN 1.867 -> 1.704 at
+  a 0.002-per-decade track, 0.550 at 0.01, 0.057 at 0.15, with the best policy
+  moving to hold 15 at 74 Harvests and a 14.0 s median round (SPAM). The
+  depth term is the only lever the payout may carry; a payout that grows with
+  the run needs a currency that cannot buy the rung (the Graft's scion is that
+  currency, and pass 31 measured its flat ring price as a ratchet).
+
 - **Tap Rain whenever nothing is affordable.** Taps still compound the climb
   early: 0 taps reaches 3 rungs at 10 min, 4 taps/s reaches 6. At the 10 h tail
   4 taps/s reaches 18 rungs against 12 for 0 taps, but once the ladder binds,

@@ -3066,3 +3066,45 @@ Gaps the `wanted` lines named, by minute — the convergence has moved later:
 The three older complaints (minute 6 buy-all, minute 6 payback on shop rows, minute
 10 reset reason) are unchanged from the 12-15 run; `seedRungGain` on 12-20 answered
 the shop-row one for seeds and the panel does not see that as enough.
+
+## 2026-12-23 — the minute-7 payout scale is the spam feedback loop: measured, rejected, nothing shipped
+
+Task #1122, from the 12-22 panel's one choice-poor minute (veteran, minute 7:
+"the tenth Harvest pays the same +5 seeds as the second, so the prestige payout
+does not scale with the run built"). Built two ways on a working copy, measured,
+and reverted; `docs/grove/` is clean at `fe592ab`.
+
+1. **Scale with the run's own sap** (`totalSap / PRESTIGE_AT`, log10, applied
+   after the 50 cap). Hold 4 at 120 s already holds 1.21T sap and is paid +4;
+   the tracker says a tenth Harvest should not pay a second's +5. Swept
+   k = 0.01..0.25 (`design/fun.mjs`, 1200 s): FUN **0.431** at k=0.01, **0.414**
+   at 0.02, **0.339** at 0.03, **0.218/0.153/0.122/0.079** at
+   0.05/0.08/0.10/0.15, **0.065** at 0.25, against the shipped **1.867**. The
+   best policy moves from hold 6 to hold 26/34, false_choice reads 0% at most k
+   (6% at 0.01, 13% at 0.15, 19% at 0.25), and the median round falls under the
+   15 s spam floor at k = 0.02/0.05/0.08/0.10 (14.5/14.8/14.3/13.3 s).
+2. **Scale with the session's production** (`lifeSap`, not reset by a Harvest --
+   the same number for every policy at a given second, so it cannot itself
+   favour frequency). Still monotone down: k=0.002 **1.704**, 0.005 **1.606**,
+   0.01 **0.550**, 0.02 **0.656**, 0.05 **0.190**, 0.15 **0.057**. The best
+   policy gains Harvests (62 -> 66) and the hold moves to 8..18, then 15 at
+   74 Harvests with a 14.0 s median round (SPAM). Life-scale 1.0 was not tried:
+   even 0.002 loses 0.163 FUN.
+
+**Why the class cannot work in seeds.** The Harvest threshold is a seed count
+("hold N seeds"), and seeds buy the rungs that build the next run. A payout
+multiplied by the run makes that threshold reachable at a shallower depth -- the
+player Harvests sooner, earns the multiplier sooner, and the loop's round
+shrinks. The payout is the currency the run is made of, so scaling it is the
+compounding feedback loop the `seedGain` comment already forbids. A payout that
+scales with the run needs a currency that cannot buy the rung: the Graft's scion
+is that currency, and pass 31 measured a flat ring price as a ratchet that pays
+itself forever (#1048), which is the same defect from the other side.
+
+**Verdict: rejected, nothing shipped.** State at HEAD: `fun.mjs --check` PASS
+1.8671, `sim.mjs --check` PASS 7/7, 25/25 `node --test design/*.test.mjs`.
+The minute-7 line is answered in `docs/grove/README.md`: the haul is flat in
+seeds on purpose, and the depth term is the only lever it may carry. The
+remaining ask -- a payout that grows with waiting -- needs the seed shop priced
+against the session as well, so a bigger haul cannot buy more rungs; filed as
+its own task rather than attempted here.
