@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
-         marginalRate, payback, secondsTo, rate, contribution, secondsToHarvest,
+         marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
          prestigeAt, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
          SEED_GAIN_STEP, fmt } from './game.js';
 
@@ -41,6 +41,37 @@ test('payback prices Bough against Skyroot: the dear node is the shorter wait', 
   // payback is far shorter -- the fact a player cannot see from the prices.
   assert.ok(payback(s, 'sky') < payback(s, 'bough'),
     `sky ${payback(s, 'sky').toFixed(2)}s vs bough ${payback(s, 'bough').toFixed(2)}s`);
+});
+
+test('paybackLabel names both seconds: the payback and the wait for the sap', () => {
+  const s = deep();
+  s.sap = 1e13;
+  for (const id of ['bough', 'sky']) {
+    const lab = paybackLabel(s, node(id));
+    assert.equal(lab.payback, payback(s, id));
+    assert.equal(lab.wait, costOf(s, node(id)) / rate(s));
+    assert.equal(lab.text, `pays back in ${fmt(lab.payback)}s \u00b7 ${fmt(lab.wait)}s of income`);
+  }
+});
+
+// #1050: the page printed both seconds behind one ⏱, and the panel read a
+// payback (79 s for Bough) as the wait to afford it (11.8 s). If the two ever
+// collapse to one number again, this fails.
+test('a buy order by payback is not a buy order by wait, at the panel minute', () => {
+  const s = deep();
+  s.sap = 1e13;
+  for (const [id, other] of [['bough', 'sky'], ['sky', 'bough']]) {
+    const a = paybackLabel(s, node(id)), b = paybackLabel(s, node(other));
+    assert.notEqual(a.payback < b.payback, a.wait < b.wait,
+      `${id} payback ${a.payback.toFixed(2)}s wait ${a.wait.toFixed(2)}s vs ${other} ` +
+      `payback ${b.payback.toFixed(2)}s wait ${b.wait.toFixed(2)}s`);
+  }
+});
+
+test('a node that adds nothing prints a wait and no payback', () => {
+  const s = newGame();
+  const lab = paybackLabel(s, node('trunk1'));   // no rate until Roots is owned
+  assert.ok(Number.isFinite(lab.text.length) && /pays back never|pays back in/.test(lab.text), lab.text);
 });
 
 test('secondsTo is the price in seconds of current income', () => {

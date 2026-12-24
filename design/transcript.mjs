@@ -24,7 +24,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 // default is the shipped tree, so every existing call is unchanged.
 const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
         canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
-        seedUpgradeCost, SEED_UPGRADES, rung, payback, secondsToHarvest,
+        seedUpgradeCost, SEED_UPGRADES, rung, payback, paybackLabel, secondsToHarvest,
         graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has } =
   await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
@@ -53,8 +53,11 @@ function screen() {
   const owned = NODES.filter(n => s.counts[n.id]).map(n => `${n.name}${n.repeat ? ' x' + s.counts[n.id] : ''}`);
   const next = NODES.filter(n => available(s, n) && !owned.includes(n.name))
     .sort((a, b) => costOf(s, a) - costOf(s, b)).slice(0, 4)
-    .map(n => { const p = payback(s, n.id);
-      return `${n.name} ${fmt(costOf(s, n))}${Number.isFinite(p) ? ` (⏱${fmt(p)}s)` : ''}${costOf(s, n) <= s.sap ? ' *' : ''}`; });
+    // Name the seconds (#1050): ⏱ marked both a payback and the wait for a
+    // Harvest, and the panel read the payback as a wait -- Bough's 79 s is
+    // recoup time, its wait for the sap is a tenth of that.
+    .map(n => { const lab = paybackLabel(s, n);
+      return `${n.name} ${fmt(costOf(s, n))} (${lab.text})${costOf(s, n) <= s.sap ? ' *' : ''}`; });
   const shop = SEED_UPGRADES.filter(u => !u.max || rung(s, u.id) < u.max)
     .map(u => ({ u, c: seedUpgradeCost(s, u), r: rung(s, u.id) }))
     .sort((a, b) => a.c - b.c).slice(0, 4)
@@ -74,7 +77,7 @@ function screen() {
   return [
     `Sap ${fmt(s.sap)} (${fmt(rate(s))}/s)  ·  Seeds ${s.seeds}  ·  ` +
       (canHarvest(s) ? `HARVEST ready for +${seedGain(s)} seeds`
-                     : `next Harvest at ${fmt(prestigeAt(s))} total sap (⏱${fmt(secondsToHarvest(s))}s away)`),
+                     : `next Harvest at ${fmt(prestigeAt(s))} total sap (⏱${fmt(secondsToHarvest(s))}s of income away)`),
     `Tree owned: ${owned.join(', ') || 'just the Seed'}`,
     ...(plan ? [`${canHarvest(s) ? 'Choice' : 'Decision ahead'}: ${plan} · holding keeps the tree intact`] : []),
     ...(away ? [away] : []),

@@ -339,6 +339,20 @@ export function payback(s, id) {
   return g > 0 ? costOf(s, node(id)) / g : Infinity;
 }
 
+// Two seconds-numbers, one glyph, and the panel could not tell them apart: the
+// wait to afford a node (price / the tree's rate) and its payback (price / the
+// gain one copy adds). At minute 6 of a live run they differ by up to 200x
+// (Skyroot 0.66 s payback, 131 s of income; design/payback.mjs), so the shop
+// names each one instead of printing a bare ⏱ (task #1050).
+export function paybackLabel(s, n) {
+  const wait = costOf(s, n) / Math.max(1e-12, rate(s));
+  const pay = payback(s, n.id);
+  return { wait, payback: pay,
+           text: Number.isFinite(pay)
+             ? `pays back in ${fmt(pay)}s \u00b7 ${fmt(wait)}s of income`
+             : `${fmt(wait)}s of income, pays back never` };
+}
+
 // What a node you already hold is worth *now*: the rate you would lose if it
 // were gone. `marginalRate` prices the next copy, which is correct for a repeat
 // and a phantom for a one-off (a second Heartwood cannot be bought), so the page

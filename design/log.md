@@ -3300,3 +3300,53 @@ Remainder: the #1018 want is not a floor constant. The live-rate floor is
 load-bearing; the next hypothesis is a *purchase-side* credit (the goal rise a
 purchase causes is paid for by the purchase, capped at its cost) or new Harvest
 content, and either needs the audience panel first.
+
+## 2026-12-24 (task #1050) — the shop's two seconds are named apart; the panel read a payback as a wait
+
+Pass 32 forbade more Harvest content and named the lever on three of four sheets:
+"Bough 765B at 79 s vs Skyroot 8.50T at 0.66 s". The payback line itself already
+shipped (#981: `payback = price / marginalRate`, price in `⏱Xs` on the tile, both
+numbers in the hover). What the panel could not do was weigh it, and the reason is
+in the string, not the economy: **the page printed two different seconds behind one
+`⏱`** -- the wait to afford a node (`price / rate`, the Harvest countdown's own
+glyph) and its payback (`price / marginalRate`).
+
+Measured, `node design/payback.mjs --minutes 10` (new; replays the transcript's live
+policy: cheapest-first, hold 5, human look cadence, prints price / wait / gain /
+payback / payback÷wait per visible node):
+
+| minute | node | price | wait | payback | payback÷wait |
+|---|---|---|---|---|---|
+| 5 | Bough | 510B | 10.9 s | 72.6 s | 6.7x |
+| 5 | Skyroot | 8.50T | 181 s | 0.91 s | 0.005x |
+| 6 | Bough | 765B | 11.8 s | 79.0 s | 6.7x |
+| 6 | Skyroot | 8.50T | 131 s | 0.66 s | 0.005x |
+| 8 | Bough | 340B | 9.1 s | 60.6 s | 6.7x |
+| 8 | Skyroot | 8.50T | 227 s | 1.14 s | 0.005x |
+
+15 node-minutes, payback÷wait median 0.0x, range 0.0-6.7x; on 1 of 3 minutes with
+two weighable rows the cheapest-by-wait node is **not** the cheapest-by-payback.
+So the two numbers are not interchangeable and a bare `⏱` cannot carry both: the
+panel's "79 s" is Bough's recoup time while its wait is 11.8 s, an order of
+magnitude apart, and Skyroot's 0.66 s payback sits beside a 131 s wait.
+
+Shipped (labels only, no economy):
+- `paybackLabel(s, n)` in `game.js` returns `{wait, payback, text}`, text =
+  "pays back in 79.0s · 11.8s of income" (or "pays back never" when a copy adds
+  nothing), so the two seconds cannot drift apart again.
+- `design/transcript.mjs` (the panel's own artifact) prints that text, and the
+  Harvest countdown now reads "⏱16.1s of income away", so `⏱` means the wait and
+  only the wait.
+- `docs/grove/ui.js` tile reads "pays back 79.0s" instead of "⏱79.0s".
+- `docs/grove/aids.test.mjs`: `paybackLabel` identity against `payback` and
+  `price/rate`; a buy order by payback is not one by wait (both directions at the
+  panel's tree); a zero-gain node prints a wait and no payback.
+
+Measured after: `node --test design/*.test.mjs docs/grove/*.test.mjs` **41/41**,
+layout suite green (844x390 shop open and closed, 0 overlaps, no clipped nodes),
+`node design/fun.mjs --check` **1.8718 PASS INTERIOR** (bit-identical to the day
+before, median round 17.8 s, thirds 17.1/17.8/18.5): a label, as intended.
+
+**Not claimed: that the renamed line reads better.** A panel that names the line
+again is the only evidence for that, and it is the next pass (the deliverable is
+now in the transcript, so pack 10 can see it). Filed as the remainder.

@@ -317,9 +317,10 @@ function draw() {
     // Every price now carries its payback in seconds (price / the gain one more
     // copy adds at the current tree), so two nodes of different size can be
     // compared against waiting instead of against each other's zeros: the
-    // panel asked for this at minute 6 on three separate passes.
+    // panel asked for this at minute 6 on three separate passes. It names the
+    // number, because ⏱ was doing double duty for the Harvest wait (#1050).
     const pay = avail ? payback(s, n.id) : Infinity;
-    const payTxt = Number.isFinite(pay) ? `⏱${fmt(pay)}s` : '';
+    const payTxt = Number.isFinite(pay) ? `pays back ${fmt(pay)}s` : '';
     if (own && n.repeat) {
       const k = s.counts[n.id] || 0;
       if (k >= (n.max || 1)) { small.textContent = `×${k} · max`; el.title = `${n.name} — ${n.desc}`; }
