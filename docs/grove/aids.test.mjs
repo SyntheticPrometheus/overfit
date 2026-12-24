@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
-         prestigeAt, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
+         prestigeAt, rungAway, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
          SEED_GAIN_STEP, fmt } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
@@ -147,6 +147,25 @@ test('the wait for a Harvest is seconds of current income, 0 when it is ready', 
   assert.ok(Math.abs(secondsToHarvest(s) - (prestigeAt(s) - s.totalSap) / rate(s)) < 1e-9);
   s.totalSap = prestigeAt(s);
   assert.equal(secondsToHarvest(s), 0);
+});
+
+// #1018's away-line: a purchase raises the rung by what it earns, and the
+// number the page prints must be that move -- zero before the first Harvest
+// (the rung is the fixed milestone) and positive for a node that adds rate.
+test('rungAway is the seconds a purchase pushes the Harvest away, 0 before the first', () => {
+  const s = newGame();
+  assert.equal(rungAway(s, 'roots1'), 0, 'the fixed opening milestone cannot move');
+  const d = deep();
+  d.harvests = 1;
+  d.sap = 1e9;
+  d.totalSap = prestigeAt(d) * 0.5;
+  const before = prestigeAt(d);
+  const away = rungAway(d, 'moss');
+  assert.ok(away > 0);
+  buy(d, 'moss');
+  assert.ok(prestigeAt(d) > before, 'the goalpost really moved');
+  assert.ok(Math.abs((prestigeAt(d) - before) / rate(d) - away) < 1e-9,
+            'the printed move is the rung move in seconds of the new income');
 });
 
 function canHarvestSeconds(s) {

@@ -373,6 +373,21 @@ export function secondsToHarvest(s) {
 
 export function secondsTo(s, n) { return costOf(s, n) / Math.max(1e-12, rate(s)); }
 
+// A purchase raises the rung by RUNG_SECONDS x the rate it adds, so a buy just
+// before a Harvest moves the goalpost by what it earns. That is the panel's
+// away-line want (#1018, 2026-12-22): the countdown never said a purchase pushes
+// the Harvest back. Recompute the rung on a copy carrying the extra count --
+// the price is not paid, so this is the move, not the afford check.
+export function rungAway(s, id) {
+  const n = BY_ID.get(id);
+  if (!n) return 0;
+  const before = prestigeAt(s);
+  const copy = { ...s, counts: { ...s.counts }, unlocks: { ...s.unlocks } };
+  copy.counts[id] = (copy.counts[id] || 0) + 1;
+  const after = prestigeAt(copy);
+  return Math.max(0, (after - before) / Math.max(1e-12, rate(copy)));
+}
+
 export function buyAll(s, maxCost = EARLY_COST) {
   let bought = 0;
   for (let guard = 0; guard < 64; guard++) {

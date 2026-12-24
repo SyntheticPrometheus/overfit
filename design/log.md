@@ -3350,3 +3350,30 @@ before, median round 17.8 s, thirds 17.1/17.8/18.5): a label, as intended.
 **Not claimed: that the renamed line reads better.** A panel that names the line
 again is the only evidence for that, and it is the next pass (the deliverable is
 now in the transcript, so pack 10 can see it). Filed as the remainder.
+
+## 2026-12-24 — the countdown names the buy that pushes it away (#1018's away-line)
+
+Target was #1018's away-line/intact-tree want: the anti-spam instruments are all
+green (FUN 1.8718, dv 655.8%, false_choice 0%, idle 7s, round median 17.8s against
+the 15s floor, sim 7/7, deep.mjs "the deep end is a decision", 42/42 tests), and
+the one named gap was that the page never says a purchase moves the goalpost.
+
+Cause, from the code: `prestigeAt` prices the floor as `RUNG_SECONDS x rate(now)`
+every tick, so one more copy raises the rung by what that copy earns. That is the
+rule; nothing said it. Hypothesis: naming the move (not changing the economy)
+turns "why did my Harvest get further away when I bought something" into a visible
+trade, and it must be bit-identical on every instrument.
+
+Shipped:
+- `rungAway(s, id)` in `game.js`: prestigeAt on a copy carrying one extra count,
+  minus the live rung, over the new rate -- the move in seconds of the income that
+  caused it. 0 before the first Harvest (the opening rung is a fixed milestone).
+- `ui.js` plan line while holding: "... · buying Moss now moves Harvest +6.7s away"
+  for the cheapest affordable node, only when the move is >= 1s.
+- `aids.test.mjs`: the printed number equals (need_after - need_before)/rate_after,
+  the pre-Harvest read is 0, and a repeatable copy really moves the goalpost.
+
+Measured after: `node --test design/*.test.mjs docs/grove/*.test.mjs` **42/42**,
+`fun.mjs --check` 1.8718 bit-identical (median 17.8s, thirds 17.1/17.8/18.5),
+`sim.mjs --check` 7/7, `HOLD=15 playtest --check` 3/3. A label, as intended: no
+economy term moved and no claim regressed.

@@ -2,7 +2,7 @@ import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
-         contribution, secondsToHarvest } from './game.js';
+         contribution, secondsToHarvest, rungAway } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -303,6 +303,14 @@ function draw() {
     plan.textContent = g
       ? `Harvest +${g} seeds: tree starts again \u00b7 Graft: no seeds, rung \u00d7${pct}`
       : `Hold for Harvest in ${fmt(secondsToHarvest(s))}s \u00b7 tree intact \u00b7 then seeds or Graft (no seeds, rung \u00d7${pct})`;
+    // The countdown names the buy that moves it: a purchase just before a
+    // Harvest raises the rung by what it earns, and the page said nothing.
+    if (!g) {
+      const near = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap)
+        .sort((a, b) => costOf(s, a) - costOf(s, b))[0];
+      const push = near ? rungAway(s, near.id) : 0;
+      if (near && push >= 1) plan.textContent += ` \u00b7 buying ${near.name} now moves Harvest +${fmt(push)}s away`;
+    }
     if (has(s, 'offline')) plan.textContent += ` \u00b7 away: +${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s`;
   }
 
