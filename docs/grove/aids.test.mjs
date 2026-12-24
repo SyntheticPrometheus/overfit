@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
-         prestigeAt, rungAway, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
+         prestigeAt, rungFloor, rungAway, RUNG_PURCHASE_CREDIT, harvest, canHarvest, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
          SEED_GAIN_STEP, fmt } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
@@ -166,6 +166,49 @@ test('rungAway is the seconds a purchase pushes the Harvest away, 0 before the f
   assert.ok(prestigeAt(d) > before, 'the goalpost really moved');
   assert.ok(Math.abs((prestigeAt(d) - before) / rate(d) - away) < 1e-9,
             'the printed move is the rung move in seconds of the new income');
+});
+
+// Task #1018: the floor prices the Harvest at RUNG_SECONDS of current income,
+// so a buy near the rung raises the goal by more than the sap it cost and the
+// purchase is net-negative. The credit pays the excess back once, at the buy.
+test('a purchase is credited the floor rise it causes above its own price', () => {
+  const s = deep();
+  s.harvests = 1;
+  s.sap = 1e9;
+  s.totalSap = 0;
+  const rise = id => {
+    const before = rungFloor(s), c = costOf(s, node(id));
+    const copy = { ...s, sap: s.sap, counts: { ...s.counts }, unlocks: { ...s.unlocks } };
+    buy(copy, id);
+    return { rise: rungFloor(copy) - before, cost: c, credit: copy.rungCredit };
+  };
+  // A cheap node whose floor rise exceeds its price must be credited exactly
+  // that excess times the share; the tail of a round is where this bites.
+  const m = rise('moss');
+  assert.ok(m.rise > m.cost, 'Moss on a deep tree raises the floor by more than it costs');
+  assert.ok(Math.abs(m.credit - (m.rise - m.cost) * RUNG_PURCHASE_CREDIT) < 1e-6 * m.credit + 1e-9,
+            'credit = share of (rise - price)');
+  // The credit is what the rung actually lost.
+  const d = deep(); d.harvests = 1; d.sap = 1e9;
+  const floorOnly = rungFloor(d);
+  buy(d, 'moss');
+  assert.ok(Math.abs(prestigeAt(d) - Math.max(rungFloor(d) - d.rungCredit, 0)) < 1e-9 * prestigeAt(d));
+  assert.ok(floorOnly > 0);
+});
+
+test('no purchase credit before the first Harvest, and a Harvest clears it', () => {
+  const s = newGame();
+  s.sap = 1e6;
+  buy(s, 'roots1');
+  assert.equal(s.rungCredit, 0, 'the opening rung is a fixed milestone');
+  const d = deep(); d.harvests = 1; d.sap = 1e9;
+  d.totalSap = prestigeAt(d);
+  assert.ok(canHarvest(d));
+  buy(d, 'moss');
+  assert.ok(d.rungCredit > 0);
+  d.totalSap = prestigeAt(d);
+  assert.ok(harvest(d) > 0);
+  assert.equal(d.rungCredit, 0, 'a new round owes no credit');
 });
 
 function canHarvestSeconds(s) {

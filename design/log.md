@@ -3377,3 +3377,54 @@ Measured after: `node --test design/*.test.mjs docs/grove/*.test.mjs` **42/42**,
 `fun.mjs --check` 1.8718 bit-identical (median 17.8s, thirds 17.1/17.8/18.5),
 `sim.mjs --check` 7/7, `HOLD=15 playtest --check` 3/3. A label, as intended: no
 economy term moved and no claim regressed.
+
+## 2026-12-24 (task #1018, pass 3) — the purchase-side credit: bounded at 6% by the round-shape gate
+
+Target: the floor prices the next Harvest at `RUNG_SECONDS x rate(now)` every tick,
+so a buy near the rung raises the goal by 20x the rate it adds. If that rise
+exceeds the price paid, the purchase is net-negative against the Harvest -- the
+"minutes 6-8 are shopping" reading. The lever the log named after the bounded-cap
+refusal was a *purchase-side* credit: pay the excess back once, at the buy, in a
+fixed amount of sap (not a frozen rate, so the latch that killed `K x rate_at_trade`
+cannot form). `rungCredit` on the game state holds it; `prestigeAt` = max(byHand,
+rungFloor - credit); a Harvest starts the next round at zero.
+
+Three forms were swept, 1.5 s per run on the 1200 s instrument (`fun.mjs --check`,
+baseline FUN 1.8718 / 393 seeds / median round 17.8 s):
+
+| form | credit | FUN | best/median seeds | median round | thirds | gate |
+|---|---|---|---|---|---|---|
+| A: hold the seconds-to-Harvest flat | 1.0 | 0.404 | 1005/- | 5.3 s | 2.5/5.3/8.5 | SPAM |
+| A | 0.25 | 1.771 | 451/- | 15.8 s | 15.8/20.4/15.6 | accelerates |
+| B: cap the rise at the price paid | 1.0 | 1.489 | 1844/360 | 3.5 s | 3.9/3.0/4.8 | SPAM |
+| B | 0.5 | 2.122 | 463/- | 15.3 s | 14.9/18.0/15.8 | accelerates |
+| B | 0.07 | 1.939 | 390/- | 18.0 s | 16.9/22.9/18.0 | accelerates, haul -3 |
+| **B** | **0.06** | **1.886** | **399/55** | **17.8 s** | **17.1/17.8/21.3** | **PASS** |
+| C: B, only when the Harvest is < 5 s away | 1.0 | 2.113 | 467/- | 16.8 s | 16.8/17.5/14.5 | accelerates |
+
+The result is a cliff, not a knob: every share from 0.07 up reads a *higher* FUN
+(1.94 at 0.07, 2.11-2.12 from 0.15) and every one of them fails the shape gate the
+same way -- the last third falls to 14.5-18.0 s against a 22.3-22.9 s middle,
+because a credited late buy is a discounted Harvest and the tail starts buying
+frequency (73-80 Harvests against 62). So the floor's rise is not incidental: it
+*is* the price of shopping late in the round, and a full credit removes exactly
+that. The gate is measuring the want, not a bug: "a purchase near the Harvest is
+not net-negative" and "the tail cannot buy frequency" are the same dial.
+
+Shipped: the largest share the gate allows, B at **0.06** -- floor rise credited
+at 6% of the excess over the price, once per buy, reset by a Harvest.
+`rungAway` now goes through `buy`, so the away-line (764fd12) prints the move the
+credit actually causes, not the uncounted one. `aids.test.mjs` pins the arithmetic
+(credit = share x (rise - price) on a deep Moss, pre-Harvest 0, cleared by
+`harvest`).
+
+Measured after: `fun.mjs --check` **1.8858 PASS** (393 -> 399 seeds, dv 655.8 ->
+667.3%, median round 17.8 s, thirds 17.1/17.8/21.3, idle 7 s), `sim.mjs --check`
+PASS, `HOLD=15 playtest --check` 3/3, `deep.mjs` "the deep end is a decision",
+`node --test design/*.test.mjs docs/grove/*.test.mjs` **44/44**.
+
+Not claimed: that minutes 6-8 stop being shopping at 6% -- the full-credit reading
+(2.11 FUN, 14.5 s tail) is the game that does that, and it is refused by shape.
+The remainder is the panel's away-line/intact-tree want: what the page says when a
+purchase moves the goalpost and what the tree looks like on return, which is
+content and copy, not this floor.

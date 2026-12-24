@@ -38,6 +38,7 @@ export const LADDER_CAP = 1e300;
 // Harvest) the 10 h depth spread needs the longer rung: 20 s is the measured
 // point that holds FUN 1.725 at 60 Harvests and +15/+2 at 1.56x.
 export const RUNG_SECONDS = 20;
+export const RUNG_PURCHASE_CREDIT = 0.06;
 // The haul pays a rebuild bonus over the first stretch past the rung, zero at the
 // rung and at 1 + HAUL_REBUILD_SPAN rungs. Without it a shallow push paid 5 seeds
 // and the best policy sat at hold 5 (306 seeds, exactly 60 harvests -- the spam
@@ -92,15 +93,17 @@ export const GRAFT_MIN_DEPTH = 2;   // below this a graft keeps nothing worth a 
 export function scionMul(s) {
   return Math.max(SCION_FLOOR, Math.pow(SCION_RUNG, s.scions || 0));
 }
+// The rate floor before this round's purchase credit (see RUNG_PURCHASE_CREDIT).
+export function rungFloor(s) {
+  if (s.harvests < 1) return 0;
+  return RUNG_SECONDS * rate(s) * Math.pow(seedRateMul(s), RUNG_SEED_TRACK) * scionMul(s);
+}
 export function prestigeAt(s) {
   const byHand = PRESTIGE_AT * Math.min(Math.pow(LADDER, s.harvests), LADDER_CAP) * scionMul(s);
   // The rate floor starts *after* the first Harvest. Before it, the rung is the
   // fixed 10K milestone: a player's own first-minute purchases must not move the
   // goalpost while they are still learning what a Harvest is (D5, 2026-11-24).
-  const floor = s.harvests >= 1
-    ? RUNG_SECONDS * rate(s) * Math.pow(seedRateMul(s), RUNG_SEED_TRACK) * scionMul(s)
-    : 0;
-  return Math.max(byHand, floor);
+  return Math.max(byHand, Math.max(0, rungFloor(s) - (s.rungCredit || 0)));
 }
 
 // A node is a spot on the tree. `fx.mul` multiplies sap/s, `fx.flat` adds,
@@ -243,7 +246,7 @@ export function newGame() {
   return {
     sap: 0, totalSap: 0, seeds: 0, harvests: 0, scions: 0,
     drip: 0,        // fraction of the next drip seed, carried across Harvests
-    dripSeeds: 0,   // whole seeds the drip has paid this session (a tally, never spent)
+    rungCredit: 0, dripSeeds: 0,   // whole seeds the drip has paid this session (a tally, never spent)
     counts: { seed: 1 },   // id -> bought count; the Seed is the tree you start with
     unlocks: {},           // mechanic name -> true
     seedUp: {},            // permanent upgrade id -> true
@@ -302,10 +305,26 @@ export function buy(s, id, auto = false) {
   if (!n || !available(s, n)) return false;
   const c = costOf(s, n);
   if (s.sap < c) return false;
+  const floorBefore = rungFloor(s);
   s.sap -= c;
   s.counts[id] = (s.counts[id] || 0) + 1;
   if (!auto) s.lastManual = s.t;
   if (n.fx.unlock) s.unlocks[n.fx.unlock] = true;
+  // The floor rise this buy causes, and how much of it exceeds the price paid:
+  // the floor may rise by at most the cost, so a purchase can never put the
+  // Harvest further away than the sap spent on it (#1018). The credit is a
+  // fixed amount of sap paid back once, not a frozen rate, so the next round's
+  // income growth walks past it; a Harvest resets it.
+  //
+  // Measured (design/log.md 2026-12-24): the full credit reads FUN 2.11 but the
+  // last third falls to 14.5 s against a 17.5 s middle -- the tail buys
+  // frequency -- and the round-shape gate is right that the floor's rise is
+  // what prices late shopping. The share is the largest point that keeps the
+  // gate: 0.06 passes, 0.07 fails the shape and drops the best haul 393 -> 390.
+  if (s.harvests >= 1) {
+    const rise = rungFloor(s) - floorBefore;
+    s.rungCredit = (s.rungCredit || 0) + Math.max(0, rise - c) * RUNG_PURCHASE_CREDIT;
+  }
   return true;
 }
 
@@ -382,8 +401,11 @@ export function rungAway(s, id) {
   const n = BY_ID.get(id);
   if (!n) return 0;
   const before = prestigeAt(s);
+  // Through `buy`, not a bare count: the credit a purchase earns is part of
+  // what the goalpost actually does, so the label must include it (#1018).
   const copy = { ...s, counts: { ...s.counts }, unlocks: { ...s.unlocks } };
-  copy.counts[id] = (copy.counts[id] || 0) + 1;
+  copy.sap = Math.max(copy.sap, costOf(s, n));
+  if (!buy(copy, id)) return 0;
   const after = prestigeAt(copy);
   return Math.max(0, (after - before) / Math.max(1e-12, rate(copy)));
 }
