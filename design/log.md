@@ -3260,3 +3260,43 @@ can afford level 2). **Verdict: the tier is a seam, not a fix.** The dead stretc
 Not measured: the 16-round gated instrument at either knob (each run exceeded 8 min on this
 4-core host under load against the 52 s/8-round figure); `docs/app.js` / the snapshot slot for
 a 17th shop row are not wired either. Filed as the remainder.
+
+## 2026-12-23 (pass 2) — the bounded rise is a latch in disguise; swept and refused (task #1018)
+
+The next lever the latched-floor pass left open: cap the floor's live rate at
+`rate_at_trade x RUNG_RISE`, where `rate_at_trade` is the income term
+(`rate x seedRateMul^0.4`) at the last Harvest/Graft, so a purchase only stops
+moving the goal once the rebuilt tree is that many times the traded one.
+Implemented in a scratch copy as `prestigeAt = max(ladder, RUNG_SECONDS x
+min(income, rungRate x K) x scion)`, `rungRate` carried through `harvest`/`graft`
+(0 on a fresh save = live floor). `node design/fun.mjs`, 1200 s:
+
+| K | FUN | best / median seeds | rounds | median round | thirds | idle |
+|---|---|---|---|---|---|---|
+| 1e300 (live) | **1.872** | 393 / 52 | 62 | 17.8 s | 17.1/17.8/18.5 | 7 s |
+| 1e9 | 0.471 | 512 / 314 | 66 | 17.3 s | 17.0/22.0/16.0 | 4 s |
+| 6 | 0.075 | 861 / 861 | 20 | 14.5 s | 13.8/7.9/106.0 | 23 s |
+| 4 | 0.173 | 957 / 957 | 22 | 15.8 s | 13.8/11.3/147.0 | 23 s |
+| 2.5 | 0.223 | 1029 / 1029 | 23 | 13.8 s | 11.0/7.8/105.8 | 20 s |
+| 2 | 0.149 | 1076 / 1076 | 24 | 14.0 s | 10.3/9.3/125.3 | 16 s |
+| 1.5 | 0.227 | 1148 / 1148 | 26 | 13.5 s | 11.1/6.8/100.3 | 13 s |
+| 1.25 | 0.182 | 1179 / 1179 | 27 | 13.9 s | 11.1/7.3/100.8 | 16 s |
+
+**Why no K works, and it is arithmetic, not tuning.** Income does not grow a
+constant factor per round: instrumented over 6 rounds of the hold-6 policy the
+within-round `income/rungRate` ratio already reaches 290x, and `fun.mjs`'s
+60-round run needs a cap above ~1e9 before it stops binding (K=1e9 still reads
+FUN 0.471, best/median 512/314 against the live 393/52). So every *practical*
+multiplier behaves like the per-round latch already refused on 12-23: the tail
+income outruns the frozen cap, the haul saturates (best = median, dv collapses),
+rounds shorten to the 13-15 s floor and the last third blows out to 100-147 s
+while the best policy is hold 38-40 -- a frequency game at the tail, an idle
+game in the middle. The live floor tracks a quantity that compounds by ~10^5-10^9
+inside one round; a constant cap cannot be "bounded" without becoming a latch.
+
+Refused; `docs/grove/game.js` restored to HEAD, `fun.mjs` 1.872 PASS (393/52,
+17.8 s, thirds 17.1/17.8/18.5, idle 7 s) and `sim.mjs --check` 7/7 PASS.
+Remainder: the #1018 want is not a floor constant. The live-rate floor is
+load-bearing; the next hypothesis is a *purchase-side* credit (the goal rise a
+purchase causes is paid for by the purchase, capped at its cost) or new Harvest
+content, and either needs the audience panel first.
