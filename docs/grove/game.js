@@ -251,9 +251,23 @@ export function newGame() {
     unlocks: {},           // mechanic name -> true
     seedUp: {},            // permanent upgrade id -> true
     t: 0, lastManual: 0,
+    bestNodes: 0, bestRate: 0,   // the largest tree ever grown, kept through every Harvest
   };
 }
 
+// The panel's "permanent record of what I had grown" (gardener, minute 6, three
+// passes): a Harvest traded the whole buy-list for seeds and the page then showed
+// the same opening list again, with nothing saying the tree had ever been larger.
+// Two flat numbers, not an object, so a shallow copy of the state (`rungAway`)
+// cannot write the record through a shared reference.
+export function grown(s) {
+  let nodes = 0;
+  for (const k of Object.values(s.counts)) nodes += k;
+  const r = rate(s);
+  if (nodes > (s.bestNodes || 0)) s.bestNodes = nodes;
+  if (r > (s.bestRate || 0)) s.bestRate = r;
+  return { nodes: s.bestNodes || 0, rate: s.bestRate || 0 };
+}
 export function owned(s, id) { return (s.counts[id] || 0) > 0; }
 
 export function has(s, mech) { return !!s.unlocks[mech]; }
@@ -325,6 +339,7 @@ export function buy(s, id, auto = false) {
     const rise = rungFloor(s) - floorBefore;
     s.rungCredit = (s.rungCredit || 0) + Math.max(0, rise - c) * RUNG_PURCHASE_CREDIT;
   }
+  grown(s);
   return true;
 }
 
@@ -454,8 +469,10 @@ export function seedGain(s) {
 export function harvest(s) {
   const g = seedGain(s);
   if (!g) return 0;
+  grown(s);   // the tree being traded is the largest one yet, by definition
   const kept = { seeds: s.seeds + g, seedUp: s.seedUp, harvests: s.harvests + 1,
-                 drip: s.drip, dripSeeds: s.dripSeeds, scions: s.scions || 0 };
+                 drip: s.drip, dripSeeds: s.dripSeeds, scions: s.scions || 0,
+                 bestNodes: s.bestNodes, bestRate: s.bestRate };
   const keptNodes = {};
   if (rung(s, 'dry')) for (const [id, k] of Object.entries(s.counts)) keptNodes[id] = k;
   const fresh = newGame();
@@ -486,6 +503,8 @@ export function graft(s) {
   if (depth < GRAFT_MIN_DEPTH) return 0;
   const kept = { seeds: s.seeds, seedUp: s.seedUp, harvests: s.harvests + 1,
                  drip: s.drip, dripSeeds: s.dripSeeds, scions: (s.scions || 0) + 1 };
+  grown(s);
+  kept.bestNodes = s.bestNodes; kept.bestRate = s.bestRate;
   const fresh = newGame();
   Object.assign(s, fresh, kept);
   return 1;

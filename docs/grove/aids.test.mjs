@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
          prestigeAt, rungFloor, rungAway, RUNG_PURCHASE_CREDIT, harvest, canHarvest, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
-         SEED_GAIN_STEP, fmt } from './game.js';
+         SEED_GAIN_STEP, fmt, grown } from './game.js';
 
 const node = id => NODES.find(n => n.id === id);
 // A tree deep enough that Bough (4e11) and Skyroot (1e13) are both on offer:
@@ -254,4 +254,24 @@ test('a seed rung pays back in Harvests: cost / the haul one more rung adds', ()
   const more = seedGain({ ...s, seedUp: { ...s.seedUp, rot: 2 } }) - seedGain(s);
   assert.ok(more > 0, 'the +26% rung adds seeds at this tree');
   assert.equal(seedRungGain(s, u).payback, seedUpgradeCost(s, u) / more);
+});
+
+// The panel's "permanent record of what I had grown" (gardener, minute 6, three
+// passes): after a Harvest the page replayed the opening buy-list with nothing
+// saying the tree had ever been larger. The record is the largest tree this save
+// grew, and the Harvest that trades the tree must not reset it (the shape of the
+// bug the panel was describing, pinned rather than promised).
+test('grown keeps the largest tree across the Harvest that trades it', () => {
+  const s = newGame();
+  assert.deepEqual(grown(s), { nodes: 1, rate: 1 }, 'a bare seed is one node');
+  const d = deep();
+  const big = grown(d);
+  assert.ok(big.nodes > 1 && big.rate > 1, 'a bought tree is larger than the seed');
+  d.unlocks.harvest = true;
+  d.sap = 1e300;
+  d.totalSap = prestigeAt(d) * 2;
+  assert.ok(seedGain(d) > 0, 'the tree is deep enough to Harvest');
+  harvest(d);
+  assert.equal(d.counts.seed, 1, 'the Harvest really did reset the tree');
+  assert.deepEqual(grown(d), big, 'the record survived the reset');
 });

@@ -2,7 +2,7 @@ import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
-         contribution, secondsToHarvest, rungAway } from './game.js';
+         contribution, secondsToHarvest, rungAway, grown } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -310,6 +310,14 @@ function draw() {
         .sort((a, b) => costOf(s, a) - costOf(s, b))[0];
       const push = near ? rungAway(s, near.id) : 0;
       if (near && push >= 1) plan.textContent += ` \u00b7 buying ${near.name} now moves Harvest +${fmt(push)}s away`;
+    }
+    // The record of the largest tree this save ever grew, so the rebuild after a
+    // Harvest is a climb back to a named height instead of the same opening list
+    // with no history (panel gardener, minute 6, three passes).
+    if (s.harvests > 0) {
+      const now = NODES.reduce((k, x) => k + (s.counts[x.id] || 0), 0);
+      const rec = grown(s);
+      plan.textContent += ` \u00b7 best tree ${rec.nodes} nodes${now < rec.nodes ? ` (you have ${now})` : ''}`;
     }
     if (has(s, 'offline')) plan.textContent += ` \u00b7 away: +${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s`;
   }
