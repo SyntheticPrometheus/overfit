@@ -136,13 +136,14 @@ fn round_one_needs_a_decision() {
 }
 
 /// The 16-upgrade shop is what the whole economy is priced against, and the
-/// post-`U_WARM` tier is a sink for win money rather than a ladder step. This
-/// pins both halves: the base ladder still costs 334 FLOPs in total (a round
-/// win is 16 against ~210 earned in 8 rounds), and the tier's first level costs
-/// more than a shipped-economy player has left at the end of round 8, so the
-/// default game cannot buy it (design/log.md 2026-12-17, task #1019).
+/// post-`U_WARM` tier is the shop's 17th row: cheap to enter, 8 rungs deep, so
+/// a round win paid at a bigger scale has somewhere to go instead of lengthening
+/// the dead stretch. This pins both halves: the base ladder still costs 334
+/// FLOPs in total (a round win is 16 against ~210 earned in 8 rounds), and the
+/// tier's first level is inside one round's surplus while its 8 rungs cost about
+/// what a whole `WIN_SCALE=8` game pays (design/log.md 2026-12-17, #1019/#1134).
 #[test]
-fn tier_prices_above_the_shipped_economy() {
+fn tier_is_eight_rungs_deep_and_priced_above_the_economy() {
     let mut g = Game::new();
     g.compute = 1e6; // price the ladder, not the stipend
     let mut base = 0.0;
@@ -156,10 +157,18 @@ fn tier_prices_above_the_shipped_economy() {
     assert!(!g.maxed(U_MIX), "the tier starts unbought");
     assert_eq!(g.cost(U_MIX), 240.0, "tier level 1 is priced above the ~210 earned in 8 rounds");
     assert!(g.cost(U_MIX) > 16.0 * 8.0, "a whole game of flat wins must not buy the tier");
+    assert!(MIX_MAX >= 8, "the tier is repeatable at least eight levels deep");
+    let mut ladder = 0.0;
     let mut levels = 0;
-    while g.buy(U_MIX) {
+    while !g.maxed(U_MIX) {
+        ladder += g.cost(U_MIX);
+        assert!(g.buy(U_MIX));
         levels += 1;
     }
+    // Eight rungs at 240 x 1.7^l put the far end out of reach of any payout the
+    // game can make, so the ladder never dead-ends by being bought out; the
+    // approachable half is where a scale-8 win (1,234 FLOPs in 8 rounds) lives.
+    assert!(ladder > 16.0 * 8.0 * 8.0, "the far rungs stay a climb: {ladder}");
     assert_eq!(levels, MIX_MAX, "the tier is repeatable, then maxed");
     assert!(g.maxed(U_MIX));
 }

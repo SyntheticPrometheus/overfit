@@ -20,6 +20,14 @@ const UPGRADES = [
     eff: ["24 /s", "48 /s", "96 /s"] },
   { id: 6, name: "warm start", sub: "keep weights into the next run", cost: [48], max: 1,
     eff: ["off", "on"] },
+  // The 17th row: the tier past the 16-upgrade shop, so a round win paid at a
+  // bigger scale has somewhere to go. Level 1 is one good round of surplus and
+  // the eight rungs total 1,147 FLOPs; the prices are `mix_cost` in
+  // src/engine.rs and the level lives in snapshot slot 26.
+  { id: 7, name: "mixed precision", sub: "an extra gradient pass per level",
+    cost: [40, 54, 73, 98, 133, 179, 242, 327], max: 8,
+    eff: ["1 pass", "2 passes", "3 passes", "4 passes", "5 passes", "6 passes",
+          "7 passes", "8 passes", "9 passes"] },
 ];
 
 let W, memF64, snap, mine, truth, chart, ctx, tctx, mctx;
@@ -64,7 +72,7 @@ async function boot() {
 
   snap = () => {
     const p = W.g_snapshot();
-    return memF64().subarray(p >> 3, (p >> 3) + 27);
+    return memF64().subarray(p >> 3, (p >> 3) + 28);
   };
   onLr();
   // The opening state explains itself: what is in hand, and what to do with it.
@@ -214,7 +222,7 @@ function showResult(s) {
 // claim from step 0. Saying only "it starts where you finished" made a 17% lead
 // read as a bug (0.034742 finished, 0.0420 on screen at step 5).
 function handoff(s) {
-  const next = s[26] || 0;
+  const next = s[27] || 0;
   const x = fmt(s[3], 5);
   const start = s[3] < next
     ? `you finished ${x}, already under it — a better finish carries nothing forward, so it opens at its claim`

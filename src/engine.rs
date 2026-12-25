@@ -388,10 +388,15 @@ pub const U_WARM: usize = 6;
 /// 2026-12-17, task #728/#1019).
 pub const U_MIX: usize = 7;
 pub const U_MAX: usize = 8;
-pub const MIX_MAX: u32 = 3;
+pub const MIX_MAX: u32 = 8;
 /// Price of mixed-precision level `l` (0-based). The ladder starts above the
 /// ~300 FLOPs a shipped-economy player has left after the base shop, so the
 /// default game is unchanged; it is a sink for win money, not a ladder step.
+/// A cheap level 1 (40 FLOPs, eight rungs totalling 1,147) was measured on
+/// 2026-12-25 and refused: 16-round default `sim policies` read FUN 0.0274251
+/// against the 0.0293718 baseline, decision_value 0.0868, dead 137.7 s -- the
+/// cheap rung is bought by the default economy and compresses the field
+/// (design/log.md 2026-12-25, task #1134).
 pub fn mix_cost(l: u32) -> f64 {
     240.0 * 1.7f64.powi(l as i32)
 }
@@ -461,7 +466,7 @@ pub struct Game {
     pub curve: Vec<f64>, // (step, mine, house)
     pub preview: Vec<f64>, // the model's current picture, N_PIX*3
     pub truth: Vec<f64>,   // the workload's pixels, filled per round
-    pub scratch: [f64; 27],
+    pub scratch: [f64; 28],
     pub diverged: u32,
     pub code: u32,
     pub wins: u32,
@@ -503,7 +508,7 @@ impl Game {
             curve: Vec::with_capacity(DEADLINE as usize * 3 + 6),
             preview: vec![0.0; N_PIX * 3],
             truth: vec![0.0; N_PIX * 3],
-            scratch: [0.0; 27],
+            scratch: [0.0; 28],
             diverged: 0,
             code: 0,
             wins: 0,
@@ -836,7 +841,7 @@ impl Game {
         self.lr = lr.clamp(0.0005, 0.5);
     }
 
-    pub fn snapshot(&self) -> [f64; 27] {
+    pub fn snapshot(&self) -> [f64; 28] {
         [
             self.round as f64,
             self.phase as f64,
@@ -864,7 +869,11 @@ impl Game {
             self.levels[4] as f64,
             self.levels[5] as f64,
             self.levels[6] as f64,
-            // 26: the claim the NEXT round will hold. The result screen has to
+            // 26: mixed precision, the shop's 17th row. `levels[19 + id]` holds
+            // for every id the page draws, so the tier needs a slot
+            // (docs/app.js buildShop).
+            self.levels[U_MIX] as f64,
+            // 27: the claim the NEXT round will hold. The result screen has to
             // name the number the handoff is measured against, and the handoff
             // clamps a better-than-claim finish to the claim (engine.rs
             // `house_loss`), so without this the screen could not say why a
