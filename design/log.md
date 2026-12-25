@@ -3507,3 +3507,39 @@ is the answer and 0 is the only acceptable delta. Tests **42/42** (aids.test 18/
 the new one pins that the record survives the reset), `sim.mjs --check` 7/7 PASS,
 `playtest.mjs --check` 3/3 PASS, `restart.test.mjs` 30/30 at three viewports.
 `node design/pages.mjs`: build bfa8419 live, 6 files match HEAD.
+
+## 2026-12-25 (task #1147) — pack 10: the renamed shop line is read back, both seconds named
+
+Target: #1050 renamed the shop row's two seconds apart (payback `price/marginalRate`
+vs wait `price/rate`) and did **not** claim it read better — "a panel that names the
+line again is the only evidence". This pass builds that pack on the shipped tree and
+runs the blind panel.
+
+Pack: `node design/audience.mjs pack --out design/audience/pack10 --minutes 10`
+(live is A, dead is B; key written, never shown to a rater). Four raters (casual,
+gardener, optimizer, veteran), each given only `RUBRIC.md` and its own two
+transcripts, each answering `node design/audience.mjs score --pack design/audience/pack10`.
+
+| rater | live | dead | pref | named in `wanted` |
+|---|---|---|---|---|
+| casual | 2.90 | 2.20 | live | Graft/hold unlocked, no numbers |
+| gardener | 3.40 | 2.00 | live | Bough x3 intact to Skyroot 8.50T |
+| optimizer | 3.30 | 2.40 | live | "Skyroot (0.51s payback, 101s of income away)" |
+| veteran | 3.40 | 2.70 | live | Graft's x0.60 vs Harvest +4 seeds |
+
+Gate: preference 4/4, engagement gap **+0.92**, ENT 0.231, agreement 100%,
+contradictions 0 — `score --check` exit **0**. `selftest` PASS (the gate still
+rejects a yes-man panel and reads a phone-shaped reply).
+
+The label evidence, measured by what a rater restated without being told the terms:
+the optimizer carried **both** seconds of one row in its own sentence ("0.51s
+payback, 101s of income away"). No rater in the pre-rename panel (pack9) carried
+both: its optimizer named the payback pair alone ("72.6s ... 0.91s") and its veteran
+named price+wait alone ("8.50T, 0.61s away"). So the separated labels survive one
+pass through a blind reader instead of collapsing back into a single "seconds".
+
+**Not claimed:** that the rename moved engagement or the preference. The choice-poor
+control carries the same label, so 4/4 live is the Harvest choice, not the line —
+the line's only evidence is that it is repeated correctly, which it now is. No
+source changed in this pass (`git status` on `docs/grove/` clean), so FUN is
+untouched at 1.8858 and every prior instrument stands.

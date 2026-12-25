@@ -1,0 +1,76 @@
+GROVE -- what the screen showed you, one block per minute (~10 min).
+Each block is the page at that minute, then what you did before the next one.
+
+Minute 1
+  Sap 0.25 (1/s)  ·  Seeds 0  ·  next Harvest at 10.0K total sap (⏱10.00Ks of income away)
+  Tree owned: Seed
+  Next in the tree: Roots 6 (pays back in 10.00s · 6s of income) · Moss 9 (pays back in 18s · 9s of income) · Trunk 24 (pays back in 24s · 24s of income)
+  Seed shop (kept across runs): Germinate 3 · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
+Minute 2
+  Sap 1.61K (286/s)  ·  Seeds 0  ·  next Harvest at 10.0K total sap (⏱18.1s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x7
+  Next in the tree: Lateral Root 859 (pays back in 15.0s · 3.00s of income) * · Sapwood 3.20K (pays back in 5.58s · 11.2s of income) · Heartwood 12.0K (pays back in 16.7s · 41.9s of income) · Crown 30.0K (104s of income, pays back never)
+  Seed shop (kept across runs): Germinate 3 · Thin Bark 8 · Sweet Rot 16 · Rainmaker 30
+  You: tapped Rain x36; bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x7; bought Cambium; bought Thick Trunk
+Minute 3
+  Sap 8.81B (362M/s)  ·  Seeds 0  ·  next Harvest at 11.9B total sap (⏱7.79s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
+  Decision ahead: Harvest in 7.79s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 181M/s while you are gone
+  Next in the tree: Spiral 8.50B (pays back in 0.48s · 23.5s of income) *
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+  You: bought Lateral Root x13; tapped Rain x37; bought Sapwood x2; bought Heartwood x2; bought Crown x2; bought Bloom x2; bought Shoot x13; the game Harvested for you (+11 seeds); spent seeds on Germinate; spent seeds on Thin Bark; bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Cambium; bought Thick Trunk; bought Resin x6; bought Canopy; bought Trellis
+Minute 4
+  Sap 368B (28.3B/s)  ·  Seeds 3  ·  next Harvest at 935B total sap (⏱7.71s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x1
+  Decision ahead: Harvest in 7.71s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 14.2B/s while you are gone
+  Next in the tree: Bough 510B (pays back in 120s · 18.0s of income) · Skyroot 8.50T (pays back in 1.51s · 300s of income)
+  Seed shop (kept across runs): Germinate 8 (x1) · Sweet Rot 16 · Thin Bark 20 (x1) · Rainmaker 30
+  You: bought Spiral x2; tapped Rain x36; the game Harvested for you (+3 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Fruit
+Minute 5
+  Sap 438 (222/s)  ·  Seeds 1  ·  next Harvest at 391K total sap (⏱1.76Ks of income away)
+  Tree owned: Seed, Moss x5, Roots, Trunk, Deep Roots, Lateral Root x1
+  Next in the tree: Lateral Root 52.7 (pays back in 1.19s · 0.24s of income) * · Moss 80.2 (pays back in 2.53s · 0.36s of income) * · Cambium 221 (0.99s of income, pays back never) * · Thick Trunk 595 (pays back in 1.79s · 2.68s of income)
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+  You: tapped Rain x36; bought Bough; the game Harvested for you x2; bought Roots x2; bought Moss x13; bought Trunk x2; bought Deep Roots x2; bought Lateral Root x11; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x6; bought Canopy; bought Trellis; bought Spiral; spent seeds on Germinate
+Minute 6
+  Sap 4.30B (899M/s)  ·  Seeds 4  ·  next Harvest at 36.8B total sap (⏱35.9s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II
+  Decision ahead: Harvest in 35.9s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 449M/s while you are gone
+  Next in the tree: Spiral 8.50B (pays back in 0.19s · 9.46s of income)
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+  You: bought Lateral Root x19; bought Moss x11; tapped Rain x37; bought Cambium x2; bought Thick Trunk x2; bought Sapwood x2; bought Heartwood x2; bought Crown x2; bought Bloom x2; bought Shoot x20; bought Resin x16; bought Canopy x2; bought Trellis x2; bought Bough; the game Harvested for you (+3 seeds); bought Roots; bought Trunk; bought Deep Roots; bought Fruit
+Minute 7
+  Sap 1.14T (74.3B/s)  ·  Seeds 7  ·  next Harvest at 3.11T total sap (⏱4.59s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral, Bough x3
+  Decision ahead: Harvest in 4.59s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 37.1B/s while you are gone
+  Next in the tree: Bough 1.15T (pays back in 103s · 15.5s of income) · Skyroot 8.50T (pays back in 0.58s · 114s of income)
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+  You: tapped Rain x35; bought Bough x2; the game Harvested for you (+3 seeds); bought Roots; bought Moss x8; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis; bought Fruit
+Minute 8
+  Sap 13.0M (5.34M/s)  ·  Seeds 13  ·  next Harvest at 219M total sap (⏱37.6s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit
+  Decision ahead: Harvest in 37.6s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 2.67M/s while you are gone
+  Next in the tree: Second Ring 17.0M (pays back in 0.35s · 3.18s of income)
+  Seed shop (kept across runs): Sweet Rot 16 · Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30
+  You: tapped Rain x35; the game Harvested for you x2; bought Roots x2; bought Moss x16; bought Trunk x2; bought Deep Roots x2; bought Lateral Root x20; bought Cambium x2; bought Thick Trunk x2; bought Sapwood x2; bought Heartwood x2; bought Crown x2; bought Bloom x2; bought Shoot x20; bought Resin x12; bought Canopy x2; bought Trellis x2; bought Bough x2
+Minute 9
+  Sap 475B (31.7B/s)  ·  Seeds 0  ·  next Harvest at 1.30T total sap (⏱25.7s of income away)
+  Tree owned: Seed, Moss x8, Roots, Trunk, Deep Roots, Cambium, Thick Trunk, Lateral Root x10, Sapwood, Heartwood, Crown, Bloom, Shoot x10, Resin x8, Canopy, Trellis, Fruit, Second Ring, Heartwood II, Spiral
+  Decision ahead: Harvest in 25.7s, then seeds and a fresh tree · or Graft there: no seeds, rung ×0.60 · holding keeps the tree intact
+  Away: the tree keeps growing at 15.8B/s while you are gone
+  Next in the tree: Bough 340B (pays back in 71.6s · 10.7s of income) * · Skyroot 8.50T (pays back in 1.35s · 268s of income)
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+  You: tapped Rain x37; bought Bough; the game Harvested for you (+3 seeds); bought Roots; bought Moss x8; spent seeds on Sweet Rot; bought Trunk; bought Deep Roots; bought Lateral Root x10; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x7; bought Canopy; bought Trellis
+Minute 10
+  Sap 985 (388/s)  ·  Seeds 6  ·  next Harvest at 238M total sap (⏱613Ks of income away)
+  Tree owned: Seed, Moss x6, Roots, Trunk, Deep Roots, Lateral Root x2
+  Next in the tree: Lateral Root 81.7 (pays back in 1.05s · 0.21s of income) * · Moss 128 (pays back in 2.64s · 0.33s of income) * · Cambium 221 (0.57s of income, pays back never) * · Thick Trunk 595 (pays back in 1.02s · 1.53s of income) *
+  Seed shop (kept across runs): Germinate 18 (x2) · Thin Bark 20 (x1) · Rainmaker 30 · Sweet Rot 39 (x1)
+  You: bought Bough x2; tapped Rain x35; the game Harvested for you x2; bought Roots x2; bought Moss x14; bought Trunk x2; bought Deep Roots x2; bought Lateral Root x12; bought Cambium; bought Thick Trunk; bought Sapwood; bought Heartwood; bought Crown; bought Bloom; bought Shoot x10; bought Resin x8; bought Canopy; bought Trellis
+
+(end of transcript)
