@@ -3483,3 +3483,27 @@ inside the copy reads FUN 1.886, no spam, and the two former passes (pure K=36,
 additive K=20) now read `the loop front-loads`. Nothing shipped into
 `docs/grove/game.js` — the shared file was mid-edit by another session, so the
 sweep ran on a HEAD copy and the game is unchanged.
+
+## 2026-12-25 (game-daily) — the largest tree, kept through the Harvest
+
+Target: the panel's `wanted` line that appeared on three passes (`pack-latest`,
+pack5/pack6 untracked packs repeated it): "minute 6: I wanted a permanent record of
+what I had grown (a best-tree or plot history), not the same buy-list replayed after
+every harvest" (gardener, 0.78) and "minute 8: ... why my tree was tiny again and
+what to buy first after the reset" (casual). Content, not pacing: the tree was
+traded for seeds and the page kept no memory of its height.
+
+Change: `grown(s)` in game.js records `bestNodes` / `bestRate`, called at every
+purchase and at the Harvest that trades the tree; `harvest()` and `graft()` carry
+both in `kept`. Two flat numbers, not an object, so the shallow state copy
+`rungAway` makes cannot write the record through a shared reference. ui.js appends
+"best tree N nodes (you have M)" to the plan line once the first Harvest has been
+taken.
+
+Measured on the shipped tree: `node design/fun.mjs --check` FUN **1.8858 ->
+1.8858** (decision_value 6.6731 -> 6.6731, 62 rounds, median 17.8 s, thirds
+17.1/17.8/21.3 s, interior yes, no spam) -- the change is a label, so bit-identical
+is the answer and 0 is the only acceptable delta. Tests **42/42** (aids.test 18/18,
+the new one pins that the record survives the reset), `sim.mjs --check` 7/7 PASS,
+`playtest.mjs --check` 3/3 PASS, `restart.test.mjs` 30/30 at three viewports.
+`node design/pages.mjs`: build bfa8419 live, 6 files match HEAD.
