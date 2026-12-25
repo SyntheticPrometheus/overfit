@@ -51,6 +51,18 @@ export const SPAM_BURST_SHARE = 0.25;
 // the smallest split that sees a tail leave its middle, and a run needs nine
 // rounds before a third is more than a single round.
 export const SPAM_THIRDS_MIN = 9;
+// The tail rule has a blind end: a discount on the round's *opening* is
+// invisible to it, because a cheap head lets the middle swell and the tail then
+// sits above a middle that is itself inflated. Measured 2026-12-25 (task
+// #1162): the complement of form C -- full purchase credit paid only while the
+// Harvest is at least K seconds away -- reads FUN 1.99-2.13 and opens every
+// round in 8.0-8.6 s against a 17.8 s middle, at every K; the tail test's
+// verdict flips on 0.2 s (K 34 fails 17.3 < 18.8, K 36 passes 19.5 > 18.8), so
+// the "passing" points were the gate's blind end, not a lever. The shipped
+// build opens in 16.9-17.1 s against a 17.8-18.0 s middle and every refused
+// shape reads 0.45-0.49 of its middle, so the floor is 0.6: a round opens at the
+// pace the rung sets, not at a discount.
+export const SPAM_HEAD_SHARE = 0.6;
 export function roundThirds(rounds) {
   const n = rounds.length;
   return [0, 1, 2].map(i => medianRound(rounds.slice(Math.floor(i * n / 3), Math.floor((i + 1) * n / 3))));
@@ -63,6 +75,10 @@ export function shapeWorse(rounds) {
       return [`the loop accelerates (median round ${thirds[i].toFixed(1)}s in third ${i + 1} ` +
         `< ${thirds[i - 1].toFixed(1)}s in third ${i}: the tail buys frequency)`];
     }
+  }
+  if (thirds[0] < SPAM_HEAD_SHARE * thirds[1]) {
+    return [`the loop front-loads (median round ${thirds[0].toFixed(1)}s in third 1 ` +
+      `< ${SPAM_HEAD_SHARE} of ${thirds[1].toFixed(1)}s in third 2: the opening is discounted)`];
   }
   return [];
 }

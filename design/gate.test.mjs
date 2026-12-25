@@ -3,7 +3,7 @@
 // may fall while both absolute hauls rise, but never as cover for a haul falling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gateWorse, IDLE_FLOOR, SPAM_ROUND_FLOOR, spamWorse, medianRound, roundThirds, shapeWorse } from './gate.mjs';
+import { gateWorse, IDLE_FLOOR, SPAM_HEAD_SHARE, SPAM_ROUND_FLOOR, spamWorse, medianRound, roundThirds, shapeWorse } from './gate.mjs';
 import { TRELLIS_WAIT, RUNG_SECONDS } from '../docs/grove/game.js';
 
 const base = { fun: 1.311, decisionValue: 3.4792, bestSeeds: 215, medianSeeds: 48, idleSeconds: 7 };
@@ -92,6 +92,26 @@ test('the loop may not accelerate: the tail\'s round may not undercut the third 
   assert.deepEqual(roundThirds(track04), [17.1, 17.8, 18.5]);
   // Too few rounds for a third to be more than one round: no verdict, only the ground.
   assert.deepEqual(shapeWorse([20, 20, 5, 5]), []);
+});
+
+// The other blind end, measured 2026-12-25 (task #1162): a discount on the
+// round's opening. The complement of form C (full credit only while the Harvest
+// is >= K s away) reads FUN 1.99-2.13 and opens in 8.0-8.6 s against a 17.8 s
+// middle at every K; the tail test passes some of those points and fails their
+// neighbours on 0.2 s, because the cheap head inflates the middle it is measured
+// against. The shipped shape opens at 17.1 s against 17.8 s and must stay green.
+const earlyCredit = [...Array(21).fill(8.5), ...Array(21).fill(17.8), ...Array(21).fill(19.0)];
+const shippedShape = [...Array(21).fill(17.1), ...Array(21).fill(17.8), ...Array(21).fill(21.3)];
+
+test('the loop may not front-load: the opening may not be discounted below its middle', () => {
+  assert.deepEqual(shapeWorse(shippedShape), []);
+  assert.equal(SPAM_HEAD_SHARE, 0.6);
+  const w = spamWorse(earlyCredit);
+  assert.equal(w.length, 1, 'the tail ends above the middle: only the head rule can see this shape');
+  assert.match(w[0], /the loop front-loads \(median round 8\.5s in third 1 < 0\.6 of 17\.8s in third 2/);
+  // A run whose tail also falls is refused on the tail first: one reason, not two.
+  const both = [...Array(21).fill(8.0), ...Array(21).fill(17.8), ...Array(21).fill(17.3)];
+  assert.match(spamWorse(both)[0], /the loop accelerates/);
 });
 
 test('#834: the idle floor is the game\'s own stall threshold, not a 2 s ratchet', () => {

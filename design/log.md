@@ -3428,3 +3428,58 @@ Not claimed: that minutes 6-8 stop being shopping at 6% -- the full-credit readi
 The remainder is the panel's away-line/intact-tree want: what the page says when a
 purchase moves the goalpost and what the tree looks like on return, which is
 content and copy, not this floor.
+
+## 2026-12-25 (task #1162) — the complement of form C: the discount moves to the head, and the head was the gate's blind end
+
+Target: form C (2026-12-24) paid the full purchase credit only in the last seconds
+before a Harvest and failed the round-shape gate with a short *tail*. The untested
+complement is full credit only while the Harvest is far away — `secondsToHarvest(s)
+>= K` measured before the buy, zero outside the window. Swept on a throw-away copy
+of the shipped tree (the shared `docs/grove/game.js` was being edited by another
+session; the copy at HEAD reproduces the baseline bit-for-bit: 399 seeds / 63
+harvests / 62 rounds / 17.8 s median / thirds 17.1/17.8/21.3 / FUN 1.886, and a
+fixed config repeats exactly — K=15 twice, identical).
+
+Pure complement (share 1.0 inside the window, 0 outside), 1200 s, 16 policies:
+
+| K (s) | FUN | best/median seeds | median round | thirds | gate |
+|---|---|---|---|---|---|
+| 0 (= form B 1.0) | 1.489 | 1844/360 | 3.5 s | 3.9/3.0/4.8 | SPAM |
+| 1 | 1.915 | 561/61 | 13.5 s | 7.9/12.4/13.8 | SPAM |
+| 2 | 1.724 | 455/52 | 14.3 s | 8.5/17.8/13.8 | SPAM |
+| 5 | 2.085 | 505/52 | 13.3 s | 8.0/14.3/10.5 | SPAM |
+| 8 | 2.157 | 480/52 | 17.0 s | 8.0/17.8/16.5 | accelerates |
+| 15 | 2.218 | 502/52 | 16.5 s | 8.0/17.5/16.4 | accelerates |
+| 20 | 1.896 | 411/52 | 17.8 s | 8.0/21.4/19.0 | accelerates |
+| 26/28/29/31/32 | 2.086 | 454/52 | 17.3 s | 8.0/17.8/17.3 | accelerates (0.5 s) |
+| 30 | 1.994 | 460/52 | 16.8 s | 8.5/17.8/19.0 | **PASSED** |
+| 34 | 2.092 | 457/52 | 17.3 s | 8.3/18.8/17.3 | accelerates |
+| 36 | 2.132 | 465/52 | 17.3 s | 8.3/17.8/19.5 | **PASSED** |
+| 40 | 2.070 | 444/52 | 17.6 s | 8.6/21.8/17.5 | accelerates |
+| 45/60 | 1.865 | 390/52 | 17.8 s | 17.0/22.6/17.8 | accelerates |
+
+Additive form (shipped 0.06 kept, full credit added early): K=20 reads 2.056 /
+453 seeds and passed, K=25/30/36 failed, K=45/60 read 1.865. 1.8 s per run, and the
+verdict is deterministic per config.
+
+Refused, and not for its FUN: the two "passing" points are the gate's blind end.
+Every complement setting opens the round in 8.0-8.6 s against a 17.0-17.8 s
+shipped head, because the floor rise a buy causes is largest at the round's start
+(the rebuild), so full credit there makes the opener nearly free; the cheap head
+lets the middle swell to 17.8-21.8 s and the tail test's verdict then flips on
+0.2 s (K 34 fails 17.3 < 18.8, K 36 passes 19.5 > 18.8). A lever does not change
+its mind on 0.2 s of one third. Form C shortened the tail, form B's cliff and this
+one shorten the head: the credit is a discount on Harvests and the round's shape
+says which end of it the discount landed on.
+
+Guard (the class, not the point): `shapeWorse` now also refuses a run whose first
+third is under 0.6 of its second (`SPAM_HEAD_SHARE`) — "the loop front-loads (the
+opening is discounted)". Shipped shape 17.1/17.8 reads 0.96 and stays green; the
+refused shapes read 0.45-0.49. `gate.test.mjs` pins both fixtures and that a run
+falling at both ends is refused on the tail first.
+
+Measured after: `node --test design/gate.test.mjs` **12/12**; the shipped build
+inside the copy reads FUN 1.886, no spam, and the two former passes (pure K=36,
+additive K=20) now read `the loop front-loads`. Nothing shipped into
+`docs/grove/game.js` — the shared file was mid-edit by another session, so the
+sweep ran on a HEAD copy and the game is unchanged.
