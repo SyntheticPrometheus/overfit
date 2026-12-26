@@ -3647,3 +3647,19 @@ gate must not move — and it did not).
 Not claimed: that this raises engagement. The panel cannot price this line yet — pack10's
 control carries the same label, so the A/B prices the *choice* and not the copy; a pack
 whose control keeps the choice and drops the copy is what a copy claim still needs.
+
+## 2026-12-26 (task #1164) — the big-win row stands, and the artifact behind it expired
+
+`/tmp/of-s8.txt` — the detached `ROUNDS=16 WIN_SCALE=8 target/release/sim policies`
+launched 09:33 on 12-25 — no longer exists: the hourly `tmp-reap` row took it before
+anyone read it, so task #1164 was filed to read a file that was already gone. The
+WIN_SCALE=8 row above is therefore not quoted from that file; it is the independent
+16-round run of the same command made later the same evening (12 policies,
+`target/release/sim` built 09:30 from a `src/sim.rs` unchanged since 17 Dec):
+FUN 0.0205972, dv 0.1048, false_choice 25.0%, median dead 236.5 s, contested 16/16.
+
+The decision holds: the 8-rung `240 x 1.7^l` ladder does not recover the big-win dead
+stretch. Unmeasured and unchanged by this note: the cheap level-1 rung under
+`WIN_SCALE=8`, which is task #1174. For the next gate of this length: write the
+artifact under the repo (`design/runs/`), not `/tmp`, or read the number before the
+reaper can.
