@@ -21,11 +21,12 @@ const UPGRADES = [
   { id: 6, name: "warm start", sub: "keep weights into the next run", cost: [48], max: 1,
     eff: ["off", "on"] },
   // The 17th row: the tier past the 16-upgrade shop, so a round win paid at a
-  // bigger scale has somewhere to go. Level 1 is one good round of surplus and
-  // the eight rungs total 1,147 FLOPs; the prices are `mix_cost` in
-  // src/engine.rs and the level lives in snapshot slot 26.
+  // bigger scale has somewhere to go. The eight rungs total 23,575 FLOPs; the
+  // prices are `mix_cost` in src/engine.rs (240 x 1.7^l) and the level lives
+  // in snapshot slot 26. A cheap 40-FLOP level 1 was measured and refused
+  // (design/log.md 2026-12-25), so the page must quote what the engine charges.
   { id: 7, name: "mixed precision", sub: "an extra gradient pass per level",
-    cost: [40, 54, 73, 98, 133, 179, 242, 327], max: 8,
+    cost: [240, 408, 694, 1179, 2005, 3408, 5793, 9848], max: 8,
     eff: ["1 pass", "2 passes", "3 passes", "4 passes", "5 passes", "6 passes",
           "7 passes", "8 passes", "9 passes"] },
 ];

@@ -3591,3 +3591,28 @@ and the intact-tree line, bfa8419), not a credit. Also corrected here: `audience
 does **not** refuse the 12-23 pack-latest panel — it reads 4 raters, gap +0.88, VALID. What
 a copy claim still needs is a pack whose control carries the *same choice* and not the copy;
 pack10's control carries the label too, so it cannot price the line.
+
+## 2026-12-25 (task #1134, remainder) — the 17th row quotes the engine, and the 16-round big-win read is recorded
+
+The row b537954 wired had two halves out of step: `docs/app.js` showed the
+*refused* cheap ladder (40..327, 1,147 FLOPs) while `mix_cost` in `src/engine.rs`
+charges `240 x 1.7^l`. A player saw 40, had 40 enabled, and `g_buy` refused at
+240 -- a silent lie. The page now quotes `[240, 408, 694, 1179, 2005, 3408,
+5793, 9848]` (23,575 FLOPs), the same numbers `cost(U_MIX)` returns.
+
+The 16-round gated instrument was run at both knobs on this tree (HEAD + page fix,
+engine unchanged; both runs on the 2-core host under load):
+
+| variant | FUN | dv | false_choice | dead | contested |
+|---|---|---|---|---|---|
+| default, `--check` | 0.0344592 | 0.1103 | 16.7% | 137.7 s | 13/16 |
+| `WIN_SCALE=8` | 0.0205972 | 0.1048 | 25.0% | 236.5 s | 16/16 |
+
+Default PASSes the recorded baseline (0.0293718, 13/16 contested). At
+`WIN_SCALE=8` the round is contested every time (16/16) but the median dead
+stretch is 236.5 s over 16 rounds: the 8-rung 240 ladder is still outrun by a
+1,234-FLOP windfall, so the big-win dead stretch is **not** recovered by price
+depth alone. The cheap-level experiment that b537954 refused was measured at
+default only (0.0274251); its interaction with `WIN_SCALE=8` is unmeasured.
+Remainder filed: price level 1 between 40 and 240 (default-inert at 16 rounds),
+then sweep the 16-round `WIN_SCALE=8` instrument with that ladder.
