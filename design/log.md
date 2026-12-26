@@ -3616,3 +3616,34 @@ depth alone. The cheap-level experiment that b537954 refused was measured at
 default only (0.0274251); its interaction with `WIN_SCALE=8` is unmeasured.
 Remainder filed: price level 1 between 40 and 240 (default-inert at 16 rounds),
 then sweep the 16-round `WIN_SCALE=8` instrument with that ladder.
+
+## 2026-12-26 — the shop line names the wait, not only the payback
+
+Read first (step 1 on today's tree): `fun.mjs --check` **1.8858 -> 1.8858 PASS**
+(dv 6.6731, false_choice 0%, idle 7 s, interior, median round 17.8 s, 62 rounds),
+`gate/shop/pages` **24/24**, `sim.mjs --check` **7/7**, `playtest --check HOLD=15`
+**3/3** (first Harvest 101 s, 4 seeds, no empty minute), `restart.test` **30/30** at
+390x844, 320x568 and 844x390. The instrument is at its ceiling: false_choice is 0%,
+idle 7 s, dv 667% — there is no term left for a *mechanic* change to move, so today's
+change is copy that the panel asked for and the tests already price.
+
+Worst remaining term: the shop line. `ui.js` printed `pays back ${fmt(pay)}s` while
+`paybackLabel()` — the only form `aids.test.mjs` pins — names both the payback and
+the wait to afford it, precisely because the suite proves a pair (Bough/Skyroot at the
+panel minute) where **buying by payback and buying by wait give opposite orders**. A
+line showing one number ranks the shop wrong for the reader the panel has been quoting
+since minute 4 (`panel-optimizer`: "a cost-vs-+sap/s row ... so I could rank the next
+purchase"). This is the same class as the FLOPs lie in `d26dec4`: a page number that
+the instrument beside it denies.
+
+Change: the repeat row and the un-owned row now carry `paybackLabel().text` (payback ·
+seconds of income) instead of the payback alone.
+
+Measured after: `aids.test.mjs` + `layout.test.mjs` **19/19**, `restart.test`
+**30/30 x 3 sizes** (the longer line does not overflow 320x568),
+`fun.mjs --check` **1.8858 -> 1.8858 PASS** bit-identical (no engine change, so the
+gate must not move — and it did not).
+
+Not claimed: that this raises engagement. The panel cannot price this line yet — pack10's
+control carries the same label, so the A/B prices the *choice* and not the copy; a pack
+whose control keeps the choice and drops the copy is what a copy claim still needs.

@@ -2,7 +2,7 @@ import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
-         contribution, secondsToHarvest, rungAway, grown } from './game.js';
+         contribution, secondsToHarvest, rungAway, grown, paybackLabel } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -336,7 +336,10 @@ function draw() {
     // panel asked for this at minute 6 on three separate passes. It names the
     // number, because ⏱ was doing double duty for the Harvest wait (#1050).
     const pay = avail ? payback(s, n.id) : Infinity;
-    const payTxt = Number.isFinite(pay) ? `pays back ${fmt(pay)}s` : '';
+    // The label must name the wait as well as the payback: `aids.test.mjs` pins a
+    // pair where buying by payback and buying by wait give opposite orders, so a
+    // line showing one number ranks the shop wrong (panel optimizer, minute 4).
+    const payTxt = avail && Number.isFinite(pay) ? paybackLabel(s, n).text.replace(' in ', ' ') : '';
     if (own && n.repeat) {
       const k = s.counts[n.id] || 0;
       if (k >= (n.max || 1)) { small.textContent = `×${k} · max`; el.title = `${n.name} — ${n.desc}`; }
