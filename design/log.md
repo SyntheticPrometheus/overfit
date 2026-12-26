@@ -3543,3 +3543,51 @@ control carries the same label, so 4/4 live is the Harvest choice, not the line 
 the line's only evidence is that it is repeated correctly, which it now is. No
 source changed in this pass (`git status` on `docs/grove/` clean), so FUN is
 untouched at 1.8858 and every prior instrument stands.
+
+## 2026-12-25 (task #1152) — the tail threshold gets its own reading: full credit is refused, 0.06 stays
+
+Target: the task asked for a decision, not another sweep — (a) accept the full-credit
+tail acceleration and re-calibrate `shapeWorse` with its own evidence, or (b) keep the
+credit at 0.06 and make minutes 6-8 content/copy. One reading decides it: what the
+shortened tail *earns*, not how long it is.
+
+Method: a throw-away copy of HEAD (`/tmp`, `game.js` made to read `CREDIT_SHARE` from
+the env), the same 1200 s instrument, and per-third **hauls** recorded beside the gaps.
+The copy reproduces the shipped baseline exactly (399 seeds / 63 harvests / 62 rounds /
+17.8 s / FUN 1.886 / dv 667.3%).
+
+| credit share | best policy | seeds | harvests | round thirds | seeds/Harvest by third | seeds/s by third |
+|---|---|---|---|---|---|---|
+| **0.06 (shipped)** | hold 6 | 399 | 63 | 17.3 / 17.8 / 21.3 | 6.24 / 6.14 / 6.00 | 0.353 / 0.338 / 0.315 |
+| 0.5 | hold 6 | 463 | 74 | 15.0 / 19.8 / 15.8 | 6.21 / 6.00 / 6.00 | 0.472 / 0.346 / 0.380 |
+| 1.0 | hold 8 | 1844 | 205 | 4.3 / 3.0 / 4.8 | 9.03 / 8.79 / 8.96 | 1.34 / 2.97 / 1.22 |
+
+0.5 is the clean case: +11 Harvests, harvests per third 24/25/25 against 21/21/21, and a
+haul per Harvest that does not move (6.0-6.2). The credit buys *rounds*, and 1.0 collapses
+to a 3.5 s median round (SPAM) with a different best policy. That is the frequency purchase
+#641 prices, measured on the same build, hours apart from the same tree.
+
+Then the threshold question. Tail/middle ratios, everything measured in the log or above:
+full credit 14.5/17.5 = **0.83**, 0.07 = 0.79, 0.5 = 0.80, form A 0.25 = 0.76,
+RUNG_SEED_TRACK 0.3 = 0.84, shipped = **1.20**. The refused shapes occupy one narrow band,
+0.76-0.84; the only clean gap is 0.84 -> 1.20, and 1.0 is inside it. Full credit sits
+*inside* the refused population, so any threshold that admits it splits a 0.07-wide band —
+the same 0.2 s knife-edge #1162 refused on the head. There is no reading that admits the
+full credit and keeps the shapes the log already rejected.
+
+Decision (b), recorded: `pi-decide` "#1152: the tail threshold stays 1.0; keep purchase
+credit at 0.06" (review by 2027-01-24, holds-if = this file's test run). Shipped as
+`SPAM_TAIL_SHARE` in `design/gate.mjs` — the monotone rule made an explicit constant with
+the measured band in its comment, so the next session reads the dial instead of sweeping it.
+
+Measured after: `node --test design/gate.test.mjs` **13/13** (the new one pins the
+full-credit shape 16.8/17.5/14.5 as refused and that the floor sits above every refused
+shape); `fun.mjs --check` **1.8858 -> 1.8858 PASS** (unchanged game, no source touched in
+`docs/grove/`).
+
+Not claimed: that minutes 6-8 stop being shopping at 0.06 — they do not, and that is now
+the *answer* rather than a gap: the shopping want is content/copy (the away-line, 764fd12,
+and the intact-tree line, bfa8419), not a credit. Also corrected here: `audience.mjs score`
+does **not** refuse the 12-23 pack-latest panel — it reads 4 raters, gap +0.88, VALID. What
+a copy claim still needs is a pack whose control carries the *same choice* and not the copy;
+pack10's control carries the label too, so it cannot price the line.

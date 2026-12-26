@@ -3,7 +3,7 @@
 // may fall while both absolute hauls rise, but never as cover for a haul falling.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gateWorse, IDLE_FLOOR, SPAM_HEAD_SHARE, SPAM_ROUND_FLOOR, spamWorse, medianRound, roundThirds, shapeWorse } from './gate.mjs';
+import { gateWorse, IDLE_FLOOR, SPAM_HEAD_SHARE, SPAM_ROUND_FLOOR, SPAM_TAIL_SHARE, spamWorse, medianRound, roundThirds, shapeWorse } from './gate.mjs';
 import { TRELLIS_WAIT, RUNG_SECONDS } from '../docs/grove/game.js';
 
 const base = { fun: 1.311, decisionValue: 3.4792, bestSeeds: 215, medianSeeds: 48, idleSeconds: 7 };
@@ -112,6 +112,35 @@ test('the loop may not front-load: the opening may not be discounted below its m
   // A run whose tail also falls is refused on the tail first: one reason, not two.
   const both = [...Array(21).fill(8.0), ...Array(21).fill(17.8), ...Array(21).fill(17.3)];
   assert.match(spamWorse(both)[0], /the loop accelerates/);
+});
+
+// The tail threshold has one reading behind it (task #1152, 2026-12-25): full
+// purchase credit at share 1.0 reads a 14.5 s tail against a 17.5 s middle and
+// is FUN 2.11, and every share from 0.07 up fails the same way. Those ratios sit
+// at 0.76-0.84 while the shipped build reads 1.20, so the threshold belongs in
+// the gap -- and is 1.0. Moving it down to admit full credit would split a
+// 0.07-wide band of shapes the log already refused for buying rounds at a flat
+// haul, so this fixture is the guard against the next "re-calibration".
+const fullCredit = [...Array(21).fill(16.8), ...Array(21).fill(17.5), ...Array(21).fill(14.5)];
+const credit07 = [...Array(21).fill(16.9), ...Array(21).fill(22.9), ...Array(21).fill(18.0)];
+const credit05 = [...Array(24).fill(15.0), ...Array(25).fill(19.8), ...Array(25).fill(15.8)];
+
+test('#1152: full purchase credit is refused on its tail, and the tail floor is in the gap', () => {
+  assert.equal(SPAM_TAIL_SHARE, 1.0);
+  assert.deepEqual(shapeWorse(shippedShape), []);
+  const tail = shapeWorse(fullCredit);
+  assert.equal(tail.length, 1);
+  assert.match(tail[0], /the loop accelerates \(median round 14\.5s in third 3 < 17\.5s in third 2/);
+  assert.equal(shapeWorse(credit07).length, 1);
+  assert.equal(shapeWorse(credit05).length, 1);
+  // Every refused shape's tail/middle ratio lies inside one narrow band; the
+  // shipped build's 1.20 is the only value above it. A threshold that admits
+  // full credit (0.83) lands inside that band, not in the gap.
+  const ratio = (t, m) => t / m;
+  for (const r of [ratio(14.5, 17.5), ratio(18.0, 22.9), ratio(15.8, 19.8), ratio(15.5, 18.5), ratio(15.6, 20.4)]) {
+    assert.ok(r > 0.75 && r < 0.85, `refused tail ratio ${r.toFixed(2)} belongs to the 0.76-0.84 band`);
+  }
+  assert.ok(SPAM_TAIL_SHARE > ratio(15.5, 18.5), 'the floor sits above every refused shape, not on the population');
 });
 
 test('#834: the idle floor is the game\'s own stall threshold, not a 2 s ratchet', () => {

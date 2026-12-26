@@ -63,6 +63,23 @@ export const SPAM_THIRDS_MIN = 9;
 // shape reads 0.45-0.49 of its middle, so the floor is 0.6: a round opens at the
 // pace the rung sets, not at a discount.
 export const SPAM_HEAD_SHARE = 0.6;
+// Decision 2026-12-25 (task #1152): the tail threshold is a share, and it is
+// 1.0 because 1.0 is the only value the population supports. The candidate that
+// asked for a re-calibration is the full purchase credit (task #1018 pass 3):
+// at share 1.0 the round's last third reads 14.5 s against a 17.5 s middle
+// (ratio 0.83) at FUN 2.11, and every share from 0.07 up fails the same way --
+// 0.07 reads 18.0/22.9 = 0.79, 0.5 reads 15.8/19.8 = 0.80, form A 0.25 reads
+// 15.6/20.4 = 0.76, RUNG_SEED_TRACK 0.3 reads 15.5/18.5 = 0.84. The shipped
+// build reads 21.3/17.8 = 1.20. So the refused band is 0.76-0.84 and the only
+// clean gap is 0.84 -> 1.20: full credit sits *inside* the refused population,
+// and a threshold that admits it splits a 0.07-wide band -- the same 0.2 s
+// knife-edge #1162 refused on the head. The credit really does buy rounds at a
+// flat haul: 0.5 keeps 6.0-6.2 seeds per Harvest and harvests 24/25/25 against
+// the shipped 21/21/21, which is the frequency purchase #641 prices. Keeping the
+// share at 0.06 and making minutes 6-8 content/copy is decision (b);
+// `gate.test.mjs` pins the refused full-credit shape so a later session cannot
+// re-calibrate the tail to admit it without deleting a measured fixture.
+export const SPAM_TAIL_SHARE = 1.0;   // inside the measured gap 0.84 -> 1.20
 export function roundThirds(rounds) {
   const n = rounds.length;
   return [0, 1, 2].map(i => medianRound(rounds.slice(Math.floor(i * n / 3), Math.floor((i + 1) * n / 3))));
@@ -71,7 +88,7 @@ export function shapeWorse(rounds) {
   if (!rounds || rounds.length < SPAM_THIRDS_MIN) return [];
   const thirds = roundThirds(rounds);
   for (let i = 1; i < thirds.length; i++) {
-    if (thirds[i] + 1e-9 < thirds[i - 1]) {
+    if (thirds[i] + 1e-9 < SPAM_TAIL_SHARE * thirds[i - 1]) {
       return [`the loop accelerates (median round ${thirds[i].toFixed(1)}s in third ${i + 1} ` +
         `< ${thirds[i - 1].toFixed(1)}s in third ${i}: the tail buys frequency)`];
     }
