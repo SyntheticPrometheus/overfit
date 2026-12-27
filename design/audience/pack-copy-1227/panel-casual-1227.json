@@ -1,0 +1,35 @@
+{
+  "persona": "casual",
+  "a": {
+    "engagement": [
+      3,
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2
+    ]
+  },
+  "b": {
+    "engagement": [
+      3,
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      3,
+      2
+    ]
+  },
+  "more_fun": "a",
+  "wanted": "minute 9: a plain-English hint of what Graft and 'rung x0.60' actually do for me compared to just taking the +4 seeds",
+  "why": "A told me my tree keeps growing while I am away and flagged the Harvest-or-Graft choice during minutes 3-9, whereas B left me with the exact same rebuy list and no sense of what I was waiting for or what happened when I closed the app.",
+  "confidence": 0.75
+}

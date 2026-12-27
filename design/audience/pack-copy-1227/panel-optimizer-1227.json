@@ -1,0 +1,35 @@
+{
+  "persona": "optimizer",
+  "a": {
+    "engagement": [
+      3,
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      4,
+      3
+    ]
+  },
+  "b": {
+    "engagement": [
+      3,
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      3,
+      3
+    ]
+  },
+  "more_fun": "a",
+  "wanted": "minute 9: the exact sap/s gain of Graft (next rung x0.60) compared to Harvest +4 seeds so I could pick the faster payback",
+  "why": "A gave me a real optimization fork (Harvest for seeds vs Graft at x0.60 vs hold) and my offline income rate on minutes 3-9, whereas B hid both lines and left only repeated tree shopping.",
+  "confidence": 0.8
+}

@@ -1,0 +1,35 @@
+{
+  "persona": "veteran",
+  "a": {
+    "engagement": [
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      4,
+      2
+    ]
+  },
+  "b": {
+    "engagement": [
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2
+    ]
+  },
+  "more_fun": "a",
+  "wanted": "minute 4: an explanation of what 'rung \u00d70.60' from Graft actually gives me, and a way to skip manually re-buying the same 15 tree tiers every Harvest",
+  "why": "Both transcripts repeat the same Harvest-and-rebuy shopping loop, but A at least puts the Harvest vs Graft vs hold choice and away-growth rate on screen in minutes 3\u20139 while B hides the decision and leaves only mechanical re-buying.",
+  "confidence": 0.75
+}

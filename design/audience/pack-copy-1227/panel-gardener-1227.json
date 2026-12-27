@@ -1,0 +1,35 @@
+{
+  "persona": "gardener",
+  "a": {
+    "engagement": [
+      3,
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      2
+    ]
+  },
+  "b": {
+    "engagement": [
+      3,
+      4,
+      3,
+      2,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "more_fun": "a",
+  "wanted": "minute 3: descriptions of what each tree part and seed shop item actually does, and a reason to keep growing instead of resetting",
+  "why": "In minutes 3 through 9, A told me that holding keeps the tree intact and that it keeps growing while I am away, whereas B only showed a Harvest reset timer with no alternative.",
+  "confidence": 0.8
+}

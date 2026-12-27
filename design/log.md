@@ -3728,3 +3728,32 @@ Gate on today's tree, before the change: `fun.mjs --check` 1.8858 -> 1.8858 PASS
 `experience.mjs --check` PASS (28 novel / 23 competence), 33/33 design tests, `sim.mjs --check`
 and `HOLD=15 playtest.mjs --check` PASS, `node design/audience.mjs selftest` PASS. No engine file
 touched, so no baseline may move — and none did.
+
+## 2026-12-27 (pass 24) — the copy alone carries the gate gap: 4/4, +0.75 overall, +0.92 in minutes 6-8
+
+The `pack-copy-1227` arm from #1172 was scored by a blind 4-persona panel (casual, gardener,
+optimizer, veteran; raters read only `a.txt`, `b.txt`, `RUBRIC.md` in a directory with no
+`key.json`, and wrote `panel-<persona>-1227.json`). The pair is text-only: `diff` shows 14
+lines and every one is a `Decision ahead:` / `Choice:` / `Away:` cue; `--json` facts are
+identical (`511 buys / 10 harvests / 76 choices`, gains `11,5×9`).
+
+| rater | live | dead | pref |
+|---|---|---|---|
+| casual | 3.40 | 2.70 | live |
+| gardener | 3.30 | 2.50 | live |
+| optimizer | 3.50 | 2.80 | live |
+| veteran | 2.90 | 2.10 | live |
+
+4/4 prefer live, overall engagement gap **+0.75**, ENT 0.188 — the panel gate's threshold met
+with the copy as the *only* variable. Per minute: 1-2 +0.00 (no cue lines yet), 3 +1.25,
+4 +1.00, 5 +1.00, **6 +1.00, 7 +0.75, 8 +1.00 (minutes 6-8: live 2.83 vs control 1.92,
++0.92)**, 9 +1.50, 10 +0.00 (last minute has no cue line either). So the priced line #1172
+asked for is the words: of pack-latest's +0.88, at least +0.75 is the copy, not the decision.
+
+Reading, and the limit of the instrument: the copy makes minutes 3-9 feel different while the
+actions are byte-identical, which is exactly the "panel is measuring text salience" falsifier
+in `research/rr/subagent-playtesters.md`. Minutes 6-8 live is still 2.83 (< 3), so the copy
+argues for the Harvest but does not put a new decision in the shopping stretch. Diagnostic
+only: no gate on this arm, no game change here; `fun.mjs` still owns FUN. The next panel that
+cites the copy must ship `--copy`, and the next *decision* claim must ship a pack whose
+control differs in the decision and holds the copy constant.
