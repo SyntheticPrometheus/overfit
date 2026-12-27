@@ -397,8 +397,9 @@ pub const MIX_MAX: u32 = 8;
 /// against the 0.0293718 baseline, decision_value 0.0868, dead 137.7 s -- the
 /// cheap rung is bought by the default economy and compresses the field
 /// (design/log.md 2026-12-25, task #1134).
-pub fn mix_cost(l: u32) -> f64 {
-    240.0 * 1.7f64.powi(l as i32)
+pub const MIX_BASE: f64 = 240.0;
+pub fn mix_cost(l: u32, base: f64) -> f64 {
+    base * 1.7f64.powi(l as i32)
 }
 
 pub const DEADLINE: u32 = 420;
@@ -480,6 +481,7 @@ pub struct Game {
     /// The shipped game leaves them at 1.0 and 0.0, i.e. the flat payout.
     pub win_scale: f64,
     pub win_compound: f64,
+    pub mix_base: f64,
 }
 
 impl Game {
@@ -499,6 +501,10 @@ impl Game {
             compute: START_FLOPS,
             earned_total: 0.0,
             levels: [0; U_MAX],
+            // Level-1 price of the mixed-precision tier. The measurement
+            // harness moves it (`MIX_L1`, task #1174); the shipped game is
+            // always MIX_BASE.
+            mix_base: MIX_BASE,
             lr: 0.02,
             net: Net::new(vec![2, 8, 3], &mut Rng::new(1)),
             work: Workload::new(1),
@@ -802,7 +808,7 @@ impl Game {
             U_OPT => [10.0, 26.0][l.min(1)],
             U_CORES => [9.0, 22.0][l.min(1)],
             U_WARM => 48.0,
-            U_MIX => mix_cost(self.levels[U_MIX]),
+            U_MIX => mix_cost(self.levels[U_MIX], self.mix_base),
             _ => f64::INFINITY,
         }
     }

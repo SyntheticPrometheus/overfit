@@ -3757,3 +3757,45 @@ argues for the Harvest but does not put a new decision in the shopping stretch. 
 only: no gate on this arm, no game change here; `fun.mjs` still owns FUN. The next panel that
 cites the copy must ship `--copy`, and the next *decision* claim must ship a pack whose
 control differs in the decision and holds the copy constant.
+
+## 2026-12-27 (task #1174) — the price sweep becomes possible, and it prices the wrong row
+
+The remainder asked for level 1 of the mixed-precision tier priced between 40
+and 240, default-inert at 16 rounds, then a 16-round `WIN_SCALE=8` sweep. What
+now exists is the instrument that makes such a sweep cost seconds instead of
+recompiles: `Game.mix_base` (default `MIX_BASE = 240.0`, the shipped number, so
+`mix_cost(l, base)` is the same ladder everywhere else), `sim policies` reads it
+from `MIX_L1`, `POLS=cheap,dear` selects a policy subset, and every row prints a
+`mix` column — the rungs the policy actually bought. Nothing the player sees
+changed: `cargo test --release` 5/5 and `design/gate.test.mjs` green.
+
+Measured, default economy, 16 rounds, 2 policies (`POLS=cheap,dear`; only `cheap`
+mode 1 and `dear` mode 2 have `U_MIX` in a shop order, so only they can buy it
+and only they can make a price default-visible):
+
+| `MIX_L1` | `mix` bought (cheap, dear) | cheap dead | dear dead |
+|---|---|---|---|
+| 96  | 2, 2 | 60.4 s | 60.8 s |
+| 128 | 1, 1 | 85.2 s | 84.8 s |
+| 160 | 1, 1 | 70.0 s | 70.0 s |
+| 240 (shipped) | 0, 0 | 87.5 s | 87.5 s |
+
+So the inert band is **(160, 240]**, and the earlier 40-FLOP refusal
+(0.0274251 at default) is the bottom of a monotone story rather than a surprise:
+anything at or below 160 is bought by the default economy in 16 rounds.
+
+The 16-round `WIN_SCALE=8` table already on file settles the second half before
+another run: the two rows with the `mix` column non-zero are the two with the
+*shortest* dead stretch (cheap 87.5 s, dear 87.5 s) against a 236.5 s median, and
+the long rows — `idle` 280.0 s, `warm` 239.1 s, `lr .05` 240.1 s — belong to
+policies whose `order` arrays (`BALANCED`, `WIDTH`, `DEPTH`, `BATCH`, `WARM`)
+never name `U_MIX` at all. A cheaper level 1 therefore cannot shorten the 1,234-
+FLOP dead stretch: the windfall is unspendable for 10 of 12 policies by *strategy*,
+not by *price*, and the two that can spend it are already the least dead. Price
+depth alone is the wrong lever; the untested lever is a policy that will buy the
+tier. Remainder filed for that (add `U_MIX` as a tail element of the sweep orders
+under `WIN_SCALE=8`, then compare median dead against 236.5 s).
+
+Not claimed: that a cheaper level 1 is free at default — measured only that 160
+is bought and 240 is not, so the shipped price stays at 240 and no page or test
+moved.

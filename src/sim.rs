@@ -270,6 +270,7 @@ struct Out {
     removed: f64, // loss actually removed -- what the game pays for, not the per-step wage
     earned: f64,
     dead: f64, // longest stretch with nothing affordable, in seconds
+    mix: u32,  // rungs of the mixed-precision tier bought by the end
     trace: Vec<Trace>,
 }
 
@@ -287,6 +288,9 @@ fn play(p: &Pol, rounds: u32) -> Out {
     g.set_lr(p.lr);
     g.win_scale = knob("WIN_SCALE", 1.0);
     g.win_compound = knob("WIN_COMPOUND", 0.0);
+    // Level-1 price of the mixed-precision tier. Default is the shipped
+    // MIX_BASE; a lower price is the task-#1174 experiment.
+    g.mix_base = knob("MIX_L1", MIX_BASE);
     let mut dead_steps = 0u32;
     let mut max_dead = 0u32;
     let mut removed = 0.0;
@@ -346,7 +350,7 @@ fn play(p: &Pol, rounds: u32) -> Out {
         tr.push(Trace { round: this_round, end: g.last_end, floor: this_floor, won: g.phase == PHASE_WIN });
         g.next_round();
     }
-    Out { wins: g.wins, removed, earned: g.earned_total, dead: max_dead as f64 / STEPS_PER_SEC, trace: tr }
+    Out { wins: g.wins, removed, earned: g.earned_total, dead: max_dead as f64 / STEPS_PER_SEC, mix: g.levels[U_MIX], trace: tr }
 }
 
 fn median(mut v: Vec<f64>) -> f64 {
@@ -382,7 +386,13 @@ pub fn policies(check: bool, show_trace: bool) {
     // otherwise. A baseline records the round count it was measured at, so a
     // half-run is refused rather than silently compared (task #937).
     let rounds = std::env::var("ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(16u32);
-    let ps = pols();
+    let mut ps = pols();
+    // A named subset, so a two-policy probe of one knob (does anything buy
+    // this rung?) costs seconds instead of the whole 12-policy field.
+    if let Ok(want) = std::env::var("POLS") {
+        let keep: Vec<&str> = want.split(',').map(|s| s.trim()).collect();
+        ps.retain(|p| keep.contains(&p.name));
+    }
     let handles: Vec<_> = ps
         .iter()
         .map(|p| {
@@ -403,9 +413,9 @@ pub fn policies(check: bool, show_trace: bool) {
     // on purpose -- it is nearly constant and would dilute the term being tested.
     let score = |o: &Out| o.removed;
     outs.sort_by(|a, b| score(&b.1).partial_cmp(&score(&a.1)).unwrap());
-    println!("rounds {rounds}   policy       wins   removed   earned   dead");
+    println!("rounds {rounds}   policy       wins   removed   earned   dead   mix");
     for (name, o) in &outs {
-        println!("  {name:<10} {:4} {:9.3} {:8.1} {:6.1}s", o.wins, o.removed, o.earned, o.dead);
+        println!("  {name:<10} {:4} {:9.3} {:8.1} {:6.1}s   {}", o.wins, o.removed, o.earned, o.dead, o.mix);
     }
     let best = score(&outs[0].1);
     let med = median(outs.iter().map(|(_, o)| score(o)).collect());
