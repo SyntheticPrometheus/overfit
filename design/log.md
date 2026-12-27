@@ -3701,3 +3701,30 @@ Any failure exits 1 with `FALSIFIED`.
 mutant that stops recording competence turned 5 of the 9 red (including the
 end-to-end comparison), then the file was restored and re-run 9/9. Both the
 check and the test are in `design/DAILY.md` step 1, so every build meets them.
+
+## 2026-12-27 (task #1172) — the copy-isolating arm, so a panel can price the words
+
+The panel could price the Harvest *choice* (`--variant dead`) but not the copy that argues for
+it: pack10's control carried the same `Decision ahead:` / `Away:` lines, so a rater's preference
+was the choice, never the sentence. A third transcript variant fixes the instrument, not the game:
+
+- `--variant choice` plays the live schedule (every Harvest decision is the player's; the auto-
+  Harvest branch is still `dead` only) and drops the two screen lines that argue, `Decision ahead:
+  … · holding keeps the tree intact` and `Away: the tree keeps growing at …/s`.
+- `node design/audience.mjs pack --copy` writes that pair, and refuses to write one that is not a
+  copy control: buys/harvests/harvest-choices must be identical between arms (`122/2/9` at 3 min),
+  the live arm must carry ≥1 cue line and the control 0, else exit 1.
+
+Measured (`pack --copy --minutes 10`, `design/audience/pack-copy-1227`): the live arm names 14 cue
+lines, 6 of them in minutes 6-8 — the stretch the 12-22 panel called empty; the control names 0
+there and 0 overall, with the same `you Harvested` count (8) and the same tree in both. So the
+minutes 6-8 line #1172 wanted priced is now a priced variable: same decisions, no argument.
+
+Not claimed: that the copy helps. This is a diagnostic arm; scoring it against the panel gate's
+0.75 engagement gap would be wrong by construction (the gate is defined against a choice-poor
+control). The next panel that cites the copy ships `--copy`, not `--flip`.
+
+Gate on today's tree, before the change: `fun.mjs --check` 1.8858 -> 1.8858 PASS (bit-identical),
+`experience.mjs --check` PASS (28 novel / 23 competence), 33/33 design tests, `sim.mjs --check`
+and `HOLD=15 playtest.mjs --check` PASS, `node design/audience.mjs selftest` PASS. No engine file
+touched, so no baseline may move — and none did.

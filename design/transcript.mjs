@@ -7,10 +7,14 @@
 // Actions are taken at human cadence (a look every ~1.5 s, lognormal), because
 // a transcript generated at bot cadence answers a question nobody asked.
 //
-// Two variants, identical except for one decision:
+// Three variants, identical except for what they take away:
 //   --variant live   you choose when to Harvest (hold HOLD seeds)
 //   --variant dead   the game Harvests for you the instant it is legal, so the
 //                    only decision a player has is which node to buy
+//   --variant choice the live schedule with the plan/away copy removed: every
+//                    Harvest decision is still yours, but the screen no longer
+//                    says "Choice: ..." or what the away time pays, so a panel
+//                    prices the words and not the decision (task #1172)
 // `--variant dead` is the panel's negative control. A judge that cannot tell it
 // from the live build is not measuring entertainment.
 //
@@ -28,6 +32,8 @@ const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
         graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has } =
   await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
+// The screen lines that argue for a decision, as distinct from the decision.
+const COPY = VARIANT !== 'choice';
 // `--narrative off` prints the screen only. It is the cue-blind arm: the panel
 // must still separate the builds without the "the game Harvested for you" line,
 // or the first panel was reading a sentence and not a game.
@@ -66,12 +72,12 @@ function screen() {
   // and a fresh tree, or a Graft and a shallower rung (and no seeds). Showing
   // only a countdown left minutes 6-8 with nothing to weigh between purchases.
   const graft = has(s, 'harvest');
-  const plan = !has(s, 'harvest') ? null
+  const plan = !COPY ? null : !has(s, 'harvest') ? null
     : canHarvest(s)
       ? `Harvest +${seedGain(s)} seeds (tree starts again) · or Graft: no seeds, next rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}`
       : `Harvest in ${fmt(secondsToHarvest(s))}s, then seeds and a fresh tree` +
         (graft ? ` · or Graft there: no seeds, rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}` : '');
-  const away = has(s, 'offline')
+  const away = !COPY ? null : has(s, 'offline')
     ? `Away: the tree keeps growing at ${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s while you are gone`
     : null;
   return [

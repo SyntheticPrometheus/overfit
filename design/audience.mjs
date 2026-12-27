@@ -12,6 +12,9 @@
 //
 //   node design/audience.mjs pack --out design/audience/pack1              # live=A
 //   node design/audience.mjs pack --out design/audience/pack2 --flip       # live=B
+//   node design/audience.mjs pack --out design/audience/pack-copy --copy   # the pair
+//     differs only in the plan/away copy, so the panel prices the words, not the
+//     Harvest choice (task #1172). Diagnostic: score it, never gate on it.
 //   node design/audience.mjs score --pack design/audience/pack1 design/audience/pack1/panel-*.json
 //   node design/audience.mjs score ... --check     # exit 1 = the panel is not an instrument
 //   node design/audience.mjs selftest              # proves the gate rejects a yes-man panel
@@ -49,14 +52,34 @@ function pack() {
   const out = path.resolve(arg('out', path.join(HERE, 'audience', 'pack1')));
   const minutes = Number(arg('minutes', 10));
   const flip = has('flip');
+  const copy = has('copy');
   const live = transcript('live', minutes, arg('seed', 12345));
-  const dead = transcript('dead', minutes, arg('seed', 12345));
+  const dead = transcript(copy ? 'choice' : 'dead', minutes, arg('seed', 12345));
+  if (copy) {
+    // The pair must differ in the copy and in nothing else: same seeded session,
+    // so same buys/harvests; and the control must carry no plan or away line.
+    const facts = v => JSON.parse(execFileSync('node', [path.join(HERE, 'transcript.mjs'),
+      '--variant', v, '--minutes', String(minutes), '--seed', String(arg('seed', 12345)), '--json', 'true'],
+      { encoding: 'utf8' }).trim().split('\n').pop());
+    const A = facts('live'), B = facts('choice');
+    const acts = f => [f.buys, f.harvests, f.harvestChoices].join('/');
+    if (acts(A) !== acts(B)) {
+      console.error(`copy control is not a copy control: buys/harvests/choices ${acts(A)} vs ${acts(B)}`); process.exit(1);
+    }
+    const cue = s => (s.match(/^\s+(?:Choice|Decision ahead|Away):/gm) || []).length;
+    if (cue(live) === 0 || cue(dead) !== 0) {
+      console.error(`copy control keeps the cue lines (live ${cue(live)}, control ${cue(dead)})`); process.exit(1);
+    }
+    console.log(`copy arm: ${cue(live)} plan/away line(s) in the live build, 0 in the control; same ${acts(A)} buys/harvests/choices`);
+  }
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, flip ? 'b.txt' : 'a.txt'), live);
   fs.writeFileSync(path.join(out, flip ? 'a.txt' : 'b.txt'), dead);
-  const key = { live: flip ? 'b' : 'a', dead: flip ? 'a' : 'b', minutes, hold: 5, made: new Date().toISOString() };
+  const key = { live: flip ? 'b' : 'a', dead: flip ? 'a' : 'b', minutes, hold: 5,
+    ...(copy ? { control: 'choice-copy' } : {}), made: new Date().toISOString() };
   fs.writeFileSync(path.join(out, 'key.json'), JSON.stringify(key, null, 2) + '\n');
   console.log(`pack ${out}\n  a.txt / b.txt  (${minutes} minutes each)\n  live is ${key.live.toUpperCase()}, dead is ${key.dead.toUpperCase()}`);
+  if (copy) console.log('  the pair differs only in the copy: the score is a diagnostic of the words, not a gate');
   console.log('  give both to each rater with design/audience/RUBRIC.md; they never see key.json');
 }
 
