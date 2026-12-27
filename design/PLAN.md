@@ -39,6 +39,17 @@ punishes a vacuum. `interior` (is the best policy at an edge of its family?)
 is reported separately: **an edge optimum means the answer is a rule, and a rule
 is what makes this game boring.** Today it is an edge.
 
+Experiential probe beside it: `node design/experience.mjs --check` reads the
+session the same policy plays and counts what a structural ruler cannot see —
+novelty (choice ids met for the first time, per minute) and competence delta
+(ids that become affordable for the first time). Its falsifier is a control
+pair: a shop cut at 700 sap must teach at least 3 fewer ids, novelty must
+arrive over at least 3 minutes (a spike is not a rate), and a tap-only player
+must reach under a quarter of the session's ids, or the run exits 1 (§11 of
+`~/.pi/agent/research/psychology-of-human-fun.md`; pinned by
+`node --test design/experience.test.mjs`). FUN is choice-space spread; this is
+the session, and neither is allowed to stand as "fun" alone.
+
 Instrument: `node design/fun.mjs` (first run records `design/fun-baseline.json`;
 `--check` fails if tomorrow is worse on any term). `decision_value` is a ratio,
 so it may fall while both absolute hauls rise — the median catching up is

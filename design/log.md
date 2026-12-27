@@ -3663,3 +3663,41 @@ stretch. Unmeasured and unchanged by this note: the cheap level-1 rung under
 `WIN_SCALE=8`, which is task #1174. For the next gate of this length: write the
 artifact under the repo (`design/runs/`), not `/tmp`, or read the number before the
 reaper can.
+
+## 2026-12-25 (task #1167) — the experiential probe lands beside FUN, with a control pair
+
+§11 of the fun digest (`~/.pi/agent/research/psychology-of-human-fun.md`) says
+`fun.mjs` measures **choice-space spread**, not fun, and asks for one cheap
+deterministic probe per build: novelty count or competence delta, each with a
+falsifier. Both now ship in `design/experience.mjs`, played by the same bot
+(`HOLD`, default 6 — the hold `fun.mjs`'s sweep ranks best in the 600 s window:
+197 seeds against 31 at hold 15) so the two rulers read one session.
+
+- **novelty** — a choice id (tree node or seed upgrade) seen for the first time
+  as something buyable: a node when its gate opens, a seed upgrade when it is
+  first bought.
+- **competence delta** — an id that goes from out of reach to affordable for
+  the first time. First-seen sets, so a Harvest that re-prices the shop cannot
+  teach the same id twice and both totals are bounded by the shop's size.
+
+Measured (`node design/experience.mjs`, 600 s): 28 novel ids over 5 minutes,
+23 became reachable, 38 harvests, first at 20 s. The shape is the finding:
+23 of the 28 arrive in minute 1 and competence is 18 there, so this build
+front-loads its shop and its per-minute experience is the rebuild, not new
+content. That is a number to move, not a verdict on the build.
+
+Hypothesis (written before the check): the probe is a metric only if it can
+see content disappear. Falsifier, run by `--check`, three controls:
+1. a shop cut at 700 sap (8 of 24 nodes) must teach ≥3 fewer ids — reads
+   7/7 against the tree's 23/28;
+2. novelty must arrive over ≥3 distinct minutes (a spike is not a rate) — 5;
+3. a tap-only player must reach under a quarter of the session's ids, because
+   tapping alone really does open the three cheapest nodes (3/3 = 13%) —
+   a ruler that scored this like a shopping session would be timing, not choice.
+Any failure exits 1 with `FALSIFIED`.
+
+**Verified**: `node design/experience.mjs --check` PASS (rc 0);
+`node --test design/experience.test.mjs` 9/9, and the red test has teeth — a
+mutant that stops recording competence turned 5 of the 9 red (including the
+end-to-end comparison), then the file was restored and re-run 9/9. Both the
+check and the test are in `design/DAILY.md` step 1, so every build meets them.
