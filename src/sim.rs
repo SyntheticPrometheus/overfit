@@ -240,17 +240,35 @@ const WIDTH: &[usize] = &[U_VRAM, U_OPT, U_RAM, U_DATA, U_DEPTH, U_CORES, U_WARM
 const DEPTH: &[usize] = &[U_DEPTH, U_VRAM, U_OPT, U_RAM, U_DATA, U_CORES, U_WARM];
 const BATCH: &[usize] = &[U_RAM, U_OPT, U_VRAM, U_DATA, U_DEPTH, U_CORES, U_WARM];
 const WARM: &[usize] = &[U_WARM, U_OPT, U_RAM, U_VRAM, U_DEPTH, U_DATA, U_CORES];
+// The same five orders with the mixed-precision tier last: a priority order
+// buys the first affordable entry, so a tail U_MIX is the thing a policy
+// reaches for when nothing else is affordable -- the big-win dead stretch
+// (task #1195). The shipped order has no U_MIX, and MIX_TAIL defaults off.
+const BALANCED_M: &[usize] = &[U_OPT, U_RAM, U_VRAM, U_DEPTH, U_DATA, U_CORES, U_WARM, U_MIX];
+const WIDTH_M: &[usize] = &[U_VRAM, U_OPT, U_RAM, U_DATA, U_DEPTH, U_CORES, U_WARM, U_MIX];
+const DEPTH_M: &[usize] = &[U_DEPTH, U_VRAM, U_OPT, U_RAM, U_DATA, U_CORES, U_WARM, U_MIX];
+const BATCH_M: &[usize] = &[U_RAM, U_OPT, U_VRAM, U_DATA, U_DEPTH, U_CORES, U_WARM, U_MIX];
+const WARM_M: &[usize] = &[U_WARM, U_OPT, U_RAM, U_VRAM, U_DEPTH, U_DATA, U_CORES, U_MIX];
 const NOBUY: &[usize] = &[];
 
 fn pols() -> Vec<Pol> {
+    // MIX_TAIL=1 appends the mixed-precision tier to every priority order. It
+    // is a measurement knob, not a game change: the default keeps the shipped
+    // orders, so the baseline instrument is untouched (task #1195).
+    let tail = knob("MIX_TAIL", 0.0) > 0.0;
+    let (balanced, width, depth, batch, warm) = if tail {
+        (BALANCED_M, WIDTH_M, DEPTH_M, BATCH_M, WARM_M)
+    } else {
+        (BALANCED, WIDTH, DEPTH, BATCH, WARM)
+    };
     let mut v = vec![
-        Pol { name: "balanced", lr: 0.03, order: BALANCED, mode: 0 },
-        Pol { name: "width", lr: 0.03, order: WIDTH, mode: 0 },
-        Pol { name: "depth", lr: 0.03, order: DEPTH, mode: 0 },
-        Pol { name: "batch", lr: 0.03, order: BATCH, mode: 0 },
-        Pol { name: "warm", lr: 0.03, order: WARM, mode: 0 },
-        Pol { name: "cheap", lr: 0.03, order: BALANCED, mode: 1 },
-        Pol { name: "dear", lr: 0.03, order: BALANCED, mode: 2 },
+        Pol { name: "balanced", lr: 0.03, order: balanced, mode: 0 },
+        Pol { name: "width", lr: 0.03, order: width, mode: 0 },
+        Pol { name: "depth", lr: 0.03, order: depth, mode: 0 },
+        Pol { name: "batch", lr: 0.03, order: batch, mode: 0 },
+        Pol { name: "warm", lr: 0.03, order: warm, mode: 0 },
+        Pol { name: "cheap", lr: 0.03, order: balanced, mode: 1 },
+        Pol { name: "dear", lr: 0.03, order: balanced, mode: 2 },
         Pol { name: "idle", lr: 0.03, order: NOBUY, mode: 3 },
     ];
     for lr in [0.01f64, 0.02, 0.05, 0.08] {
@@ -260,7 +278,7 @@ fn pols() -> Vec<Pol> {
             0.05 => "lr .05",
             _ => "lr .08",
         };
-        v.push(Pol { name, lr, order: BALANCED, mode: 0 });
+        v.push(Pol { name, lr, order: balanced, mode: 0 });
     }
     v
 }
@@ -584,6 +602,21 @@ mod tests {
     }
 
     /// A contested round needs both sides; the old half rule got both ends wrong.
+    /// The `MIX_TAIL` arm differs from the shipped field by one element, so it
+    /// cannot move the baseline instrument any other way (task #1195).
+    #[test]
+    fn mix_tail_only_appends_the_tier() {
+        for (base, tail) in [
+            (BALANCED, BALANCED_M), (WIDTH, WIDTH_M), (DEPTH, DEPTH_M),
+            (BATCH, BATCH_M), (WARM, WARM_M),
+        ] {
+            assert!(!base.contains(&U_MIX), "a shipped order that buys the tier breaks the baseline");
+            assert_eq!(&tail[..base.len()], base, "the tail arm must keep the shipped prefix");
+            assert_eq!(tail[base.len()], U_MIX, "the tail element is the tier");
+            assert_eq!(tail.len(), base.len() + 1);
+        }
+    }
+
     #[test]
     fn contested_needs_both_sides() {
         assert!(!is_contested(0, 12), "a claim nobody reaches is dead air");

@@ -3799,3 +3799,46 @@ under `WIN_SCALE=8`, then compare median dead against 236.5 s).
 Not claimed: that a cheaper level 1 is free at default — measured only that 160
 is bought and 240 is not, so the shipped price stays at 240 and no page or test
 moved.
+
+## 2026-12-28 (task #1195) — a policy that will buy the tier halves the big-win dead stretch (236.6 s -> 87.5 s), and lands on a floor
+
+#1174 left the lever untested: the long `WIN_SCALE=8` rows belong to policies whose priority orders
+never name `U_MIX`, so a cheaper level 1 cannot shorten their dead stretch. The change is the
+cheapest possible version of the alternative: `MIX_TAIL=1` selects `BALANCED_M/WIDTH_M/DEPTH_M/
+BATCH_M/WARM_M` — the shipped orders plus `U_MIX` as the last element, which is the entry a priority
+order reaches for only when nothing else is affordable. Default stays 0, so the shipped field and
+`design/overfit-baseline.json` are untouched (`mix_tail_only_appends_the_tier` pins that the arm is
+prefix + tier and that no shipped order names the tier).
+
+Measured (`WIN_SCALE=8 ROUNDS=16 POLS=balanced,width,depth,batch,warm`, two arms; both reproduced
+byte-identical on a second run, and the five no-knob rows match the pre-change 12-policy run line
+for line — the knob is inert at default):
+
+| policy | dead (no tail) | dead (tail) | mix bought | removed (no tail -> tail) |
+|---|---|---|---|---|
+| balanced | 237.8 s | **87.5 s** | 3 | 1.116 -> 1.092 |
+| batch | 236.6 s | **87.5 s** | 3 | 1.053 -> 1.069 |
+| depth | 209.9 s | **87.5 s** | 3 | 1.024 -> 1.000 |
+| width | 227.4 s | **82.1 s** | 3 | 1.053 -> 0.967 |
+| warm | 239.1 s | **128.8 s** | 1 | 0.340 -> 0.346 |
+
+median dead **236.6 s -> 87.5 s** (the 236.5 s the task asked against), FUN **0.0127651 -> 0.0268749**
+(decision_value 0.0596 -> 0.0923), contested 15/16 both arms, wins best 16 both arms, median removed
+1.1 -> 1.0.
+
+The finding is the shape, not the median: four of five policies land on the *same* 87.5 s as the
+`cheap`/`dear` rows from #1174 — the number is a floor set by the tier's price (240 at ~27.5/round is
+~9 rounds of income), and it is reached by any order that will buy the tier, not approached by
+ordering. So the dead stretch really is a strategy gap: the 236 s was policies that refuse a tier,
+not a price nobody can pay. The cost is differentiation: false_choice doubles 0.2000 -> 0.4000
+(two of five are now within 95% of best, both buying the same three rungs) and median removed falls
+2.5%, i.e. the tier buys dead air with a little of the loss a smarter order removes. Not shipped:
+`order` is the instrument's bot field, and the recorded baseline is measured on the default field;
+this is a priced arm, `MIX_TAIL=1`, and the remaining 87.5 s is the next tier price, not another
+ordering problem.
+
+**Verified**: `cargo test --release` 4/4 + 5/5, and both arms byte-identical on a re-run. Default
+`--check` is not re-measured here: the five no-knob rows are bit-identical to the pre-change
+12-policy run, and the other seven policies either ignore `order` (`cheap`/`dear`/`idle`) or use
+`balanced`, so the default field is the same field. Script: `design/runs/run1195.sh` (gitignored arm,
+as with every gate artifact).
