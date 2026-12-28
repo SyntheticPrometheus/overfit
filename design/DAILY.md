@@ -29,10 +29,14 @@ Follow `design/PLAN.md` §"The daily loop", in order, and stop at the budget:
    raises `fun-baseline.json` on a plain run that beats it, so the ratchet cannot
    go stale (it stood at 0.5971 while 0.7033 had shipped).
 6. Commit, push to `SyntheticPrometheus/overfit` (main), then prove the push is
-   what the site serves: `node design/pages.mjs` (waits up to 5 min for the
-   Pages build of HEAD, then compares every live GROVE file's sha256 with the
-   blob at HEAD). An HTTP 200 is not the check — on 2026-12-16 the site answered
-   200 from a build 19 h old and #981 was never live (task #985). If it fails,
+   what the site serves: `node design/pages.mjs` (asks Pages to rebuild once if
+   the newest build is not HEAD, waits up to 5 min, then compares every file
+   under `docs/grove/` with the blob at HEAD). A push is not a build: on
+   2026-12-28 c56e997 was answered by a build stamped 66e2062 and three earlier
+   pushes were never built at all, so the check now POSTs the build instead of
+   spending a session on a FAIL. An HTTP 200 is still not the check — on
+   2026-12-16 the site answered 200 from a build 19 h old and #981 was never
+   live (task #985). If it fails,
    the change is not live: do not send a "shipped" text. Report the stale commit
    and its age, and file the bug with both. Only when it passes, send the owner
    one text: what changed, the before/after number, the URL.

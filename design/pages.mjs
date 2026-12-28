@@ -13,8 +13,15 @@
 // endpoint with backoff before calling it stale — remote state is the one
 // thing polling is for.
 //
-//   node design/pages.mjs                 # check, wait up to 5 min
+// A push is not a build: on 2026-12-28 the push of c56e997 was answered by a
+// build stamped 66e2062 (the previous commit), and the three pushes before it
+// were never built at all, so "wait 5 min then FAIL" cost a whole session on a
+// remote that answers to a nudge. --rebuild (default on) POSTs a Pages build
+// once when the newest build is not HEAD, and only then waits.
+//
+//   node design/pages.mjs                 # check, rebuild if stale, wait 5 min
 //   node design/pages.mjs --wait 0        # one shot (CI, after the build)
+//   node design/pages.mjs --no-rebuild    # report only, never nudge Pages
 //   node design/pages.mjs --repo O/R --site https://...
 //
 // Exit: 0 live == HEAD, 1 stale or mismatched, 2 cannot measure.
@@ -27,7 +34,13 @@ import { pathToFileURL } from 'node:url';
 export const REPO = 'SyntheticPrometheus/overfit';
 export const SITE = 'https://syntheticprometheus.github.io/overfit';
 // Pages publishes docs/ at the site root; GROVE lives one level down.
-export const SERVED = ['grove/index.html', 'grove/style.css', 'grove/ui.js', 'grove/game.js', 'grove/manifest.json', 'grove/icon.svg'];
+// Every file under docs/grove is served, so every one of them is compared:
+// the checks only read the six the page loads, but a stale sim.mjs or
+// strategy.mjs is the same lie to a reader who fetches it (2026-12-28).
+export const SERVED = [
+  'grove/index.html', 'grove/style.css', 'grove/ui.js', 'grove/game.js', 'grove/manifest.json', 'grove/icon.svg',
+  'grove/README.md', 'grove/sim.mjs', 'grove/strategy.mjs', 'grove/aids.test.mjs', 'grove/layout.test.mjs',
+];
 
 const short = s => String(s || '').slice(0, 7);
 const age = (created, now) => {
@@ -87,10 +100,11 @@ async function liveBlobs(site) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function main(argv) {
-  let repo = REPO, site = SITE, wait = 300;
+  let repo = REPO, site = SITE, wait = 300, rebuild = true;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--repo') repo = argv[++i];
     else if (argv[i] === '--site') site = argv[++i].replace(/\/$/, '');
+    else if (argv[i] === '--no-rebuild') rebuild = false;
     else if (argv[i] === '--wait') wait = Number(argv[++i]);
     else if (argv[i] === '-h' || argv[i] === '--help') { console.log(fs.readFileSync(new URL(import.meta.url)).toString().split('\n').slice(0, 18).join('\n')); return 0; }
     else { console.error(`pages: unknown argument ${argv[i]}`); return 2; }
@@ -113,7 +127,14 @@ async function main(argv) {
     const done = build && build.commit === head && build.status === 'built';
     const broke = build && build.commit === head && build.status === 'errored';
     if (done || broke || Date.now() >= deadline) break;
-    if (build?.commit !== head && build?.status === 'built' && wait > 0) {
+    if (!done && !broke && rebuild && wait > 0) {
+      const stale = build ? `${short(build.commit)} (${age(build.created_at, Date.now())} old)` : 'none';
+      console.log(`pages: newest build is ${stale}, not HEAD ${short(head)}; asking Pages to rebuild`);
+      try { sh('gh', ['api', '-X', 'POST', `repos/${repo}/pages/builds`], { timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }); }
+      catch (e) { console.log(`pages: rebuild request refused — ${String(e.stderr || e.message).trim()}`); }
+      rebuild = false;
+      delay = 5000;
+    } else if (build?.commit !== head && build?.status === 'built' && wait > 0) {
       console.log(`pages: newest build is ${short(build.commit)} (${age(build.created_at, Date.now())} old); waiting for ${short(head)}`);
     }
     await sleep(Math.min(delay, Math.max(0, deadline - Date.now())));

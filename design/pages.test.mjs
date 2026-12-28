@@ -48,3 +48,10 @@ test('a file missing from the live site fails rather than being skipped', () => 
   assert.equal(v.ok, false);
   assert.match(v.problems.join('\n'), /grove\/ui\.js: not fetched/);
 });
+
+test('every file served under docs/grove is compared, not just the six the page loads', async () => {
+  const fs = await import('node:fs');
+  const onDisk = fs.readdirSync(new URL('../docs/grove/', import.meta.url)).sort();
+  const compared = SERVED.filter(f => f.startsWith('grove/')).map(f => f.slice(6)).sort();
+  assert.deepEqual(compared, onDisk, 'a file in docs/grove is served but never compared with HEAD');
+});
