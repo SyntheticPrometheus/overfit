@@ -169,9 +169,13 @@ export const SEED_UPGRADES = [
   { id: 'bark',  name: 'Thin Bark',    cost: 8,   growth: 2.4, desc: 'Node costs −15% per rung', fx: { discount: 0.15 } },
   { id: 'rot',   name: 'Sweet Rot',    cost: 16,  growth: 2.4, desc: 'Harvests give +26% seeds per rung', fx: { seeds: 1 } },
   { id: 'tap',   name: 'Rainmaker',    cost: 30,  growth: 2.4, desc: 'Rain taps ×3 stronger per rung', fx: { click: 3 } },
+  // Dry Season sat third-from-last at 40 seeds, so the drawer's price ladder
+  // rose 30 -> 55 -> 90 -> 40 -> 220 and the one rung a player could afford was
+  // drawn under two they could not (measured 2026-12-28: one inversion).
+  // Its `keep` step is unchanged; only its row moved.
+  { id: 'dry',   name: 'Dry Season',   cost: 40, growth: 2.4, desc: 'Harvest keeps a share of the tree, paid by its haul', fx: { keep: 0.1 } },
   { id: 'store', name: 'Seed Bank',    cost: 55,  growth: 2.4, desc: '×2 sap/s per rung', fx: { mul: 2 } },
   { id: 'deep',  name: 'Deep Memory',  cost: 90,  growth: 2.4, max: 1, desc: 'Offline growth at full rate', fx: { offline: 1 } },
-  { id: 'dry',   name: 'Dry Season',   cost: 40, growth: 2.4, desc: 'Harvest keeps a share of the tree, paid by its haul', fx: { keep: 0.1 } },
   { id: 'eld',   name: 'Elder Grove',  cost: 220, growth: 2.4, desc: '×4 sap/s per rung', fx: { mul: 4 } },
   { id: 'myc',   name: 'Mycorrhiza',   cost: 320, growth: 2.4, desc: 'Harvests give +26% seeds per rung', fx: { seeds: 1 } },
   { id: 'world', name: 'World Tree',   cost: 450, growth: 2.4, desc: '×9 sap/s per rung', fx: { mul: 9 } },

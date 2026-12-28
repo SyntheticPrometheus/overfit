@@ -60,6 +60,16 @@ test('the kept share is paid for by the Harvest haul (task #832)', () => {
   assert.deepEqual(d.counts, { seed: 1, moss: 1 }, 'a deep haul keeps a share of the big count');
 });
 
+test('the drawer is drawn in price order, so the rung you can afford is not under two you cannot', () => {
+  // ui.js renders SEED_UPGRADES in table order; Dry Season sat at 40 behind
+  // 55 and 90 (measured 2026-12-28: one inversion in the ladder).
+  const costs = SEED_UPGRADES.map(u => u.cost);
+  for (let i = 1; i < costs.length; i++) {
+    assert.ok(costs[i] > costs[i - 1],
+      `${SEED_UPGRADES[i].id} at ${costs[i]} is drawn after ${SEED_UPGRADES[i - 1].id} at ${costs[i - 1]}`);
+  }
+});
+
 test('every fx key in the shop table is one the code reads', () => {
   // `offline` is a marker read in ui.js (deep owned -> full rate, else half),
   // not a number a function multiplies by; the value 1 is documentation.

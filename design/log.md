@@ -3842,3 +3842,23 @@ ordering problem.
 12-policy run, and the other seven policies either ignore `order` (`cheap`/`dear`/`idle`) or use
 `balanced`, so the default field is the same field. Script: `design/runs/run1195.sh` (gitignored arm,
 as with every gate artifact).
+
+## 2026-12-28 (game-daily) — the seed drawer's price ladder had one inversion; it is drawn in price order now
+
+Gate first (today's tree): `fun.mjs --check` PASS 1.8858 (idle 7 s, false_choice 0%), `experience.mjs --check`
+PASS 28 novel / 23 reachable, `docs/grove/sim.mjs --check` PASS all seven claims, `node --test` design+docs 47/47.
+
+The measured defect: `ui.js` renders `SEED_UPGRADES` in table order, and the table listed Dry Season (40) after
+Seed Bank (55) and before Deep Memory (90), so the drawer's ladder read 30 -> 55 -> 90 -> 40 -> 220 — the one rung
+a player at 40 seeds could afford sat under two they could not. Inversions before/after: **1 -> 0**
+(3, 8, 16, 30, 40, 55, 90, 220, 320, 450). Only the row moved; `fx.keep` is unchanged, so a haul's kept share is
+identical (shop.test.mjs's keep tests still pass on the same numbers).
+
+Pinned: `design/shop.test.mjs` "the drawer is drawn in price order" fails on the old order and names the pair.
+Balance untouched by construction — no cost, no growth, no effect changed — and the three rulers above read
+exactly the pre-change numbers (FUN 1.8858, 28/23, all sim claims PASS), which is the check that the reorder is
+inert in the bot's field.
+
+Not claimed: that the drawer's order changes a hauls number, or that late-session novelty is fixed — the
+experience probe still shows novelty 0 in minutes 3, 6-9 (the tree's 24 gates all open inside minute 1), which is
+the next target and is filed, not fixed here.
