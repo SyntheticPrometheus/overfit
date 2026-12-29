@@ -3862,3 +3862,24 @@ inert in the bot's field.
 Not claimed: that the drawer's order changes a hauls number, or that late-session novelty is fixed — the
 experience probe still shows novelty 0 in minutes 3, 6-9 (the tree's 24 gates all open inside minute 1), which is
 the next target and is filed, not fixed here.
+
+## 2026-12-29 (game-daily) — gate green, no change shipped: the one open target is a pacing change, not a slice
+
+Gate re-run on today's tree (953b164): `fun.mjs --check` PASS 1.8858 (decision_value 6.6731, median round
+17.8 s over 62 rounds, interior), `experience.mjs --check` PASS 28 novel / 23 reachable / first harvest 20 s,
+`docs/grove/sim.mjs --check` PASS all seven claims, `node --test design/{gate,shop,pages,experience}.test.mjs`
+35/35. No term moved because nothing in `docs/grove/` changed today.
+
+The one measured target is the experience probe's novelty tail: 23 ids arrive in minute 1, then 1/0/2/1/0/0/0/0/1
+across minutes 2-10, i.e. **0 novel ids in minutes 3, 6, 7, 8, 9**. Cause (from the shipped tree, not a guess):
+`available()` is the novelty ruler and it gates on parents owned, so every node whose parents can be bought
+inside the first minute is "novel" at minute 1 and the later minutes have nothing left to reveal. The fix is a
+content-pacing change (late nodes or late seed rows that unlock on session progress, not on a parent the opening
+can buy), which changes what the bot's field contains and has to be re-measured on FUN, both hauls and every sim
+claim — a full loop, not a slice. Filed as a task rather than half-shipped.
+
+Checked, not a defect: the five node-price "inversions" (Lateral 40 under Deep Roots 90, Shoot 2K / Resin 40K under
+Bloom 60K, Trellis 250K under Canopy 400K, Ring 2e12 under Skyroot 1e13) are repeatable filler rungs priced below
+the parent on purpose (Resin/Bough comments). A test that demands parent < child would be wrong there.
+
+Also verified today: `node design/pages.mjs` — build **953b164 is live**, 11 files under `docs/grove/` match HEAD.
