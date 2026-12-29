@@ -3883,3 +3883,23 @@ Bloom 60K, Trellis 250K under Canopy 400K, Ring 2e12 under Skyroot 1e13) are rep
 the parent on purpose (Resin/Bough comments). A test that demands parent < child would be wrong there.
 
 Also verified today: `node design/pages.mjs` — build **953b164 is live**, 11 files under `docs/grove/` match HEAD.
+
+## 2026-12-29 (task #1230) — the session-progress unlock was built, measured, and reverted: it costs FUN 1.886 -> 0.17-0.25
+
+Built: `needs: <harvests>` on the ten post-Bloom nodes (canopy..ring), `game.js` gains
+`harvestsNeeded()` and `available()` refuses a node whose Harvest count is short; `ui.js` prints
+"`k` harvests" on the locked tile and names the rule in the title. Mechanism is one line of gate and
+adds no price.
+
+Measured, two threshold sets, 600 s, HOLD 6:
+- tight (1,2,3,4,6,8,10,13,16,19): novelty per minute 16,5,2,3,1,0,0,0,1,0 (was 23,1,0,2,1,0,0,0,0,1),
+  spread 5 min -> 6 min, 28 novel / 22 reachable; **FUN 0.1663** (idle 51 s > 10 s), FAIL.
+- spread (1,2,3,5,8,11,15,19,23,27): novelty 16,4,2,3,2,0,0,1,0,0, 28 novel / 22 reachable;
+  **FUN 0.246**, idle 51 s, FAIL.
+- `sim.mjs --check` was green on both (all seven claims) — the damage is not in the pacing table, it
+  is in the choice field: gating a ×N multiplier removes it from the deep holds' reach, the field
+  narrows, and `decision_value` collapses (667% -> single digits).
+
+Reverted to 953b164's tree (`fun` 1.8858, `experience` 28/23, sim unchanged). The open target stays
+measured and unexplained: novelty in minutes 6-9 needs content whose *absence* costs no rate, which
+none of the ten multipliers are. Filed as a task with these numbers.
