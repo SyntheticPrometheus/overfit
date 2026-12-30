@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { newGame, graft, harvest, prestigeAt, scionMul, seedGain } from '../docs/grove/game.js';
+import { newGame, graft, harvest, prestigeAt, scionMul, seedGain, harvestAdvice } from '../docs/grove/game.js';
 
 function ready() {
   const s = newGame();
@@ -104,8 +104,12 @@ test('the fork line carries all three numbers and the compounded cut', () => {
   const f = forkPriced(s);
   assert.equal(f.now, seedGain(s));
   assert.equal(f.rung, 2);
-  assert.ok(f.text.includes(`Harvest +${fmt(f.now)} seeds`));
-  assert.ok(f.text.includes('tree resets'));
+  assert.ok(f.text.includes(`+${fmt(f.now)} seeds, tree resets`));
+  // task #1244: the numbers end in a recommendation, and it is the line's first
+  // words -- a rater who wanted "whether to Harvest now or wait" must not have
+  // to infer it from the prices.
+  assert.ok(f.advice.kind === 'now' || f.advice.kind === 'wait');
+  assert.ok(f.text.startsWith(f.advice.text), `the decision leads the line: ${f.text}`);
   assert.ok(f.text.includes(`next +${fmt(f.next)} at its rung`));
   assert.ok(f.text.includes('Graft: no seeds, rung \u00d70.60\u2192\u00d70.36\u2192\u00d70.22'),
     'the compounded cut is on the line: ' + f.text);
@@ -113,8 +117,15 @@ test('the fork line carries all three numbers and the compounded cut', () => {
   const w = { ...newGame(), unlocks: { harvest: true }, totalSap: 100 };
   const g = forkPriced(w);
   assert.equal(g.now, 0);
-  assert.ok(g.text.startsWith('Harvest in '), g.text);
+  assert.ok(g.text.startsWith('Wait '), g.text);
   assert.ok(g.text.includes('at the rung'));
+  // The recommendation is arithmetic, not mood: it reads the same on the same
+  // state, and it says "Harvest now" only when pushing a rung pays too little
+  // or costs past a minute.
+  assert.deepEqual(harvestAdvice(w), harvestAdvice(w));
+  const rich = { ...newGame(), unlocks: { harvest: true }, totalSap: 12 * prestigeAt(newGame()) };
+  rich.totalSap = 12 * prestigeAt(rich);
+  assert.equal(harvestAdvice(rich).kind, 'now', 'a 6817 s wait to gain a seed is not a wait');
   // no Harvest unlock, no line: the fork must not appear before Bloom
   assert.equal(forkPriced(newGame()).text, '');
 });

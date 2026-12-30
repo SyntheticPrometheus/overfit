@@ -167,12 +167,13 @@ try {
     // tree, which ui.js transposed to 14 columns of 5 at 25px a node), so it
     // opened on load with no way to close it (task #1090). Closed by default,
     // a footer toggle, and the tree keeps its rows.
-    // The plan line must carry the fork's numbers (*task #1242*): seeds at the
-    // rung, the reset, and the scion cut compounded three rungs deep. A label
-    // that wraps the board to a 24px node fails the size check below instead of
-    // passing here, so the line and the board are priced together.
-    const planOk = /Harvest in [\d.]+\w?s/.test(m.plan) && m.plan.includes('tree resets') &&
-      m.plan.includes('at the rung') && m.plan.includes('Graft: no seeds, rung') &&
+    // The plan line must carry the fork's numbers (*task #1242*) and its verdict
+    // (*task #1244*): the recommendation first, then seeds at the rung, the
+    // reset, and the scion cut compounded three rungs deep. A label that wraps
+    // the board to a 24px node fails the size check below instead of passing
+    // here, so the line and the board are priced together.
+    const planOk = /^(Harvest now|Wait [^:]+)/.test(m.plan) && m.plan.includes('at the rung') &&
+      m.plan.includes('Graft: no seeds, rung') &&
       (m.plan.match(/0\.60|0\.36|0\.22/g) || []).length >= 3;
     const ok = m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
       m.size >= 24 && m.lineErr < .5 && fits && !m.shop && m.btn && planOk &&

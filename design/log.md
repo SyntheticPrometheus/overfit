@@ -3979,3 +3979,19 @@ measure, never cited as a design reason: the priced line separates the arms but 
 side to take ("tell me out loud whether to Harvest now or wait"), optimizer minute 9 wants the reset's real cost,
 veteran minute 8 a decision the numbers had already settled. That is a recommendation, and it is the next target,
 filed rather than guessed.
+
+## 2026-12-30 — the fork says which way (task #1244)
+The copy-arm panel on `c2f347d` read INVALID: gap +0.72 < 0.75. Three raters
+named a number they wanted priced; the casual one said "tell me out loud whether
+to Harvest now or wait". So `harvestAdvice()` (docs/grove/game.js) now ends the
+fork line in the verdict, and the verdict is arithmetic: pushing one more rung of
+sap before Harvesting pays `extra` seeds for `secs` of waiting, and the wait wins
+only when it buys >= 20% of the haul (>= 2 seeds) inside a minute; before the rung
+it names the wait and what the Harvest will pay at the rung. Label only --
+fun.mjs --check 1.8858 bit-identical, node --test green, layout test pins the
+verdict at the head of the plan line in both orientations.
+
+Measurement status: a re-read of the copy arm needs four blind raters and the
+cloud model pool returned 402 (no credits) on 2026-12-30 00:5xZ, so the panel has
+not been re-run; +0.72 stands as the last reading and the panel stays INVALID
+until it is. Recorded rather than cited.

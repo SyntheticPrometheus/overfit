@@ -142,6 +142,32 @@ export function scionLadder(s, n = 3) {
   return out;
 }
 
+// The panel's answer to a priced fork (task #1244, copy arm +0.72 < 0.75): the
+// three raters who named a number still wanted the number to say something, and
+// the casual rater said it flatly -- "tell me out loud whether to Harvest now or
+// wait". So the fork ends in a recommendation, and the recommendation is the
+// arithmetic's, not a mood: pushing one more rung of sap before Harvesting pays
+// `extra` more seeds for `seconds` of waiting, and the wait is only worth taking
+// when it buys a real share of the haul (>= 20%, at least 2 seeds) inside a
+// minute. A label on numbers already on the page: fun.mjs is bit-identical.
+const clock = v => v >= 120 ? `${Math.round(v / 60)} min` : `${fmt(v)}s`;
+export function harvestAdvice(s) {
+  if (!has(s, 'harvest')) return { kind: 'none', seconds: 0, extra: 0, text: '' };
+  const now = seedGain(s);
+  if (!now) {
+    const secs = secondsToHarvest(s);
+    return { kind: 'wait', seconds: secs, extra: 0,
+      text: `Wait ${clock(secs)}: Harvest +${fmt(haulAtRung(s))} seeds at the rung` };
+  }
+  const rungSap = prestigeAt(s);
+  const deeper = seedGain({ ...s, totalSap: s.totalSap + rungSap });
+  const extra = deeper - now;
+  const secs = rungSap / Math.max(1e-12, rate(s));
+  const worth = extra >= 2 && extra >= 0.2 * now && secs <= 60;
+  return { kind: worth ? 'wait' : 'now', seconds: secs, extra,
+    text: worth ? `Wait ~${clock(secs)} for +${fmt(extra)} more` : 'Harvest now' };
+}
+
 // One line for the whole round, so neither half of the fork is a word without a
 // price. Suffixes (rung push, best tree, away rate) stay in ui.js: they describe
 // the tree, not the fork.
@@ -151,13 +177,17 @@ export function forkPriced(s) {
   const deep = nextHarvestAtDepth(s);
   const rung = haulAtRung(s);
   const ladder = scionLadder(s);
+  const advice = harvestAdvice(s);
   const cut = ladder.map(m => `\u00d7${m.toFixed(2)}`).join('\u2192');
   const tail = `Graft: no seeds, rung ${cut}`;
+  const priced = `next +${fmt(next)} at its rung \u00b7 ${tail}`;
   const text = !has(s, 'harvest') ? ''
-    : now
-      ? `Harvest +${fmt(now)} seeds, tree resets \u00b7 next +${fmt(next)} at its rung \u00b7 ${tail}`
-      : `Harvest in ${fmt(secondsToHarvest(s))}s, tree resets: +${fmt(rung)} at the rung \u00b7 ${tail}`;
-  return { now, next, deep, rung, ladder, text };
+    : !now
+      ? `${advice.text} \u00b7 ${tail}`
+      : advice.kind === 'wait'
+        ? `${advice.text} \u00b7 Harvest +${fmt(now)} seeds, tree resets \u00b7 ${priced}`
+        : `${advice.text} \u00b7 +${fmt(now)} seeds, tree resets \u00b7 ${priced}`;
+  return { now, next, deep, rung, ladder, advice, text };
 }
 // The rate floor before this round's purchase credit (see RUNG_PURCHASE_CREDIT).
 export function rungFloor(s) {
