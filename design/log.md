@@ -3995,3 +3995,31 @@ Measurement status: a re-read of the copy arm needs four blind raters and the
 cloud model pool returned 402 (no credits) on 2026-12-30 00:5xZ, so the panel has
 not been re-run; +0.72 stands as the last reading and the panel stays INVALID
 until it is. Recorded rather than cited.
+
+## 2026-12-30 07:1x — gate re-measured green at c49a4f8; the last dead stretch is structural, not a constant (no change shipped)
+Ran the loop's step 1 on the pushed tree instead of guessing a target, because the
+only open feel-change task (#1246, the copy-arm panel) is blocked: the cloud pool
+returned 402 and the shared balance is $0.21 / 0 runway (#1243), so a re-read of
+the panel cannot happen this sitting and nothing may be claimed from it.
+
+Numbers at c49a4f8: `fun.mjs --check` PASS 1.8858 (decision_value 667%, best
+policy hold 6 INTERIOR, false_choice 0%), idle 7 s, median round 17.8 s (thirds
+17.1 / 17.8 / 21.3); `experience.mjs --check` PASS 28 novel / 23 reachable / first
+harvest 20 s; `docs/grove/sim.mjs --check` PASS all seven claims; `node --test`
+64/64 in 102 s; `pages.mjs` OK — build c49a4f8 live, 11 files match HEAD.
+
+The one term with room is `idle` (7 s of 1200). I instrumented the best policy
+(hold 6, DT 0.25) to price it rather than tune it: the longest dead stretch is
+**7.25 s at t=290 s**, sap 2.94e63 against the next `ring` at 3.23e63 — a 1.10x
+price gap where every Ring multiplies income by 2. So the gap is 0.133 of one
+doubling time, i.e. structural to a geometric repeatable: no cost or growth
+constant removes it (growth 2.2 -> 2.18 moves the ratio 1.10 -> 1.09, ~0.6 s of
+7.25; the pre-2026-12-01 ruler's 55 s is where a *pacing* defect lives, not here).
+What would remove it is the move `resin` made for the 2K -> 400K gap: a cheap
+repeatable sitting *inside* the Ring gap, so the wait becomes purchases. That is
+a node addition (position, layout pin, sim claims), not a one-constant change,
+and it is filed rather than half-shipped.
+
+Ship-nothing is the DAILY rule when the change is not ready, and a label change
+with no panel re-read would be a weakened claim (yesterday's #1244 reads INVALID
+at +0.72 and stands that way).
