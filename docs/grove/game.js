@@ -93,6 +93,72 @@ export const GRAFT_MIN_DEPTH = 2;   // below this a graft keeps nothing worth a 
 export function scionMul(s) {
   return Math.max(SCION_FLOOR, Math.pow(SCION_RUNG, s.scions || 0));
 }
+
+// The fork, priced (task #1242). The 2026-12-29 panel agreed 4/4 that the
+// Harvest-or-Graft choice is legible and the numbers behind it are not: no seeds
+// per Harvest, no compounded scion cut, nothing saying what the *next* Harvest
+// pays. The three numbers are computed here, beside the constants that produce
+// them, so the page only prints them and a test can hold them to the arithmetic.
+export function haulAtRung(s) {
+  // What a Harvest pays the instant the rung is reached: depth exactly 1.
+  if (!has(s, 'harvest')) return 0;
+  return seedGain({ ...s, totalSap: prestigeAt(s) });
+}
+
+// The same haul if you push the depth you are standing at again: the rung
+// doubles as the unit, so "as deep as last time" is a number, not a promise.
+export function nextHarvestAtDepth(s) {
+  if (!canHarvest(s)) return 0;
+  const depth = s.totalSap / Math.max(1e-12, prestigeAt(s));
+  const copy = { ...s, counts: { ...s.counts }, unlocks: { ...s.unlocks }, seedUp: { ...s.seedUp } };
+  if (!harvest(copy)) return 0;
+  copy.unlocks.harvest = true;
+  copy.totalSap = prestigeAt(copy) * depth;
+  return seedGain(copy);
+}
+
+export function nextHarvestSeeds(s) {
+  // The Harvest *after* this one, at its own rung: take it on a copy, since the
+  // ladder deepens and a save that keeps its seed upgrades (Dry Season keeps
+  // nodes too) prices the second haul differently from the first.
+  if (!canHarvest(s)) return 0;
+  // The copy carries what a Harvest keeps and re-learns Bloom: without the
+  // unlock `prestigeAt` still prices the next rung but no Harvest is legal on it,
+  // and a floor of 0 would read as "the next Harvest pays nothing".
+  const copy = { ...s, counts: { ...s.counts }, unlocks: { ...s.unlocks }, seedUp: { ...s.seedUp } };
+  if (!harvest(copy)) return 0;
+  copy.unlocks.harvest = true;
+  return haulAtRung(copy);
+}
+
+// SCION_RUNG compounded: every graft multiplies the *next* rung by 0.6 again, so
+// a second cuts it to 0.36 and a third to 0.22. That is the number the panel's
+// optimizer asked for and the page did not carry.
+export function scionLadder(s, n = 3) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    out.push(Math.max(SCION_FLOOR, Math.pow(SCION_RUNG, (s.scions || 0) + i)));
+  }
+  return out;
+}
+
+// One line for the whole round, so neither half of the fork is a word without a
+// price. Suffixes (rung push, best tree, away rate) stay in ui.js: they describe
+// the tree, not the fork.
+export function forkPriced(s) {
+  const now = seedGain(s);
+  const next = nextHarvestSeeds(s);
+  const deep = nextHarvestAtDepth(s);
+  const rung = haulAtRung(s);
+  const ladder = scionLadder(s);
+  const cut = ladder.map(m => `\u00d7${m.toFixed(2)}`).join('\u2192');
+  const tail = `Graft: no seeds, rung ${cut}`;
+  const text = !has(s, 'harvest') ? ''
+    : now
+      ? `Harvest +${fmt(now)} seeds, tree resets \u00b7 next +${fmt(next)} at its rung \u00b7 ${tail}`
+      : `Harvest in ${fmt(secondsToHarvest(s))}s, tree resets: +${fmt(rung)} at the rung \u00b7 ${tail}`;
+  return { now, next, deep, rung, ladder, text };
+}
 // The rate floor before this round's purchase credit (see RUNG_PURCHASE_CREDIT).
 export function rungFloor(s) {
   if (s.harvests < 1) return 0;

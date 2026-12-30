@@ -29,7 +29,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
         canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
         seedUpgradeCost, SEED_UPGRADES, rung, payback, paybackLabel, secondsToHarvest,
-        graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has } =
+        graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has, forkPriced } =
   await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
 // The screen lines that argue for a decision, as distinct from the decision.
@@ -71,12 +71,10 @@ function screen() {
   // The Harvest is a choice the page names while you are still holding: seeds
   // and a fresh tree, or a Graft and a shallower rung (and no seeds). Showing
   // only a countdown left minutes 6-8 with nothing to weigh between purchases.
-  const graft = has(s, 'harvest');
-  const plan = !COPY ? null : !has(s, 'harvest') ? null
-    : canHarvest(s)
-      ? `Harvest +${seedGain(s)} seeds (tree starts again) · or Graft: no seeds, next rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}`
-      : `Harvest in ${fmt(secondsToHarvest(s))}s, then seeds and a fresh tree` +
-        (graft ? ` · or Graft there: no seeds, rung ×${(scionMul(s) * SCION_RUNG).toFixed(2)}` : '');
+  // The panel must read the copy the page prints, not a second copy of it:
+  // until task #1242 this file re-typed the fork line, so a priced fork could
+  // ship and score as the unpriced one. `forkPriced` is now the single source.
+  const plan = !COPY ? null : !has(s, 'harvest') ? null : forkPriced(s).text;
   const away = !COPY ? null : has(s, 'offline')
     ? `Away: the tree keeps growing at ${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s while you are gone`
     : null;

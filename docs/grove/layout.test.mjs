@@ -124,7 +124,8 @@ const MEASURE = `new Promise(r => setTimeout(() => { try {
     const [ax, ay] = centre(l.dataset.from), [bx, by] = centre(l.dataset.to);
     lineErr = Math.max(lineErr, Math.hypot(x1 - ax, y1 - ay), Math.hypot(x2 - bx, y2 - by));
   }
-  r(JSON.stringify({ shop: painted(shop), btn: painted(btn),
+  r(JSON.stringify({ plan: document.getElementById('plan').textContent,
+    shop: painted(shop), btn: painted(btn),
     open: document.getElementById('app').classList.contains('shopopen'),
     board: +board.height.toFixed(1), view: view.clientHeight,
     scroll: Math.round(board.height - view.clientHeight),
@@ -166,13 +167,20 @@ try {
     // tree, which ui.js transposed to 14 columns of 5 at 25px a node), so it
     // opened on load with no way to close it (task #1090). Closed by default,
     // a footer toggle, and the tree keeps its rows.
+    // The plan line must carry the fork's numbers (*task #1242*): seeds at the
+    // rung, the reset, and the scion cut compounded three rungs deep. A label
+    // that wraps the board to a 24px node fails the size check below instead of
+    // passing here, so the line and the board are priced together.
+    const planOk = /Harvest in [\d.]+\w?s/.test(m.plan) && m.plan.includes('tree resets') &&
+      m.plan.includes('at the rung') && m.plan.includes('Graft: no seeds, rung') &&
+      (m.plan.match(/0\.60|0\.36|0\.22/g) || []).length >= 3;
     const ok = m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
-      m.size >= 24 && m.lineErr < .5 && fits && !m.shop && m.btn &&
+      m.size >= 24 && m.lineErr < .5 && fits && !m.shop && m.btn && planOk &&
       (portrait ? m.rows === 14 && m.cols > 1 : m.cols === 14 && m.rows < m.cols);
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} btn=${m.btn} ` +
       `board=${m.board}px view=${m.view} scroll=${m.scroll} node=${m.size}px ` +
       `cols=${m.cols} rows=${m.rows} clipped=[${m.bad}] ` +
-      `overlaps=${m.hits}[${m.worst.join(' ')}] lineErr=${m.lineErr}px`);
+      `overlaps=${m.hits}[${m.worst.join(' ')}] lineErr=${m.lineErr}px plan="${m.plan}"`);
     if (!ok) failed = true;
     // the drawer is the only shop, and opening it must not take an inch back
     // from the tree (a fixed-height band did exactly that), nor may it trap the

@@ -52,6 +52,14 @@ opening purchase between Roots and Trunk, so the first minute is choices. Its
 `+0.8` with Roots owned. An owned repeat node shows its next price and that
 real gain (`×1 · 14.4` / `+0.80/s`) instead of hiding the price behind `×1`.
 
+The Harvest-or-Graft fork is priced while you hold, not only when it is ready:
+`Harvest +11 seeds, tree resets · next +2 at its rung · Graft: no seeds, rung
+×0.60→×0.36→×0.22`. The first number is the haul now, the second is what the
+*next* Harvest pays at its own rung (depth 1 — the ladder's floor, which is why
+pushing deeper than the rung is where the seeds are), and the third is the
+scion's cut compounded per graft already taken. The Harvest button's title adds
+the same haul at the depth you are standing at.
+
 Every price carries a payback in seconds — the price divided by the gain one
 more copy adds at the current tree — so a Bough and a Skyroot can be compared
 against waiting, not against each other's zeros. **Grow all** buys the

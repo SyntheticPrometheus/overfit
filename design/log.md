@@ -3943,3 +3943,39 @@ not half-shipped.
 Housekeeping: `pack --out` does not clear a directory it writes into, so the four `panel-*-1223.json` from the
 12-22 run sat beside a key that had been rewritten for today's pack. They are moved whole to
 `design/audience/panels-1223/` with a `NOTE.md`; the numbers they produced stay in the 2026-12-22 entry above.
+
+## 2026-12-29 (task #1242) — the Harvest-or-Graft fork is priced on the page; the copy arm reads INVALID (+0.72), so it is a failed measurement, not a cite
+
+Panel-target, as filed: casual minute 6 ("what either path gives me next"), optimizer minute 10 (seeds per
+Harvest, the x0.60 Graft penalty compounded over rungs, next-Harvest value), veteran minute 5 (a number to act
+on). Shipped as one line plus two titles, computed in `game.js` and printed by `ui.js`:
+
+- ready: `Harvest +11 seeds, tree resets · next +2 at its rung · Graft: no seeds, rung ×0.60→×0.36→×0.22`
+- waiting: `Harvest in 7.79s, tree resets: +3 at the rung · Graft: no seeds, rung ×0.60→×0.36→×0.22`
+
+`forkPriced(s)` returns `{now, next, deep, rung, ladder, text}`: `next` is the haul the following Harvest pays at
+**its** rung (depth 1, so 2 + upgrades — the ladder's floor, which is why depth is where the seeds are),
+`deep` is the same haul at the depth you are standing at (the Harvest button's title, priced against the run just
+farmed), and `ladder` is `SCION_RUNG` compounded per graft already held, floored at `SCION_FLOOR`.
+Pinned in `design/graft.test.mjs` (9/9): the ladder is `0.6/0.36/0.216` and equals `scionMul(s)*SCION_RUNG`,
+two scions make the first cut `0.6^3`, forty scions sit on the floor, `haulAtRung` is 2 at depth 1 and 11 for
+the first Harvest, `nextHarvestAtDepth(s) === seedGain(s)`, and the line names every number.
+
+**A defect found on the way**: `design/transcript.mjs` — the file the panel actually reads — re-typed the fork
+line, so the first pack-1242 score (4/4, gap +1.08) was measured on the *unpriced* words. It now prints
+`forkPriced(s).text`, and `graft.test.mjs` fails if the transcript stops carrying the priced line. That is the
+instrument-lags-the-page class, and the panel is now the page.
+
+Gates on this tree: `fun.mjs --check` PASS 1.8858 (decision_value 6.6731, median round 17.8 s, interior,
+bit-identical to yesterday — a label change moves no pacing constant), `experience.mjs --check` PASS 28 novel /
+23 reachable / first harvest 20 s, `docs/grove/sim.mjs --check` PASS all seven claims, `node --test
+design/*.test.mjs docs/grove/*.test.mjs` 64/64 (layout.test.mjs now also asserts the plan line on the real page
+and that the longer line still fits a 390x844 board at a 38.1 px node, zero scroll).
+
+Panel re-measure (`audience.mjs pack --copy`, four raters, this tree): 4/4 prefer live, **engagement gap +0.72**,
+ENT 0.181, agreement 100% -> `score --check` **FAIL** (< 0.75) -> panel **INVALID**. Reported as a failure to
+measure, never cited as a design reason: the priced line separates the arms but does not yet make the minutes
+*feel* better. What the four raters still want is not another number — casual minute 3 asks the page to say which
+side to take ("tell me out loud whether to Harvest now or wait"), optimizer minute 9 wants the reset's real cost,
+veteran minute 8 a decision the numbers had already settled. That is a recommendation, and it is the next target,
+filed rather than guessed.

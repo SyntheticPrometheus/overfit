@@ -2,7 +2,7 @@ import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
-         contribution, secondsToHarvest, rungAway, grown, paybackLabel } from './game.js';
+         contribution, secondsToHarvest, rungAway, grown, paybackLabel, forkPriced } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -267,7 +267,10 @@ function draw() {
   ga.textContent = afford ? `grow all ·${afford}` : 'grow all';
 
   const hb = $('harvest');
-  const g = seedGain(s);
+  // One computed fork feeds both buttons and the plan line, so the number the
+  // page prints is the number the label was built from (task #1242).
+  const fork = forkPriced(s);
+  const g = fork.now;
   hb.hidden = !has(s, 'harvest');
   if (has(s, 'harvest')) {
     // The wait is priced in seconds as well as sap: the panel could compare two
@@ -276,6 +279,10 @@ function draw() {
       ? `Harvest +${g}`
       : `Harvest at ${fmt(prestigeAt(s))} sap \u00b7 ${fmt(secondsToHarvest(s))}s`;
     hb.disabled = !g;
+    hb.title = g
+      ? `Harvest pays ${g} seeds now; the next pays ${fork.next} at its rung, `
+        + `${fork.deep} if you push as deep again`
+      : `Harvest needs ${fmt(prestigeAt(s))} sap; at the rung it pays ${fork.rung} seeds`;
   }
   // The Graft is the Harvest's other half, so the page names it for the whole
   // round instead of hiding it until a Harvest is ready (task #1011): the wait
@@ -285,11 +292,13 @@ function draw() {
   const depth = graftDepth(s);
   gb.hidden = !has(s, 'harvest');
   if (!gb.hidden) {
-    const price = scionMul(s) * SCION_RUNG;
+    const price = fork.ladder[0] || scionMul(s) * SCION_RUNG;
+    const ladder = fork.ladder.map(m => `\u00d7${m.toFixed(2)}`).join(' then ');
     gb.textContent = `Graft \u00d7${price.toFixed(2)}`;
     gb.disabled = depth < 2;
     gb.title = `Trade this Harvest's seeds for a permanent scion: the next rung is ` +
-      `${Math.round((1 - price) * 100)}% shallower, and this Harvest pays no seeds` +
+      `${Math.round((1 - price) * 100)}% shallower, and this Harvest pays no seeds. ` +
+      `Each graft compounds (${ladder})` +
       (depth < 2 ? ` (needs depth 2\u00d7)` : '');
   }
 
@@ -297,30 +306,24 @@ function draw() {
   // stretch between Harvests is not only shopping (task #1011). The away line is
   // the same number the return-from-away toast pays, visible before you leave.
   const plan = $('plan');
-  if (!has(s, 'harvest')) plan.textContent = '';
-  else {
-    const pct = (scionMul(s) * SCION_RUNG).toFixed(2);
-    plan.textContent = g
-      ? `Harvest +${g} seeds: tree starts again \u00b7 Graft: no seeds, rung \u00d7${pct}`
-      : `Hold for Harvest in ${fmt(secondsToHarvest(s))}s \u00b7 tree intact \u00b7 then seeds or Graft (no seeds, rung \u00d7${pct})`;
-    // The countdown names the buy that moves it: a purchase just before a
-    // Harvest raises the rung by what it earns, and the page said nothing.
-    if (!g) {
-      const near = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap)
-        .sort((a, b) => costOf(s, a) - costOf(s, b))[0];
-      const push = near ? rungAway(s, near.id) : 0;
-      if (near && push >= 1) plan.textContent += ` \u00b7 buying ${near.name} now moves Harvest +${fmt(push)}s away`;
-    }
-    // The record of the largest tree this save ever grew, so the rebuild after a
-    // Harvest is a climb back to a named height instead of the same opening list
-    // with no history (panel gardener, minute 6, three passes).
-    if (s.harvests > 0) {
-      const now = NODES.reduce((k, x) => k + (s.counts[x.id] || 0), 0);
-      const rec = grown(s);
-      plan.textContent += ` \u00b7 best tree ${rec.nodes} nodes${now < rec.nodes ? ` (you have ${now})` : ''}`;
-    }
-    if (has(s, 'offline')) plan.textContent += ` \u00b7 away: +${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s`;
+  plan.textContent = fork.text;
+  // The countdown names the buy that moves it: a purchase just before a
+  // Harvest raises the rung by what it earns, and the page said nothing.
+  if (plan.textContent && !g) {
+    const near = NODES.filter(n => available(s, n) && costOf(s, n) <= s.sap)
+      .sort((a, b) => costOf(s, a) - costOf(s, b))[0];
+    const push = near ? rungAway(s, near.id) : 0;
+    if (near && push >= 1) plan.textContent += ` \u00b7 buying ${near.name} now moves Harvest +${fmt(push)}s away`;
   }
+  // The record of the largest tree this save ever grew, so the rebuild after a
+  // Harvest is a climb back to a named height instead of the same opening list
+  // with no history (panel gardener, minute 6, three passes).
+  if (plan.textContent && s.harvests > 0) {
+    const now = NODES.reduce((k, x) => k + (s.counts[x.id] || 0), 0);
+    const rec = grown(s);
+    plan.textContent += ` \u00b7 best tree ${rec.nodes} nodes${now < rec.nodes ? ` (you have ${now})` : ''}`;
+  }
+  if (plan.textContent && has(s, 'offline')) plan.textContent += ` \u00b7 away: +${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s`;
 
   for (const n of NODES) {
     const el = els.get(n.id);
