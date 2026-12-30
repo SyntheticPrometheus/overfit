@@ -3903,3 +3903,43 @@ Measured, two threshold sets, 600 s, HOLD 6:
 Reverted to 953b164's tree (`fun` 1.8858, `experience` 28/23, sim unchanged). The open target stays
 measured and unexplained: novelty in minutes 6-9 needs content whose *absence* costs no rate, which
 none of the ten multipliers are. Filed as a task with these numbers.
+
+## 2026-12-29 (grove-audience, weekly) — panel VALID on HEAD d609f44: 4/4, gap +1.05, and the gap is the Harvest/Graft ledger
+
+`node design/audience.mjs selftest` PASS first (the gate still rejects a 5/5 yes-man and still reads the
+human/phone answer shapes), then `pack --out design/audience/pack-1229` on this tree (live=A, dead=choice-poor
+control, 10 minutes, seed 12345, key written and never shown to a rater). Four blind raters, the same personas as
+every prior run (casual, gardener, optimizer, veteran); each was given only `RUBRIC.md` and its own `a.txt`/`b.txt`,
+no source, no key, no this file; one JSON each (`design/audience/pack-1229/panel-<persona>-1229.json`).
+
+| rater | live | dead | pref |
+|---|---|---|---|
+| casual | 2.80 | 2.10 | live |
+| gardener | 3.50 | 2.00 | live |
+| optimizer | 3.80 | 2.90 | live |
+| veteran | 3.50 | 2.40 | live |
+
+4/4 prefer live, engagement gap **+1.05**, ENT 0.262, agreement 100%, no rater contradicting its own series,
+`score --check` exit **0** -> panel **VALID**. Diagnostic only: `fun.mjs` still owns FUN and the panel may not veto
+it. No minute was rated dead air in the live build by the `boring` rule (live<=2 while dead>=3) -- the minute-7
+finding from the 12-22 panel did not reproduce on this tree.
+
+The `wanted` lines converge on **one** gap, and it is a number the screen does not carry: the Harvest-or-Graft fork
+is offered every minute (the `Decision ahead:` line) but neither side is priced.
+
+- minute 6 (casual): what Graft costs, and what either path gives next -- "never showed what either one would give
+  me next".
+- minute 10 (optimizer): the reset priced against the run just farmed -- **seeds earned per Harvest**, the x0.60
+  Graft penalty **compounded over rungs**, and whether Skyroot's 0.51s payback beat another Bough cycle.
+- minute 5 (veteran): a number to watch and a decision point to act on, instead of a cash-in that fires mid-purchase.
+- minute 7 (gardener): a new branch on the owned tree rather than the identical list a third minute -- still no
+  plot history / best-tree record, now at minute 7 instead of minute 6.
+
+Read as a design target: the fork is legible as a *choice* (that is why the panel separates the arms at +1.05) and
+illegible as a *decision*, because the seed payout, the compounded rung penalty and the next-Harvest value are not
+on the page. That is a UI/label change `fun.mjs` cannot ask for, and it is filed as the task this entry leaves open,
+not half-shipped.
+
+Housekeeping: `pack --out` does not clear a directory it writes into, so the four `panel-*-1223.json` from the
+12-22 run sat beside a key that had been rewritten for today's pack. They are moved whole to
+`design/audience/panels-1223/` with a `NOTE.md`; the numbers they produced stay in the 2026-12-22 entry above.
