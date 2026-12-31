@@ -4071,3 +4071,45 @@ Measured, 600 s, HOLD 6:
 Reverted to HEAD (fun 1.8858, experience 28/23). The lever is real but the tail is
 chaotic in the effect size; the next pass should tune the node effect/cost against
 the 399-seed best policy before it can be kept.
+
+## 2026-12-31 (task #1246) — the copy-arm panel re-read on the priced fork + recommendation: VALID at +0.80 (it was INVALID at +0.72)
+The blocker on #1244 was credit: the cloud pool returned 402 on 2026-12-30 and the
+panel was never re-read. `pi-rail status` now reads $97.50 ($97.96 sampled, $0.46
+local spend since), so the re-read ran.
+
+Instrument first: `node design/audience.mjs selftest` PASS (the gate still accepts a
+panel that reads and rejects one that flatters). Pack: `pack --minutes 10 --copy
+--out design/audience/pack-1246`, on HEAD `ea18e47` whose `docs/grove`,
+`design/transcript.mjs` and `design/audience.mjs` are bit-identical to `c49a4f8`
+(`git diff c49a4f8..HEAD -- docs/grove design/transcript.mjs design/audience.mjs`
+empty), so this is the c49a4f8 copy. The copy control validated itself: 14 plan/away
+lines in the live build, 0 in the control, same 511/10/76 buys/harvests/choices.
+
+Four blind raters (casual, gardener, optimizer, veteran — the same four as every
+prior run) each got only `RUBRIC.md`, `a.txt`, `b.txt` from a scratch directory
+holding no source and no `key.json`; the rater files are
+`design/audience/pack-1246/panel-<persona>-1246.json`.
+
+`score --check` **exit 0, panel VALID**:
+
+| rater     | live | dead | pref |
+|-----------|------|------|------|
+| casual    | 3.00 | 2.40 | live |
+| gardener  | 3.20 | 2.40 | live |
+| optimizer | 3.60 | 2.60 | live |
+| veteran   | 2.70 | 1.90 | live |
+
+preference 4/4, **engagement gap +0.80** (gate >= 0.75; last reading +0.72), ENT
+0.200, agreement 100%. The recommendation line (`harvestAdvice()`: Harvest now vs
+wait ~Ns for +N seeds) is the only difference between that reading and this one, so
+it is what moved the gap over the line.
+
+Read it for exactly what it is: the header calls the `--copy` arm a diagnostic of the
+words, not the gate (the gate is the full pack, where the Harvest choice is still
+played). So the priced verdict is *measured to separate the arms*, and it does not
+by itself buy a design claim about the feel of the minutes. What the raters still
+want is now named three ways: minute 4 visible branching instead of the same rebuy
+list (gardener), minute 6 what Graft costs you right now (veteran), minute 9 the
+marginal payoff of each shop node, not just its rising price (optimizer, casual:
+"plain words for the rung numbers"). Those are content and copy targets, filed as
+such rather than folded into this pass.
