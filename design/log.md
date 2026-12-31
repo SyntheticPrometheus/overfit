@@ -4023,3 +4023,27 @@ and it is filed rather than half-shipped.
 Ship-nothing is the DAILY rule when the change is not ready, and a label change
 with no panel re-read would be a weakened claim (yesterday's #1244 reads INVALID
 at +0.72 and stands that way).
+
+## 2026-12-31 07:1xZ — gate green at 3c875a3; both cheap candidates for the Ring gap are falsified, so #1252 stays open (no game change)
+Step 1 on the pushed tree: `fun.mjs --check` PASS 1.8858 (decision_value 667.3%,
+best hold 6 INTERIOR, false_choice 0%, idle 7 s, median round 17.8 s);
+`experience.mjs --check` PASS 28 novel / 23 reachable / first harvest 20 s;
+`docs/grove/sim.mjs --check` PASS all seven claims (first buy 1.3 s, first
+Harvest 26.3 s, idle 16.5 s); `node --test` on gate/shop/pages/experience/restart
+36/36 in 116 s.
+
+The queued fix (#1252) assumes the 7.25 s wait is dead air that a purchase should
+fill. Two candidates were built, measured on this tree and reverted:
+
+* a Lace repeatable (cost 2.9e12, x1.1 each, growth 2.2, 400 rungs) offset half
+  a step from Ring so the worst wait is x1.48 instead of x2.2:
+  **FUN 0.7794, median round 6.0 s (SPAM), idle 13 s** -- FAIL.
+* Ring growth 2.2 -> 2.0, the constant the old note priced at "~0.6 s of 7.25":
+  **FUN 0.689, median round 5.3 s (SPAM), idle 13 s** -- FAIL.
+
+Both shorten the late wait by buying rate inside the hold, and both collapse the
+round below the 15 s floor: the x2.2 Ring step is what makes holding 6 rungs take
+17.8 s. So the 7.25 s is not a defect to remove with a rate node; it is the cost
+of the hold the game's decision_value is made of. #1252 must either add a
+non-rate purchase in the band, or be closed as superseded by this measurement.
+Tree restored bit-identical to 3c875a3 (`git diff` empty, fun 1.8858 again).
