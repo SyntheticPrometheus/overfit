@@ -4047,3 +4047,27 @@ round below the 15 s floor: the x2.2 Ring step is what makes holding 6 rungs tak
 of the hold the game's decision_value is made of. #1252 must either add a
 non-rate purchase in the band, or be closed as superseded by this measurement.
 Tree restored bit-identical to 3c875a3 (`git diff` empty, fun 1.8858 again).
+
+## 2026-12-31 (task #1235) — reveal-without-gate built (new nodes, not gated old ones), measured, reverted: novelty spreads but the FUN gate fails by 3 seeds
+
+Built: nine new ×3 one-off nodes (`copper`..`void`) on the `spir`/`sky`/`star`
+branch, each with `needs: <harvests>` (12,16,20,25,28,32,33,36,39), so the
+*new* content joins the field one Harvest at a time; `available()` gains the
+`needs` check, `ui.js` prints "N harvests" on a locked tile. No node the old
+build offered is withheld — the #1230 failure was gating existing multipliers,
+this adds choices instead.
+
+Measured, 600 s, HOLD 6:
+- `experience.mjs` novelty 37 ids (was 28) over 8 of 10 minutes: 23,1,1,3,1,2,0,1,0,5
+  (was 23,1,0,2,1,0,0,0,0,1); minutes 7 and 9 still empty.
+- `fun.mjs --check` **FAIL**: FUN 1.954 (up from 1.886) and idle 7 -> 4 s, but
+  best-policy haul 396 < 399 and decision_value 6.6154 < baseline 6.6731, and the
+  gate allows a dv fall only when both absolute hauls do not fall.
+- Sweeps (all rc 1): effect 2.6 -> 402/64 but rounds accelerate; 2.8 -> 396/63;
+  3.2 -> 384/61; 3.4/3.6 -> hold 5 spam; needs shifted +2 gives 398/63, dv 6.6538
+  (best 398 vs 399, one seed short); +2 with 2.9/3.05/3.1 -> 396/398/390.
+- `sim.mjs --check` all seven PASS on the 3.0 build (59 nodes reached, idle 16.5 s).
+
+Reverted to HEAD (fun 1.8858, experience 28/23). The lever is real but the tail is
+chaotic in the effect size; the next pass should tune the node effect/cost against
+the 399-seed best policy before it can be kept.
