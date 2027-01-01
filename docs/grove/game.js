@@ -258,6 +258,25 @@ export const NODES = [
   // 8: 398 vs 399) or makes Rain shorten the hold under 15 s (14.3 s). The 7.25 s
   // wait at t=290 s is what the x2.2 step costs, not dead air.
   { id: 'ring',    name: 'Ring',         cost: 2e12, growth: 2.2, max: 400, repeat: true, parents: ['sky'], x: 88, y: 4, desc: '×2 sap/s each', fx: { mul: 2 } },
+
+  // Session-progress content, not a gate on old content (task #1272, the #1230
+  // lesson): nine new ×3 one-offs join the field one Harvest at a time, so the
+  // novelty ruler sees a late arrival without any shipped multiplier being
+  // withheld. Priced above the parent band on purpose -- measured 2026-12-31,
+  // a node the hold-6 bot buys every round raises the next rung while only
+  // part of that round earned the new rate, which shaved the best haul to 396
+  // and 308 at the two ends of the cost sweep. At these prices they arrive at
+  // ~260 s and the gate passes at 399 seeds / dv 6.6731 (FUN 1.8858 -> 1.9254,
+  // idle 7 -> 5 s); `needs` is the same field available() reads.
+  { id: 'copper',   name: 'Copper Vein',  cost: 3e14, parents: ['spir'], needs: 12, x: 20, y: 9, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'tin',      name: 'Tin Seam',     cost: 1e15, parents: ['spir'], needs: 16, x: 28, y: 7, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'bronze',   name: 'Bronze Wire',  cost: 3e15, parents: ['spir'], needs: 20, x: 36, y: 9, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'silver',   name: 'Silver Leaf',  cost: 3e17, parents: ['sky'],  needs: 25, x: 44, y: 2, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'gold',     name: 'Gold Grain',   cost: 1e18, parents: ['sky'],  needs: 28, x: 52, y: 2, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'mithril',  name: 'Mithril Bark', cost: 3e18, parents: ['sky'],  needs: 32, x: 60, y: 3, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'obsidian', name: 'Obsidian Bud', cost: 3e20, parents: ['star'], needs: 33, x: 78, y: 7, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'abyss',    name: 'Abyss Root',   cost: 1e21, parents: ['star'], needs: 36, x: 84, y: 10, desc: '×3 sap/s', fx: { mul: 3 } },
+  { id: 'void',     name: 'Void Bloom',   cost: 3e21, parents: ['star'], needs: 39, x: 80, y: 14, desc: '×3 sap/s', fx: { mul: 3 } },
 ];
 
 // Permanent upgrades bought with seeds. Survive Harvest. Each is a rung you
@@ -388,6 +407,9 @@ export function costOf(s, n) {
 
 export function available(s, n) {
   if (!n.parents.every(p => owned(s, p))) return false;
+  // Session progress, not a price: a node with `needs` joins the shop only
+  // after that many Harvests, so new content arrives one rung at a time.
+  if (n.needs && s.harvests < n.needs) return false;
   if (!n.repeat) return !owned(s, n.id);
   return (s.counts[n.id] || 0) < (n.max || 1);
 }

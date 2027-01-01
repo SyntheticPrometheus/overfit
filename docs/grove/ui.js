@@ -369,6 +369,7 @@ function draw() {
       el.title = `${n.name} — ${fmt(costOf(s, n))} sap (${fmt(secondsTo(s, n))}s of income) ` +
         `${gainTxt ? `\u00b7 ${gainTxt} ` : ''}· pays for itself in ${fmt(pay)}s — ${n.desc}`;
     }
+    else if (n.needs && n.parents.every(p => owned(s, p))) small.textContent = `${n.needs} harvests`;
     else small.textContent = '';
   }
 

@@ -4165,3 +4165,25 @@ Measured on this tree: `aids.test.mjs` 19/19 (was 18), the five gate-file tests
 28 novel/23 reachable, `sim.mjs --check` PASS 7/7. This is the one #1277 ask that
 is ARITHMETIC rather than an audience read: the remaining two (Graft's cost in
 words at min 6, visible branching at min 4) need a transcript pass, not a label.
+
+## 2026-12-31 (task #1272) — the nine reveal nodes are kept: the lever is their price, not their effect
+
+The #1235 build failed the FUN gate at 396/399 seeds. The cause was not the
+`needs` gate and not the ×3 effect: a node the hold-6 bot can afford *every*
+round raises that round's rung (prestigeAt reads `rate`), while only part of the
+round earned the new rate, so rounds lengthen. A cost sweep over 6 orders of
+magnitude showed two regimes: cheap nodes read 308-314 seeds / 49-50 Harvests
+with an accelerating tail; priced above the parent band they arrive at ~260 s,
+are re-bought from there, and the run reads **399 seeds, 63 Harvests, dv
+6.6731, FUN 1.8858 -> 1.9254, idle 7 -> 5 s** (`fun.mjs --check` PASS).
+
+Kept: nine ×3 one-offs on `spir`/`sky`/`star` (`copper`..`void`), costs
+3e14/1e15/3e15, 3e17/1e18/3e18, 3e20/1e21/3e21, `needs` 12,16,20,25,28,32,33,36,39;
+`available()` refuses a node short of its Harvest count and `ui.js` prints
+"`N` harvests" on the locked tile. No shipped node is withheld.
+
+Measured on the tree: `experience.mjs` novelty 28 -> 36 ids over 7 of 10 minutes
+(23,1,1,3,2,1,1,0,2,2), competence 24; `sim.mjs --check` 7/7 PASS; `node --test
+design/{gate,shop,pages,experience}.test.mjs` 35/35; `pages.mjs` green at HEAD.
+The cost is the lever because it prices *when* a ×3 enters the round; the effect
+size alone flips between 390/396/402 for 0.2 of mul.
