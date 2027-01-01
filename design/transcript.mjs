@@ -29,7 +29,8 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const { newGame, NODES, available, costOf, buy, buySeedUpgrade, tick, tap,
         canHarvest, seedGain, harvest, prestigeAt, rate, fmt, node,
         seedUpgradeCost, SEED_UPGRADES, rung, payback, paybackLabel, secondsToHarvest,
-        graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has, forkPriced } =
+        graftDepth, scionMul, SCION_RUNG, GRAFT_MIN_DEPTH, has, forkPriced,
+        branchAhead } =
   await import(args.game ? new URL(args.game, import.meta.url).href : '../docs/grove/game.js');
 const VARIANT = args.variant || 'live';
 // The screen lines that argue for a decision, as distinct from the decision.
@@ -78,6 +79,13 @@ function screen() {
   const away = !COPY ? null : has(s, 'offline')
     ? `Away: the tree keeps growing at ${fmt(rate(s) * (rung(s, 'deep') ? 1 : 0.5))}/s while you are gone`
     : null;
+  // The tree branches, but a flat list of next nodes read as the same rebuy
+  // list (minute 4, task #1277). Name the children of the next purchases, from
+  // the board's own parent/child edges, so the fork is visible before it is bought.
+  const branch = !COPY ? [] : branchAhead(s).map(b => {
+    const kids = b.children.map(c => c.name);
+    return `${b.node.name} \u2192 ${kids.join(' or ')}`;
+  });
   return [
     `Sap ${fmt(s.sap)} (${fmt(rate(s))}/s)  ·  Seeds ${s.seeds}  ·  ` +
       (canHarvest(s) ? `HARVEST ready for +${seedGain(s)} seeds`
@@ -86,6 +94,7 @@ function screen() {
     ...(plan ? [`${canHarvest(s) ? 'Choice' : 'Decision ahead'}: ${plan} · holding keeps the tree intact`] : []),
     ...(away ? [away] : []),
     `Next in the tree: ${next.join(' · ') || 'nothing new visible'}`,
+    ...(branch.length ? [`Branch ahead: ${branch.join(' · ')}`] : []),
     `Seed shop (kept across runs): ${shop.join(' · ')}`,
   ];
 }

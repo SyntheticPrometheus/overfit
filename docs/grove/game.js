@@ -179,7 +179,12 @@ export function forkPriced(s) {
   const ladder = scionLadder(s);
   const advice = harvestAdvice(s);
   const cut = ladder.map(m => `\u00d7${m.toFixed(2)}`).join('\u2192');
-  const tail = `Graft: no seeds, rung ${cut}`;
+  // Minute 6 (task #1277): the panel wanted what a Graft costs *now*, not a
+  // ladder of multipliers. So the haul it gives up and the shallower rung it
+  // buys are words first; the compounded numbers stay as the arithmetic tail.
+  const gives = now || rung;
+  const shallower = Math.round((1 - SCION_RUNG) * 100);
+  const tail = `Graft: gives up +${fmt(gives)} seeds, next rung ${shallower}% shallower (${cut})`;
   const priced = `next +${fmt(next)} at its rung \u00b7 ${tail}`;
   const text = !has(s, 'harvest') ? ''
     : !now
@@ -413,6 +418,22 @@ export function available(s, n) {
   if (!n.repeat) return !owned(s, n.id);
   return (s.counts[n.id] || 0) < (n.max || 1);
 }
+// Minute 4 (task #1277): the panel called "Next in the tree" the same rebuy
+// list every run. The nodes are a tree, so the line that follows the shopping
+// list names the branch the next purchase opens -- its children, from the same
+// parent/child data the board draws, with a `needs` child left out until it is
+// on offer. Pure structure: no second tree, no novel label.
+export function branchAhead(s, max = 2) {
+  return NODES.filter(n => available(s, n) && !owned(s, n.id))
+    .sort((a, b) => costOf(s, a) - costOf(s, b)).slice(0, max)
+    .map(n => ({
+      node: n,
+      children: NODES.filter(k => (k.parents || []).includes(n.id)
+        && (!k.needs || s.harvests >= k.needs)),
+    }))
+    .filter(b => b.children.length > 0);
+}
+
 
 // sap/s
 export function rate(s) {

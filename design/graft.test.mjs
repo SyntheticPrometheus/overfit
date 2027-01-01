@@ -111,7 +111,11 @@ test('the fork line carries all three numbers and the compounded cut', () => {
   assert.ok(f.advice.kind === 'now' || f.advice.kind === 'wait');
   assert.ok(f.text.startsWith(f.advice.text), `the decision leads the line: ${f.text}`);
   assert.ok(f.text.includes(`next +${fmt(f.next)} at its rung`));
-  assert.ok(f.text.includes('Graft: no seeds, rung \u00d70.60\u2192\u00d70.36\u2192\u00d70.22'),
+  // task #1277 ask 1: the cost is words before the compounded numbers -- what
+  // this Harvest gives up, and how much shallower the next rung is.
+  assert.ok(f.text.includes(`Graft: gives up +${fmt(f.now)} seeds, next rung 40% shallower`),
+    'the cost is named in words: ' + f.text);
+  assert.ok(f.text.includes('\u00d70.60\u2192\u00d70.36\u2192\u00d70.22'),
     'the compounded cut is on the line: ' + f.text);
   // before the rung the same line prices the wait and the haul it buys
   const w = { ...newGame(), unlocks: { harvest: true }, totalSap: 100 };
@@ -139,6 +143,10 @@ test('the transcript the panel reads carries the priced fork', () => {
     ['design/transcript.mjs', '--variant', 'live', '--minutes', '4'],
     { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
   assert.ok(out.includes('at the rung'), 'the transcript prices the Harvest: ' + out.slice(0, 400));
-  assert.ok(out.includes('rung \u00d70.60\u2192\u00d70.36\u2192\u00d70.22'),
+  assert.ok(out.includes('next rung 40% shallower'),
+    'and what the Graft costs and buys, in words');
+  assert.ok(out.includes('Branch ahead: Spiral \u2192 Bough or Skyroot'),
+    'and the branch the next purchase opens is visible, not just its price');
+  assert.ok(out.includes('\u00d70.60\u2192\u00d70.36\u2192\u00d70.22'),
     'and the compounded scion cut');
 });

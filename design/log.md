@@ -4166,6 +4166,39 @@ Measured on this tree: `aids.test.mjs` 19/19 (was 18), the five gate-file tests
 is ARITHMETIC rather than an audience read: the remaining two (Graft's cost in
 words at min 6, visible branching at min 4) need a transcript pass, not a label.
 
+## 2027-01-01 13:0xZ (task #1277, asks 1 and 3) — the Graft names its cost in words, and the next purchase names its branch (shipped)
+
+The two #1277 asks left after the unowned-row `+X/s` (72085a6) were the copy
+targets from the VALID pack-1246 panel (gap +0.80, 4/4): minute 6 "what Graft
+gives up or unlocks right now" (veteran) and minute 4 "visible branching instead
+of the same rebuy list" (gardener). Both are copy over existing structure.
+
+Ask 1, `forkPriced()`: the tail was a bare ladder (`Graft: no seeds, rung
+×0.60→×0.36→×0.22`). It now leads with the cost and the unlock in words —
+`Graft: gives up +N seeds, next rung 40% shallower (×0.60→×0.36→×0.22)` — where
+N is the haul the Harvest would pay now (or at the rung when it is not ready),
+and 40% is derived from `SCION_RUNG`, not typed. `ui.js` inherits the line, so
+the page and the transcript cannot drift.
+
+Ask 3, `branchAhead()` + `design/transcript.mjs`: a `Branch ahead:` line now
+follows "Next in the tree", built from the NODES parent edges (`Spiral → Bough
+or Skyroot`), with a `needs` child omitted until it is on offer. It is removed
+with the other plan copy in `--variant choice`, so the copy control still differs
+only in words.
+
+Asked/heard at minute 4/6 on the live transcript; the fork and branch lines now
+read `Graft: gives up +3 seeds, next rung 40% shallower (×0.60→×0.36→×0.22)` and
+`Branch ahead: Spiral → Bough or Skyroot`.
+
+Measured: `aids.test.mjs` + `graft.test.mjs` 29/29 (three new pins: the worded
+cost, `branchAhead`'s children and its `needs` gate, and the transcript carrying
+both); `layout.test.mjs` PASS 6/6 after its stale `rows === 14` was changed to
+the live level count (`NODES` distinct y, 20 — #1272 added the levels, so it was
+failing at HEAD too). Gates unchanged, as copy must be: `fun.mjs --check` PASS
+1.9254 / dv 6.6731 / median round 17.5 s; `sim.mjs --check` 7/7; `experience
+--check` PASS 36 novel / 24 reachable; `HOLD=15 playtest --check` PASS;
+`restart.test.mjs` 90/90; `gate`/`shop`/`pages`/`experience` tests 35/35.
+
 ## 2026-12-31 (task #1272) — the nine reveal nodes are kept: the lever is their price, not their effect
 
 The #1235 build failed the FUN gate at 396/399 seeds. The cause was not the

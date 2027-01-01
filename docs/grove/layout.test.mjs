@@ -4,9 +4,14 @@
 // passed. This pins the real geometry in a real browser: no node leaves the
 // board, no two nodes touch, every link endpoint lands on its node, and both
 // orientations show the whole tree. Since task #942 the landscape board is the
-// portrait one transposed — 14 columns of at most 4 — so a board that scrolls,
-// or one whose levels are rows again, is a failure here.
+// portrait one transposed — one column per level, at most 4 nodes wide — so a
+// board that scrolls, or one whose levels are rows again, is a failure here.
+// The level count is read from NODES: #1272 made the tree 20 levels deep and a
+// pinned "14" then failed a board that was drawn correctly.
 import { createServer } from 'node:http';
+import { NODES } from './game.js';
+
+const LEVELS = new Set(NODES.map(n => n.y)).size;
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer, connect } from 'node:net';
 import { spawn } from 'node:child_process';
@@ -173,11 +178,11 @@ try {
     // the board to a 24px node fails the size check below instead of passing
     // here, so the line and the board are priced together.
     const planOk = /^(Harvest now|Wait [^:]+)/.test(m.plan) && m.plan.includes('at the rung') &&
-      m.plan.includes('Graft: no seeds, rung') &&
+      m.plan.includes('Graft: gives up +') && m.plan.includes('next rung 40% shallower') &&
       (m.plan.match(/0\.60|0\.36|0\.22/g) || []).length >= 3;
     const ok = m.board > 0 && m.bad.length === 0 && m.hits === 0 &&
       m.size >= 24 && m.lineErr < .5 && fits && !m.shop && m.btn && planOk &&
-      (portrait ? m.rows === 14 && m.cols > 1 : m.cols === 14 && m.rows < m.cols);
+      (portrait ? m.rows === LEVELS && m.cols > 1 : m.cols === LEVELS && m.rows < m.cols);
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${width}x${height} shop=${m.shop} btn=${m.btn} ` +
       `board=${m.board}px view=${m.view} scroll=${m.scroll} node=${m.size}px ` +
       `cols=${m.cols} rows=${m.rows} clipped=[${m.bad}] ` +

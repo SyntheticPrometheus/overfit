@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
-         nodeGainText,
+         nodeGainText, branchAhead,
          prestigeAt, rungFloor, rungAway, RUNG_PURCHASE_CREDIT, harvest, canHarvest, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
          SEED_GAIN_STEP, fmt, grown } from './game.js';
 
@@ -293,4 +293,25 @@ test('an unowned one-off names the gain it adds, and a pure unlock names nothing
   assert.ok(available(s, crown) && !s.counts[crown.id], 'Crown is on offer and unowned');
   assert.equal(marginalRate(s, crown.id), 0);
   assert.equal(nodeGainText(s, crown), '');
+});
+
+// task #1277 ask 3: the panel at minute 4 read "Next in the tree" as the same
+// rebuy list. The branch line is built from the board's own parent edges, so a
+// node with two children names both, and a `needs` child stays hidden until it
+// is actually on offer.
+test('the next purchase names the branch it opens, not just its price', () => {
+  const s = newGame();
+  for (const n of NODES) if (n.cost < 1e10) s.counts[n.id] = 1;
+  s.unlocks.harvest = true;
+  const b = branchAhead(s);
+  assert.deepEqual(b.map(x => x.node.id), ['spir'], 'Spiral is the next node');
+  assert.deepEqual(b[0].children.map(c => c.id), ['bough', 'sky'],
+    'and it forks into Bough or Skyroot');
+  assert.ok(!b[0].children.some(c => c.id === 'copper'), 'a needs-gated child is not shown early');
+  // once the next node is owned the same line follows the fork it opened
+  s.counts.spir = 1;
+  const after = branchAhead(s);
+  // Bough is a leaf (it opens nothing), so only Skyroot carries a branch line.
+  assert.deepEqual(after.map(x => x.node.id), ['sky']);
+  assert.deepEqual(after[0].children.map(c => c.id), ['star', 'ring']);
 });

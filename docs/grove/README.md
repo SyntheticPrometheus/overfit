@@ -53,16 +53,20 @@ opening purchase between Roots and Trunk, so the first minute is choices. Its
 real gain (`×1 · 14.4` / `+0.80/s`) instead of hiding the price behind `×1`.
 
 The Harvest-or-Graft fork is priced while you hold, not only when it is ready:
-`Harvest +11 seeds, tree resets · next +2 at its rung · Graft: no seeds, rung
-×0.60→×0.36→×0.22`. The first number is the haul now, the second is what the
-*next* Harvest pays at its own rung (depth 1 — the ladder's floor, which is why
-pushing deeper than the rung is where the seeds are), and the third is the
-scion's cut compounded per graft already taken. The Harvest button's title adds
-the same haul at the depth you are standing at.
+`Harvest +11 seeds, tree resets · next +2 at its rung · Graft: gives up +11
+seeds, next rung 40% shallower (×0.60→×0.36→×0.22)`. The first number is the
+haul now, the second is what the *next* Harvest pays at its own rung (depth 1 —
+the ladder's floor, which is why pushing deeper than the rung is where the seeds
+are), and the Graft names its cost and its unlock in words before the
+compounded cut per graft already taken. The Harvest button's title adds the same
+haul at the depth you are standing at.
 
 Every price carries a payback in seconds — the price divided by the gain one
 more copy adds at the current tree — so a Bough and a Skyroot can be compared
-against waiting, not against each other's zeros. **Grow all** buys the
+against waiting, not against each other's zeros. The line under that list names
+the branch the next purchase opens (`Branch ahead: Spiral → Bough or Skyroot`),
+read from the board's own parent edges, so the tree reads as a fork and not as
+the same flat rebuy list (minute 4, task #1277). **Grow all** buys the
 affordable early tree (everything up to Trellis) in one tap, dearest first,
 which is the order the measured-best policy buys in; it is a re-buy aid, not a
 buying policy (a hand that buys only that prefix reads FUN 0.526 against 1.867).
