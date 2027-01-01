@@ -491,6 +491,15 @@ export function paybackLabel(s, n) {
              : `${fmt(wait)}s of income, pays back never` };
 }
 
+// A price is not the decision: an unowned row printed the cost and the payback
+// but never the gain those seconds divide by, which is the optimizer's
+// minute-9 ask (task #1277). Unlocks add no rate, so they say nothing rather
+// than "+0/s".
+export function nodeGainText(s, n) {
+  const gain = marginalRate(s, n.id);
+  return gain > 0 ? `+${fmt(gain)}/s` : '';
+}
+
 // What a node you already hold is worth *now*: the rate you would lose if it
 // were gone. `marginalRate` prices the next copy, which is correct for a repeat
 // and a phantom for a one-off (a second Heartwood cannot be bought), so the page

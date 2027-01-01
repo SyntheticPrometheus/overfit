@@ -4146,3 +4146,22 @@ the Round floor and on a best haul one seed lower, so the class (filing a filler
 node for that stretch) cannot ship without being caught. The Ring node carries
 the refusal in its own comment so the next pass reads the numbers before it
 re-opens the task.
+
+## 2027-01-01 12:12Z (task #1277, ask 2) — the unowned row names the gain it adds (shipped)
+Task #1252 exhausted the Ring-band fix for the 7.25 s hold, so the target is the
+copy ask the VALID panel left (#1246: gap +0.80, 4/4): minute 9, "the marginal
+payoff of each shop node, not just its rising price". It was literal — an
+unowned one-off printed `price` + `pays back in Ns` but never the `+X/s` those
+seconds divide by, so the shop answered "what it costs" and not "what it adds".
+
+Change: `nodeGainText(s, n)` in `docs/grove/game.js` (the gain `marginalRate`
+already computes, empty for a pure unlock instead of a false `+0/s`), used by
+the unowned row in `docs/grove/ui.js` (line: `+X/s · pays back in Ns`; tooltip
+names the same). Pinned by a test in `docs/grove/aids.test.mjs`.
+
+Measured on this tree: `aids.test.mjs` 19/19 (was 18), the five gate-file tests
+36/36, `fun.mjs --check` PASS 1.8858 (dv 6.6731, interior yes, median round 17.8 s
+— copy cannot move the policy loop, and it did not), `experience --check` PASS
+28 novel/23 reachable, `sim.mjs --check` PASS 7/7. This is the one #1277 ask that
+is ARITHMETIC rather than an audience read: the remaining two (Graft's cost in
+words at min 6, visible branching at min 4) need a transcript pass, not a label.

@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, NODES, costOf, available, buy, buyAll, EARLY_COST,
          marginalRate, payback, paybackLabel, secondsTo, rate, contribution, secondsToHarvest,
+         nodeGainText,
          prestigeAt, rungFloor, rungAway, RUNG_PURCHASE_CREDIT, harvest, canHarvest, SEED_UPGRADES, seedRungGain, seedUpgradeCost, seedGain,
          SEED_GAIN_STEP, fmt, grown } from './game.js';
 
@@ -274,4 +275,22 @@ test('grown keeps the largest tree across the Harvest that trades it', () => {
   harvest(d);
   assert.equal(d.counts.seed, 1, 'the Harvest really did reset the tree');
   assert.deepEqual(grown(d), big, 'the record survived the reset');
+});
+
+// The optimizer's minute-9 ask (task #1277): an unowned row named its price and
+// its payback in seconds but not the gain those seconds divide by, so the shop
+// read as "what it costs" and never "what it adds".
+test('an unowned one-off names the gain it adds, and a pure unlock names nothing', () => {
+  const s = deep();
+  s.sap = 1e13;
+  const sky = node('sky');
+  assert.ok(marginalRate(s, sky.id) > 0);
+  assert.equal(nodeGainText(s, sky), `+${fmt(marginalRate(s, sky.id))}/s`);
+  assert.equal(payback(s, sky.id), costOf(s, sky) / marginalRate(s, sky.id));
+  // Crown is an unlock: it adds no rate, so a "+0/s" would be a lie about the buy.
+  s.counts.trunk2 = (s.counts.trunk2 || 0) + 1;
+  const crown = node('crown');
+  assert.ok(available(s, crown) && !s.counts[crown.id], 'Crown is on offer and unowned');
+  assert.equal(marginalRate(s, crown.id), 0);
+  assert.equal(nodeGainText(s, crown), '');
 });

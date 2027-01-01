@@ -2,7 +2,8 @@ import { NODES, SEED_UPGRADES, newGame, rate, fmt, costOf, available, owned, buy
          tap, tapValue, tick, canHarvest, seedGain, harvest, graft, graftDepth, scionMul, SCION_RUNG, buySeedUpgrade, has,
          prestigeAt, rung, seedUpgradeCost, seedRungGain, SEED_DRIP, SEED_DRIP_BUDGET,
          buyAll, payback, marginalRate, secondsTo, EARLY_COST,
-         contribution, secondsToHarvest, rungAway, grown, paybackLabel, forkPriced } from './game.js';
+         contribution, secondsToHarvest, rungAway, grown, paybackLabel, forkPriced,
+         nodeGainText } from './game.js';
 
 const $ = id => document.getElementById(id);
 const SAVE = 'grove.v1';
@@ -361,9 +362,12 @@ function draw() {
       el.title = `${n.name} — ${n.desc}`;
     }
     else if (avail) {
-      small.innerHTML = `${fmt(costOf(s, n))}<br>${payTxt}`;
+      // The price and its payback in seconds, and the gain those seconds divide
+      // by: an unowned row named the wait but not the payoff (task #1277).
+      const gainTxt = nodeGainText(s, n);
+      small.innerHTML = `${fmt(costOf(s, n))}<br>${gainTxt ? `${gainTxt} \u00b7 ` : ''}${payTxt}`;
       el.title = `${n.name} — ${fmt(costOf(s, n))} sap (${fmt(secondsTo(s, n))}s of income) ` +
-        `· pays for itself in ${fmt(pay)}s — ${n.desc}`;
+        `${gainTxt ? `\u00b7 ${gainTxt} ` : ''}· pays for itself in ${fmt(pay)}s — ${n.desc}`;
     }
     else small.textContent = '';
   }
