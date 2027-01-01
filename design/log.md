@@ -4113,3 +4113,36 @@ list (gardener), minute 6 what Graft costs you right now (veteran), minute 9 the
 marginal payoff of each shop node, not just its rising price (optimizer, casual:
 "plain words for the rung numbers"). Those are content and copy targets, filed as
 such rather than folded into this pass.
+
+## 2027-01-01 03:2xZ (task #1252) — no repeatable in the Ring band survives; the 7.25 s is the hold's price (nothing shipped, closed superseded)
+Gate on HEAD `6b1183f`: `fun.mjs --check` PASS 1.8858 (hold 6, 399/52 seeds,
+idle 7 s, median round 17.8 s, thirds 17.1 / 17.8 / 21.3); `sim.mjs --check`
+7/7 PASS. Yesterday's log priced the 7.25 s dead stretch at t=290 s (sap 2.94e63
+vs the next Ring at 3.23e63) and falsified two *rate* candidates (interleaved
+Lace FUN 0.7794; Ring growth 2.0 FUN 0.689). This pass ran the remaining shapes
+of the same move, inserted between `sky` and `ring` (parents `['sky']`, x 69,
+y 4) in a scratch copy of `docs/grove/game.js` and measured with `design/fun.mjs`'s
+own policy loop, so the shipped tree was never edited:
+
+| candidate (cost 3e12, parents sky)        | best/median | FUN   | median round |
+|-------------------------------------------|-------------|-------|--------------|
+| ×1.1 sap/s, growth 1.8, max 8  (the Resin shape) | 398 / 52 | 1.883 | 17.5 s |
+| Rain ×2 per rung, growth 1.8, max 8       | 513 / 97    | 1.603 | 14.3 s SPAM |
+| Rain ×1.1 per rung, growth 2.2, max 400   | 396 / 62    | 1.673 | 18.6 s SPAM |
+| Harvest keeps +3%, growth 1.8, max 8      | 398 / 52    | 1.883 | 17.5 s |
+
+Every shape fails the gate, and it fails it in one of two ways: a rate/keep
+node that spends sap inside the hold loses one seed off the best haul (399 ->
+398) even when its multiplier is bounded at ×1.1^8, and a Rain node makes the
+idle taps productive enough to shorten the round under the 15 s floor (14.3 s)
+or into a burst shape. None lowers idle below 7 s without one of those two. So
+Resin's move does not transfer: at 2K->400K the hold was long enough that a
+×1.2 rung was free, and at the 2e12 Ring band the hold *is* the x2.2 step and
+the 7.25 s is what that step costs. #1252 is closed as superseded by this
+measurement, not by argument.
+
+The guard is the instrument that refused every row: `fun.mjs --check` fails on
+the Round floor and on a best haul one seed lower, so the class (filing a filler
+node for that stretch) cannot ship without being caught. The Ring node carries
+the refusal in its own comment so the next pass reads the numbers before it
+re-opens the task.

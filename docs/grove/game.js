@@ -253,6 +253,10 @@ export const NODES = [
   // hold policies reached 3.9e75 sap/s by 20 min (D3, task #695); 2e12 puts the
   // same policies at 1.8e66, and FUN and both hauls are unchanged because the
   // policies that set the max are the deep holders, whose haul is at the 40 cap.
+  // No filler node in this band: measured 2027-01-01 (task #1252), a repeatable
+  // priced inside the 2e12 gap either loses a seed off the best haul (x1.1, max
+  // 8: 398 vs 399) or makes Rain shorten the hold under 15 s (14.3 s). The 7.25 s
+  // wait at t=290 s is what the x2.2 step costs, not dead air.
   { id: 'ring',    name: 'Ring',         cost: 2e12, growth: 2.2, max: 400, repeat: true, parents: ['sky'], x: 88, y: 4, desc: '×2 sap/s each', fx: { mul: 2 } },
 ];
 
